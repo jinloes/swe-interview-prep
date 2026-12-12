@@ -14,7 +14,13 @@ public class Solution {
     private final Map<String, History> histories = new HashMap<>();
 
     public void set(String key, String value, int time) {
+        if (time <= 0) {
+            throw new IllegalArgumentException("set time must be positive: " + time);
+        }
         History history = histories.computeIfAbsent(key, k -> new History());
+        if (!history.times.isEmpty() && time <= history.times.get(history.times.size() - 1)) {
+            throw new IllegalArgumentException("set times for key must be strictly increasing: " + time);
+        }
         history.times.add(time);
         history.values.add(value);
     }

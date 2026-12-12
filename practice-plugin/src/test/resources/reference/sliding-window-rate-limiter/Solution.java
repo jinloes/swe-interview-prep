@@ -9,6 +9,7 @@ public class Solution {
     private final int maxRequests;
     private final long windowSeconds;
     private final Map<String, Deque<Long>> acceptedByClient = new HashMap<>();
+    private final Map<String, Long> lastTimestampByClient = new HashMap<>();
 
     public Solution(int maxRequests, int windowSeconds) {
         if (maxRequests < 1 || windowSeconds < 1) {
@@ -21,6 +22,11 @@ public class Solution {
     public boolean allow(String clientId, long timestampSeconds) {
         if (clientId == null || clientId.isBlank() || timestampSeconds < 0) {
             throw new IllegalArgumentException("Invalid request arguments.");
+        }
+        Long previousTimestamp = lastTimestampByClient.put(clientId, timestampSeconds);
+        if (previousTimestamp != null && timestampSeconds < previousTimestamp) {
+            throw new IllegalArgumentException(
+                    "Timestamps must be nondecreasing per client: " + timestampSeconds + " < " + previousTimestamp);
         }
         Deque<Long> window = acceptedByClient.computeIfAbsent(clientId, ignored -> new ArrayDeque<>());
         long cutoff = timestampSeconds - windowSeconds;

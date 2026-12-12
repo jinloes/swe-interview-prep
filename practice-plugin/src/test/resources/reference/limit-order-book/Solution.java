@@ -2,8 +2,10 @@ package com.jinloes.practice;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.Set;
 
 public class Solution {
     public record Trade(int buyId, int sellId, int price, int quantity) {
@@ -29,9 +31,16 @@ public class Solution {
     private final PriorityQueue<RestingOrder> asks = new PriorityQueue<>(
             Comparator.comparingInt((RestingOrder o) -> o.price)
                     .thenComparingLong(o -> o.sequence));
+    private final Set<Integer> seenOrderIds = new HashSet<>();
     private long nextSequence;
 
     public List<Trade> submitOrder(int orderId, boolean isBuy, int price, int quantity) {
+        if (price <= 0 || quantity <= 0) {
+            throw new IllegalArgumentException("price and quantity must be positive");
+        }
+        if (!seenOrderIds.add(orderId)) {
+            throw new IllegalArgumentException("Duplicate orderId: " + orderId);
+        }
         List<Trade> trades = new ArrayList<>();
         int remaining = quantity;
         if (isBuy) {

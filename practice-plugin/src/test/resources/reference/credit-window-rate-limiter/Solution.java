@@ -6,11 +6,13 @@ import java.util.Map;
 public class Solution {
     private static final class ClientState {
         long windowIndex;
+        long lastTimestamp;
         int remainingBase;
         int credits;
 
-        ClientState(long windowIndex, int remainingBase) {
+        ClientState(long windowIndex, long lastTimestamp, int remainingBase) {
             this.windowIndex = windowIndex;
+            this.lastTimestamp = lastTimestamp;
             this.remainingBase = remainingBase;
         }
     }
@@ -36,19 +38,27 @@ public class Solution {
         long currentWindow = timestampSeconds / windowSeconds;
         ClientState state = states.get(clientId);
         if (state == null) {
-            state = new ClientState(currentWindow, baseLimit);
+            state = new ClientState(currentWindow, timestampSeconds, baseLimit);
             states.put(clientId, state);
-        } else if (currentWindow > state.windowIndex) {
-            long idleWindows = currentWindow - state.windowIndex - 1;
-            long carried = Math.min((long) maxCredits, (long) state.credits + state.remainingBase);
-            long needed = maxCredits - carried;
-            if (needed <= 0 || (idleWindows > 0 && idleWindows >= (needed + baseLimit - 1) / baseLimit)) {
-                state.credits = maxCredits;
-            } else {
-                state.credits = (int) (carried + idleWindows * baseLimit);
+        } else {
+            if (timestampSeconds < state.lastTimestamp) {
+                throw new IllegalArgumentException(
+                        "Timestamps must be nondecreasing per client: "
+                                + timestampSeconds + " < " + state.lastTimestamp);
             }
-            state.windowIndex = currentWindow;
-            state.remainingBase = baseLimit;
+            state.lastTimestamp = timestampSeconds;
+            if (currentWindow > state.windowIndex) {
+                long idleWindows = currentWindow - state.windowIndex - 1;
+                long carried = Math.min((long) maxCredits, (long) state.credits + state.remainingBase);
+                long needed = maxCredits - carried;
+                if (needed <= 0 || (idleWindows > 0 && idleWindows >= (needed + baseLimit - 1) / baseLimit)) {
+                    state.credits = maxCredits;
+                } else {
+                    state.credits = (int) (carried + idleWindows * baseLimit);
+                }
+                state.windowIndex = currentWindow;
+                state.remainingBase = baseLimit;
+            }
         }
         if (state.remainingBase > 0) {
             state.remainingBase--;

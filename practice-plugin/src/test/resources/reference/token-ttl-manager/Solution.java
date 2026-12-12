@@ -7,8 +7,12 @@ import java.util.Map;
 public class Solution {
     private final int timeToLive;
     private final LinkedHashMap<String, Integer> expiries = new LinkedHashMap<>();
+    private Integer lastTime;
 
     public Solution(int timeToLive) {
+        if (timeToLive < 1) {
+            throw new IllegalArgumentException("timeToLive must be >= 1: " + timeToLive);
+        }
         this.timeToLive = timeToLive;
     }
 
@@ -31,6 +35,11 @@ public class Solution {
     }
 
     private void evictExpired(int currentTime) {
+        if (lastTime != null && currentTime <= lastTime) {
+            throw new IllegalArgumentException(
+                    "currentTime must be strictly increasing: " + currentTime + " <= " + lastTime);
+        }
+        lastTime = currentTime;
         Iterator<Map.Entry<String, Integer>> it = expiries.entrySet().iterator();
         while (it.hasNext() && it.next().getValue() <= currentTime) {
             it.remove();
