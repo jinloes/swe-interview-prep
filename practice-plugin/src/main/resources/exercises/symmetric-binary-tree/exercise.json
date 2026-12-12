@@ -5,19 +5,22 @@
     "Binary Trees"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether a binary tree is a mirror image of itself around its root.\n\nContract\n- `root` may be null. An empty tree is symmetric.\n- A tree is symmetric when the left and right subtrees have matching values in mirrored positions and matching shapes.\n- Return only the boolean answer and do not mutate the tree.\n\nExamples\n`isSymmetric(tree(1, 2, 2, 3, 4, 4, 3))` => `true`\n`isSymmetric(tree(1, 2, 2, null, 3, null, 3))` => `false`\n`isSymmetric(null)` => `true`\n",
+  "statement": "Decide whether a binary tree is a mirror image of itself around its root.\n\nContract\n- `root` may be null. An empty tree is symmetric.\n- A tree is symmetric when the left and right subtrees have matching values in mirrored positions and matching shapes.\n- Return only the boolean answer and do not mutate the tree.\n",
   "examples": [
     {
-      "input": "`isSymmetric(tree(1, 2, 2, 3, 4, 4, 3))`",
-      "output": "`true`"
+      "input": "isSymmetric(tree(1, 2, 2, 3, 4, 4, 3))",
+      "output": "true",
+      "explanation": "The left and right subtrees mirror each other: `2` and `2` match, and their children are `3, 4` versus `4, 3`."
     },
     {
-      "input": "`isSymmetric(tree(1, 2, 2, null, 3, null, 3))`",
-      "output": "`false`"
+      "input": "isSymmetric(tree(1, 2, 2, null, 3, null, 3))",
+      "output": "false",
+      "explanation": "Both `2` nodes have only a right child `3`; in a mirror, one would need the child on the left, so the shapes don't match."
     },
     {
-      "input": "`isSymmetric(null)`",
-      "output": "`true`"
+      "input": "isSymmetric(null)",
+      "output": "true",
+      "explanation": "An empty tree is symmetric by definition."
     }
   ],
   "hints": [

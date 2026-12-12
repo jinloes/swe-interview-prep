@@ -5,19 +5,22 @@
     "Intervals"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether one person can attend every meeting on a calendar.\n\nContract\n- `meetings` is non-null, unsorted, and may be empty. Each meeting is `{start, end}` with\n  `start < end`; values may be any `int`, including extreme ones.\n- Meetings are half-open: `{start, end}` occupies `[start, end)`. A meeting that starts exactly\n  when another ends does not conflict with it.\n- Return `true` when no two meetings overlap, `false` otherwise. Identical meetings conflict.\n- Do not mutate `meetings`.\n\nExamples\n- `canAttendAll({{9, 10}, {10, 11}, {13, 14}})` returns `true`.\n- `canAttendAll({{1, 5}, {4, 8}})` returns `false`.\n- `canAttendAll({})` returns `true`.\n",
+  "statement": "Decide whether one person can attend every meeting on a calendar.\n\nContract\n- `meetings` is non-null, unsorted, and may be empty. Each meeting is `{start, end}` with\n  `start < end`; values may be any `int`, including extreme ones.\n- Meetings are half-open: `{start, end}` occupies `[start, end)`. A meeting that starts exactly\n  when another ends does not conflict with it.\n- Return `true` when no two meetings overlap, `false` otherwise. Identical meetings conflict.\n- Do not mutate `meetings`.\n",
   "examples": [
     {
       "input": "meetings = [[9, 10], [10, 11], [13, 14]]",
-      "output": "true"
+      "output": "true",
+      "explanation": "`[9, 10]` ends when `[10, 11]` starts, which is allowed, and `[13, 14]` is separate, so there are no conflicts."
     },
     {
       "input": "meetings = [[1, 5], [4, 8]]",
-      "output": "false"
+      "output": "false",
+      "explanation": "The meeting `[4, 8]` starts at `4`, before `[1, 5]` ends at `5`, so they overlap during `[4, 5)`."
     },
     {
       "input": "meetings = []",
-      "output": "true"
+      "output": "true",
+      "explanation": "With no meetings, nothing can conflict."
     }
   ],
   "hints": [

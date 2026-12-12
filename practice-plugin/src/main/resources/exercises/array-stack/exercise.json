@@ -6,19 +6,22 @@
     "Stacks"
   ],
   "difficulty": "Medium",
-  "statement": "Implement a last-in-first-out stack of integers backed by a growable array.\n\nContract\n- `push` adds one value to the top. The stack has no fixed capacity and accepts\n  every `int`, including duplicates and negative values.\n- `pop` removes and returns the newest value; `peek` returns it without removing it.\n  Both methods throw `NoSuchElementException` when the stack is empty.\n- `size` reports the number of stored values and `isEmpty` is equivalent to `size() == 0`.\n\nExamples\n- Pushing `4`, then `9`, makes `pop()` return `9` and then `4`.\n- `peek()` observes the top while leaving the size unchanged.\n- A new stack is empty and `pop()`/`peek()` throw `NoSuchElementException`.\n",
+  "statement": "Implement a last-in-first-out stack of integers backed by a growable array.\n\nContract\n- `push` adds one value to the top. The stack has no fixed capacity and accepts\n  every `int`, including duplicates and negative values.\n- `pop` removes and returns the newest value; `peek` returns it without removing it.\n  Both methods throw `NoSuchElementException` when the stack is empty.\n- `size` reports the number of stored values and `isEmpty` is equivalent to `size() == 0`.\n",
   "examples": [
     {
       "input": "push(4), push(9), pop(), pop()",
-      "output": "9, then 4"
+      "output": "9, then 4",
+      "explanation": "Last-in-first-out: `9` was pushed last so it is popped first, then `4`."
     },
     {
       "input": "push(12), peek(), size()",
-      "output": "12, then 1"
+      "output": "12, then 1",
+      "explanation": "`peek` returns the top value `12` without removing it, so `size()` is still `1`."
     },
     {
       "input": "new stack; pop() and peek()",
-      "output": "Empty; both operations throw NoSuchElementException"
+      "output": "Empty; both operations throw NoSuchElementException",
+      "explanation": "With no values stored, both `pop` and `peek` have nothing to return and throw `NoSuchElementException`."
     }
   ],
   "hints": [

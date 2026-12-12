@@ -5,19 +5,22 @@
     "Binary Search"
   ],
   "difficulty": "Easy",
-  "statement": "Software releases are numbered `1 .. totalVersions`. Once a release fails a check, every later release also fails. Given `totalVersions` and a predicate `isFailing`, find the earliest failing version number while minimizing calls to `isFailing`.\n\nContract\n- `totalVersions >= 1` (may be up to `Integer.MAX_VALUE`).\n- `isFailing` is a monotonic `java.util.function.IntPredicate`: if `isFailing.test(v)` is true, then it is true for all `w > v`.\n- Return the smallest version in `[1, totalVersions]` for which `isFailing.test(v)` is true, or `-1` if no version fails.\n\nExamples\n- `firstFailing(5, v -> v >= 4)` returns `4`.\n- `firstFailing(1, v -> v >= 1)` returns `1`.\n- `firstFailing(5, v -> false)` returns `-1`.\n",
+  "statement": "Software releases are numbered `1 .. totalVersions`. Once a release fails a check, every later release also fails. Given `totalVersions` and a predicate `isFailing`, find the earliest failing version number while minimizing calls to `isFailing`.\n\nContract\n- `totalVersions >= 1` (may be up to `Integer.MAX_VALUE`).\n- `isFailing` is a monotonic `java.util.function.IntPredicate`: if `isFailing.test(v)` is true, then it is true for all `w > v`.\n- Return the smallest version in `[1, totalVersions]` for which `isFailing.test(v)` is true, or `-1` if no version fails.\n",
   "examples": [
     {
       "input": "totalVersions = 5, firstFailing = 4",
-      "output": "4"
+      "output": "4",
+      "explanation": "Versions `4` and `5` fail and `1..3` pass, so the earliest failing version is `4`."
     },
     {
       "input": "totalVersions = 1, firstFailing = 1",
-      "output": "1"
+      "output": "1",
+      "explanation": "With a single version that fails, the earliest failing version is `1`."
     },
     {
       "input": "totalVersions = 5, none failing",
-      "output": "-1"
+      "output": "-1",
+      "explanation": "No version fails, so the answer is `-1`."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Heaps"
   ],
   "difficulty": "Medium",
-  "statement": "Return the order in which a single worker processes indexed tasks.\n\nContract\n- `tasks` is non-null. Each row is exactly `[enqueueTime, processingTime]` with non-negative times, and the row index is the task id.\n- Whenever the worker is free, it may run any task whose enqueue time is at or before the current time.\n- Choose the available task with the smallest processing time; break ties by the smallest original index. If none is available, jump time to the next enqueue time.\n- Return every task index in the order processing starts. Do not mutate `tasks`.\n\nExamples\n- `processingOrder(new int[][]{{1,2},{2,4},{3,2},{4,1}})` returns `[0, 2, 3, 1]`.\n- Tasks `[[7,10],[7,12],[7,5],[7,4],[7,2]]` return `[4, 3, 2, 0, 1]`.\n- One task returns `[0]`.\n",
+  "statement": "Return the order in which a single worker processes indexed tasks.\n\nContract\n- `tasks` is non-null. Each row is exactly `[enqueueTime, processingTime]` with non-negative times, and the row index is the task id.\n- Whenever the worker is free, it may run any task whose enqueue time is at or before the current time.\n- Choose the available task with the smallest processing time; break ties by the smallest original index. If none is available, jump time to the next enqueue time.\n- Return every task index in the order processing starts. Do not mutate `tasks`.\n",
   "examples": [
     {
       "input": "tasks = [[1,2],[2,4],[3,2],[4,1]]",
-      "output": "[0, 2, 3, 1]"
+      "output": "[0, 2, 3, 1]",
+      "explanation": "Task `0` starts at time `1` and finishes at `3`. Tasks `1` (time 4) and `2` (time 2) are then available, so shorter task `2` runs until `5`; at that point tasks `1` and `3` both take `4` and `1` respectively, so `3` runs next, leaving `1` last."
     },
     {
       "input": "tasks = [[7,10],[7,12],[7,5],[7,4],[7,2]]",
-      "output": "[4, 3, 2, 0, 1]"
+      "output": "[4, 3, 2, 0, 1]",
+      "explanation": "All tasks are available at time `7`, so they run strictly by processing time: `2` (index 4), `4` (index 3), `5` (index 2), `10` (index 0), `12` (index 1)."
     },
     {
       "input": "tasks = [[5,3]]",
-      "output": "[0]"
+      "output": "[0]",
+      "explanation": "With a single task, the worker idles until time `5` and then runs task `0`."
     }
   ],
   "hints": [

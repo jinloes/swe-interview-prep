@@ -5,19 +5,22 @@
     "Intervals"
   ],
   "difficulty": "Medium",
-  "statement": "Find the fewest intervals to delete so that the remaining ones do not overlap.\n\nContract\n- `intervals` is non-null, unsorted, and may be empty. Each interval is `{start, end}` with\n  `start < end`; values may be any `int`, including extreme ones.\n- Two intervals overlap only when they share more than a single point. Intervals that merely\n  touch, such as `{1, 2}` and `{2, 3}`, do **not** overlap.\n- Return the minimum number of intervals to remove. Identical intervals overlap each other.\n- Do not mutate `intervals`.\n\nExamples\n- `minRemovals({{1, 4}, {2, 3}, {3, 5}, {4, 6}})` returns `2`.\n- `minRemovals({{1, 2}, {2, 3}})` returns `0`.\n- `minRemovals({{0, 5}, {1, 2}, {3, 4}})` returns `1`.\n",
+  "statement": "Find the fewest intervals to delete so that the remaining ones do not overlap.\n\nContract\n- `intervals` is non-null, unsorted, and may be empty. Each interval is `{start, end}` with\n  `start < end`; values may be any `int`, including extreme ones.\n- Two intervals overlap only when they share more than a single point. Intervals that merely\n  touch, such as `{1, 2}` and `{2, 3}`, do **not** overlap.\n- Return the minimum number of intervals to remove. Identical intervals overlap each other.\n- Do not mutate `intervals`.\n",
   "examples": [
     {
       "input": "intervals = [[1, 4], [2, 3], [3, 5], [4, 6]]",
-      "output": "2"
+      "output": "2",
+      "explanation": "Keeping `[2, 3]` and `[3, 5]` (touching is allowed) leaves at most 2 intervals, so the other 2 must be removed."
     },
     {
       "input": "intervals = [[1, 2], [2, 3]]",
-      "output": "0"
+      "output": "0",
+      "explanation": "`[1, 2]` and `[2, 3]` only touch at `2`, so they do not overlap and nothing is removed."
     },
     {
       "input": "intervals = [[0, 5], [1, 2], [3, 4]]",
-      "output": "1"
+      "output": "1",
+      "explanation": "`[1, 2]` and `[3, 4]` both fit inside `[0, 5]`, so removing just `[0, 5]` leaves a non-overlapping set."
     }
   ],
   "hints": [

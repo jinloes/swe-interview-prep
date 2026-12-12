@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Easy",
-  "statement": "Find where a value belongs in a sorted array.\n\nContract\n- `numbers` is non-null, sorted in nondecreasing order, and may be empty.\n- Return the first index at which `target` could be inserted while preserving sorted order. If `target` already appears, return the index of its first occurrence.\n- The return value may be `numbers.length` when the target belongs after every element. Do not mutate `numbers`.\n\nExamples\n- `insertPosition(new int[]{1, 3, 5, 6}, 5)` returns `2`.\n- `insertPosition(new int[]{1, 3, 5, 6}, 2)` returns `1`.\n- `insertPosition(new int[]{1, 3, 5, 6}, 7)` returns `4`.\n",
+  "statement": "Find where a value belongs in a sorted array.\n\nContract\n- `numbers` is non-null, sorted in nondecreasing order, and may be empty.\n- Return the first index at which `target` could be inserted while preserving sorted order. If `target` already appears, return the index of its first occurrence.\n- The return value may be `numbers.length` when the target belongs after every element. Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [1, 3, 5, 6], target = 5",
-      "output": "2"
+      "output": "2",
+      "explanation": "`5` already appears at index `2`, so that first occurrence's index is returned."
     },
     {
       "input": "numbers = [1, 3, 5, 6], target = 2",
-      "output": "1"
+      "output": "1",
+      "explanation": "`2` would go between `1` and `3`, i.e. at index `1`."
     },
     {
       "input": "numbers = [1, 3, 5, 6], target = 7",
-      "output": "4"
+      "output": "4",
+      "explanation": "`7` is larger than every element, so it belongs after the last element, at index `4` (the length)."
     }
   ],
   "hints": [

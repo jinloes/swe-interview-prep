@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "List every distinct combination of numbers that adds up to a target, reusing numbers freely.\n\nContract\n- `candidates` holds distinct positive integers and may be empty. `target` is positive.\n- Return every combination of candidates whose sum is exactly `target`. A candidate may appear\n  any number of times in a combination.\n- Combinations are multisets: `[2, 3]` and `[3, 2]` are the same combination and must be reported\n  once. Each reported combination must be unique.\n- The order of the combinations and the order of the numbers inside each combination do not\n  matter. Return an empty list when nothing reaches the target. Do not mutate `candidates`.\n\nExamples\n- `combinations(new int[]{2, 3, 6, 7}, 7)` returns `[[2, 2, 3], [7]]` in any order.\n- `combinations(new int[]{2, 4}, 5)` returns `[]`.\n- `combinations(new int[]{1, 2}, 3)` returns `[[1, 1, 1], [1, 2]]` in any order.\n",
+  "statement": "List every distinct combination of numbers that adds up to a target, reusing numbers freely.\n\nContract\n- `candidates` holds distinct positive integers and may be empty. `target` is positive.\n- Return every combination of candidates whose sum is exactly `target`. A candidate may appear\n  any number of times in a combination.\n- Combinations are multisets: `[2, 3]` and `[3, 2]` are the same combination and must be reported\n  once. Each reported combination must be unique.\n- The order of the combinations and the order of the numbers inside each combination do not\n  matter. Return an empty list when nothing reaches the target. Do not mutate `candidates`.\n",
   "examples": [
     {
       "input": "candidates = [2, 3, 6, 7], target = 7",
-      "output": "[[2, 2, 3], [7]] in any order"
+      "output": "[[2, 2, 3], [7]] in any order",
+      "explanation": "`2 + 2 + 3 = 7` and `7 = 7`; no other multiset of the candidates sums to `7`."
     },
     {
       "input": "candidates = [2, 4], target = 5",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "Every candidate is even, so any sum is even and cannot equal `5`."
     },
     {
       "input": "candidates = [1, 2], target = 3",
-      "output": "[[1, 1, 1], [1, 2]] in any order"
+      "output": "[[1, 1, 1], [1, 2]] in any order",
+      "explanation": "`1 + 1 + 1 = 3` and `1 + 2 = 3`; `2 + 1` is the same combination as `1 + 2`."
     }
   ],
   "hints": [

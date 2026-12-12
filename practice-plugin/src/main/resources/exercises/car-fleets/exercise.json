@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Medium",
-  "statement": "Cars drive toward a finish line on a single lane where nobody can pass; count the groups that arrive together.\n\nContract\n- `target` is the position of the finish line. `positions[i]` is where car `i` starts (all distinct, `0 <= positions[i] < target`) and `speeds[i]` is its constant speed (`> 0`). The arrays have equal length and may be empty.\n- All cars drive toward `target`. A car cannot overtake: if it catches a slower car ahead it joins it and from then on moves at that slower car's speed.\n- A fleet is a set of cars that reach `target` at the same moment, including cars that merge exactly at the line. A lone car is a fleet of one.\n- Return the number of fleets. `positions` is not sorted. Do not mutate either array. Compare arrival times exactly (no floating-point rounding errors).\n\nExamples\n- `countFleets(100, new int[]{10, 40, 70}, new int[]{5, 3, 1})` returns `1`: the car at 70 is slowest and the cars behind it pile up behind it.\n- `countFleets(50, new int[]{0, 10, 20}, new int[]{1, 2, 4})` returns `3`: every car ahead is faster, so nobody catches up.\n- `countFleets(12, new int[]{3}, new int[]{2})` returns `1`.\n",
+  "statement": "Cars drive toward a finish line on a single lane where nobody can pass; count the groups that arrive together.\n\nContract\n- `target` is the position of the finish line. `positions[i]` is where car `i` starts (all distinct, `0 <= positions[i] < target`) and `speeds[i]` is its constant speed (`> 0`). The arrays have equal length and may be empty.\n- All cars drive toward `target`. A car cannot overtake: if it catches a slower car ahead it joins it and from then on moves at that slower car's speed.\n- A fleet is a set of cars that reach `target` at the same moment, including cars that merge exactly at the line. A lone car is a fleet of one.\n- Return the number of fleets. `positions` is not sorted. Do not mutate either array. Compare arrival times exactly (no floating-point rounding errors).\n",
   "examples": [
     {
       "input": "target = 100, positions = [10, 40, 70], speeds = [5, 3, 1]",
-      "output": "1"
+      "output": "1",
+      "explanation": "Arrival times are `(100-10)/5=18`, `(100-40)/3=20` and `(100-70)/1=30`. Each car behind would arrive no later than the car ahead, so it is blocked and merges into it, leaving one fleet arriving at time `30`."
     },
     {
       "input": "target = 50, positions = [0, 10, 20], speeds = [1, 2, 4]",
-      "output": "3"
+      "output": "3",
+      "explanation": "Arrival times for the cars at 20, 10, 0 are `7.5`, `20` and `50`. Every car behind is slower than the one in front, so none catches up and each is its own fleet."
     },
     {
       "input": "target = 12, positions = [3], speeds = [2]",
-      "output": "1"
+      "output": "1",
+      "explanation": "A single car is always a fleet of one."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Bit Manipulation"
   ],
   "difficulty": "Easy",
-  "statement": "Reverse the order of the 32 bits of an integer.\n\nContract\n- `value` is any `int`. Think of it as a row of 32 bits where bit 0 is the least significant.\n- Return the `int` whose bit `31 - i` equals bit `i` of `value`, for every `i` from `0` to `31`.\n- Leading zeros matter: all 32 positions take part, so the result can be negative.\n\nExamples\n- `reverseBits(1)` returns `-2147483648` (only the top bit is set).\n- `reverseBits(6)` returns `1610612736`, which is `0x60000000`.\n- `reverseBits(-1)` returns `-1`.\n",
+  "statement": "Reverse the order of the 32 bits of an integer.\n\nContract\n- `value` is any `int`. Think of it as a row of 32 bits where bit 0 is the least significant.\n- Return the `int` whose bit `31 - i` equals bit `i` of `value`, for every `i` from `0` to `31`.\n- Leading zeros matter: all 32 positions take part, so the result can be negative.\n",
   "examples": [
     {
       "input": "value = 1",
-      "output": "-2147483648"
+      "output": "-2147483648",
+      "explanation": "Bit `0` is set, so after reversal bit `31` is set, which is the sign bit and gives `-2147483648`."
     },
     {
       "input": "value = 6",
-      "output": "1610612736"
+      "output": "1610612736",
+      "explanation": "`6` is bits `1` and `2`; they move to bits `30` and `29`, giving `2^30 + 2^29 = 1610612736`."
     },
     {
       "input": "value = -1",
-      "output": "-1"
+      "output": "-1",
+      "explanation": "All 32 bits are set, so reversing them changes nothing."
     }
   ],
   "hints": [

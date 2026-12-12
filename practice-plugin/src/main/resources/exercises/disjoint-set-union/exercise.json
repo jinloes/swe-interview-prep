@@ -6,19 +6,22 @@
     "Graphs"
   ],
   "difficulty": "Medium",
-  "statement": "Implement a Disjoint Set Union (Union-Find) data structure that tracks dynamic connectivity among elements labeled `0` through `count - 1`.\n\nContract\n- `new Solution(count)` initializes `count` separate singleton components `{0}, {1}, ..., {count - 1}`.\n- `union(a, b)` merges the components containing `a` and `b`. Return `true` if `a` and `b` belonged to different components and were merged, or `false` if they were already in the same component.\n- `connected(a, b)` returns `true` if `a` and `b` belong to the same component, and `false` otherwise.\n- `componentSize(x)` returns the number of elements in `x`'s current component.\n- `componentCount()` returns the current number of disjoint components.\n- Throw `IllegalArgumentException` when `count <= 0` or when any element index (`a`, `b`, or `x`) is outside `[0, count - 1]`.\n\nExamples\n- With `count = 5`: `union(0, 1) -> true`, `union(1, 2) -> true`, `connected(0, 2) -> true`, `componentSize(2) -> 3`, `componentCount() -> 3`.\n- Continuing from above: `union(0, 2) -> false`, `componentCount() -> 3`, `connected(0, 4) -> false`.\n- With `count = 4`: `union(0, 1) -> true`, `union(2, 3) -> true`, `union(1, 3) -> true`, `componentSize(0) -> 4`, `componentCount() -> 1`.\n",
+  "statement": "Implement a Disjoint Set Union (Union-Find) data structure that tracks dynamic connectivity among elements labeled `0` through `count - 1`.\n\nContract\n- `new Solution(count)` initializes `count` separate singleton components `{0}, {1}, ..., {count - 1}`.\n- `union(a, b)` merges the components containing `a` and `b`. Return `true` if `a` and `b` belonged to different components and were merged, or `false` if they were already in the same component.\n- `connected(a, b)` returns `true` if `a` and `b` belong to the same component, and `false` otherwise.\n- `componentSize(x)` returns the number of elements in `x`'s current component.\n- `componentCount()` returns the current number of disjoint components.\n- Throw `IllegalArgumentException` when `count <= 0` or when any element index (`a`, `b`, or `x`) is outside `[0, count - 1]`.\n",
   "examples": [
     {
       "input": "count = 5; union(0, 1), union(1, 2), connected(0, 2), componentSize(2), componentCount()",
-      "output": "true, true, true, 3, 3"
+      "output": "true, true, true, 3, 3",
+      "explanation": "Merging `0-1` and `1-2` joins `{0,1,2}`, so `connected(0, 2)` is `true`, its size is `3`, and the 5 elements form 3 components (`{0,1,2}`, `{3}`, `{4}`)."
     },
     {
       "input": "count = 5; union(0, 1), union(1, 2), union(0, 2), componentCount(), connected(0, 4)",
-      "output": "false, 3, false"
+      "output": "false, 3, false",
+      "explanation": "After the first two unions (results omitted), `union(0, 2)` returns `false` since they're already connected; there are still 3 components, and `4` is separate from `0`."
     },
     {
       "input": "count = 4; union(0, 1), union(2, 3), union(1, 3), componentSize(0), componentCount()",
-      "output": "true, true, true, 4, 1"
+      "output": "true, true, true, 4, 1",
+      "explanation": "Unions `0-1`, `2-3`, `1-3` all merge different components, so they return `true`; the result is one component of size `4`."
     }
   ],
   "hints": [

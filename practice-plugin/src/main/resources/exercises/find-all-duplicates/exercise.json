@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Report every value that shows up twice in an array whose values all fit its index range.\n\nContract\n- `numbers` has length `n` and every value lies in `1..n`; each value appears once or twice.\n- Return a `List<Integer>` of the values that appear twice, in ascending order. Return an empty list when there are none.\n- You may modify `numbers` in place; callers do not reuse it afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null.\n\nExamples\n- `findDuplicates(new int[]{4, 3, 2, 7, 8, 2, 3, 1})` returns `[2, 3]`.\n- `findDuplicates(new int[]{1, 1, 2})` returns `[1]`.\n- `findDuplicates(new int[]{1})` returns `[]`.\n",
+  "statement": "Report every value that shows up twice in an array whose values all fit its index range.\n\nContract\n- `numbers` has length `n` and every value lies in `1..n`; each value appears once or twice.\n- Return a `List<Integer>` of the values that appear twice, in ascending order. Return an empty list when there are none.\n- You may modify `numbers` in place; callers do not reuse it afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null.\n",
   "examples": [
     {
       "input": "numbers = [4, 3, 2, 7, 8, 2, 3, 1]",
-      "output": "[2, 3]"
+      "output": "[2, 3]",
+      "explanation": "Values `2` and `3` each appear twice and the rest appear once, so the answer is `[2, 3]` in ascending order."
     },
     {
       "input": "numbers = [1, 1, 2]",
-      "output": "[1]"
+      "output": "[1]",
+      "explanation": "`1` appears twice and `2` once, giving `[1]`."
     },
     {
       "input": "numbers = [1]",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "Every value appears once, so no duplicates exist and the list is empty."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Hard",
-  "statement": "Choose numbers from the ends of an array to maximize a multiplier-weighted score.\n\nContract\n- `nums` and `multipliers` are non-null, and `multipliers.length <= nums.length`.\n- Perform exactly one operation for each multiplier, in order. On operation `i`, choose either the current leftmost or current rightmost value from `nums`, remove it, and add `multipliers[i] * chosenValue` to the score.\n- Return the maximum possible total score as an `int`. Inputs in this exercise are small enough that the optimal score fits in `int`.\n- Do not mutate either input array.\n\nExamples\n- `maximumScore(new int[]{1, 2, 3}, new int[]{3, 2, 1})` returns `14`.\n- `maximumScore(new int[]{-5, -3, -3, -2, 7, 1}, new int[]{-10, -5, 3, 4, 6})` returns `102`.\n- `maximumScore(new int[]{4}, new int[]{-2})` returns `-8`.\n",
+  "statement": "Choose numbers from the ends of an array to maximize a multiplier-weighted score.\n\nContract\n- `nums` and `multipliers` are non-null, and `multipliers.length <= nums.length`.\n- Perform exactly one operation for each multiplier, in order. On operation `i`, choose either the current leftmost or current rightmost value from `nums`, remove it, and add `multipliers[i] * chosenValue` to the score.\n- Return the maximum possible total score as an `int`. Inputs in this exercise are small enough that the optimal score fits in `int`.\n- Do not mutate either input array.\n",
   "examples": [
     {
       "input": "nums = [1, 2, 3], multipliers = [3, 2, 1]",
-      "output": "14"
+      "output": "14",
+      "explanation": "Taking `3` from the right with `3`, then `2` from the right with `2`, then `1` with `1` gives `9 + 4 + 1 = 14`."
     },
     {
       "input": "nums = [-5, -3, -3, -2, 7, 1], multipliers = [-10, -5, 3, 4, 6]",
-      "output": "102"
+      "output": "102",
+      "explanation": "One best sequence is left `-5` (`*-10 = 50`), left `-3` (`*-5 = 15`), left `-3` (`*3 = -9`), right `1` (`*4 = 4`), right `7` (`*6 = 42`), totalling `102`."
     },
     {
       "input": "nums = [4], multipliers = [-2]",
-      "output": "-8"
+      "output": "-8",
+      "explanation": "There is exactly one operation and one number, so the score is forced: `-2 * 4 = -8`."
     }
   ],
   "hints": [

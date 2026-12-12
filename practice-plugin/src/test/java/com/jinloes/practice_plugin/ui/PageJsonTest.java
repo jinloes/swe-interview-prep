@@ -45,6 +45,8 @@ class PageJsonTest {
         assertThat(problem.getAsJsonArray("examples")).hasSize(exercise.examples().size());
         assertThat(problem.getAsJsonArray("examples").get(0).getAsJsonObject().get("input").getAsString())
                 .isEqualTo(exercise.examples().get(0).input());
+        assertThat(problem.getAsJsonArray("examples").get(0).getAsJsonObject().get("explanation").getAsString())
+                .isEqualTo(exercise.examples().get(0).explanation());
         assertThat(problem.get("inputSyntax").getAsString()).isEqualTo(exercise.inputSyntax());
         assertThat(problem.get("sampleInput").getAsString()).isEqualTo(exercise.sampleInput());
         assertThat(problem.get("hasAttempt").getAsBoolean()).isTrue();

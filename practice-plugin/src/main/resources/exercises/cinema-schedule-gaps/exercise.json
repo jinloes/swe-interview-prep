@@ -6,15 +6,17 @@
     "Greedy"
   ],
   "difficulty": "Medium",
-  "statement": "Choose whether one more movie can fit into a theater day that already has screenings.\n\nContract\n- Construct a schedule with `new Solution(movies, screenings)`. The theater opens at 10:00 and closes at 23:00.\n- Each `Movie` has a title, duration in minutes, and revenue. Each `Screening` names a movie and start minute measured after midnight.\n- Existing screenings may arrive unsorted; use their movie durations to find occupied intervals. Tests use non-overlapping existing screenings with known titles.\n- `canSchedule(title)` returns true when the named movie can fit wholly inside any free gap between opening, existing screenings, and closing. Unknown titles return false.\n- `calculateRevenue()` returns the sum of revenue from the existing screenings only.\n\nExamples\n- With `Short` lasting 60 minutes already at 10:00 and 12:00, a 90-minute `Feature` fits after 13:00 before closing.\n- If a 700-minute `Epic` is requested between the fixed opening and closing time, it does not fit once a noon screening occupies part of the day.\n",
+  "statement": "Choose whether one more movie can fit into a theater day that already has screenings.\n\nContract\n- Construct a schedule with `new Solution(movies, screenings)`. The theater opens at 10:00 and closes at 23:00.\n- Each `Movie` has a title, duration in minutes, and revenue. Each `Screening` names a movie and start minute measured after midnight.\n- Existing screenings may arrive unsorted; use their movie durations to find occupied intervals. Tests use non-overlapping existing screenings with known titles.\n- `canSchedule(title)` returns true when the named movie can fit wholly inside any free gap between opening, existing screenings, and closing. Unknown titles return false.\n- `calculateRevenue()` returns the sum of revenue from the existing screenings only.\n",
   "examples": [
     {
       "input": "movies Short:60:100|Feature:90:250; screenings Short@10:00,Short@12:00; query Feature",
-      "output": "canSchedule -> true, revenue -> 200"
+      "output": "canSchedule -> true, revenue -> 200",
+      "explanation": "The theater is open `10:00-23:00` and `Short` (`60` min) runs `10:00-11:00` and `12:00-13:00`, leaving gaps `11:00-12:00` and `13:00-23:00`. The `90`-minute `Feature` fits in the latter, and revenue is `100 + 100 = 200` from the two existing screenings."
     },
     {
       "input": "movies Short:60:100|Epic:700:900; screenings Short@12:00; query Epic",
-      "output": "canSchedule -> false, revenue -> 100"
+      "output": "canSchedule -> false, revenue -> 100",
+      "explanation": "The only screening occupies `12:00-13:00`; the free gaps are `10:00-12:00` (`120` minutes) and `13:00-23:00` (`600` minutes). `Epic` needs `700` minutes, so it fits in neither. Revenue counts only the existing `Short` screening, `100`."
     }
   ],
   "hints": [

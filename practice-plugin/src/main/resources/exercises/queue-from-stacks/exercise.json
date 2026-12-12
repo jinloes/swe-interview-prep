@@ -6,19 +6,22 @@
     "Queues"
   ],
   "difficulty": "Easy",
-  "statement": "Implement a first-in, first-out (FIFO) integer queue using only two LIFO stacks.\n\nContract\n- `push(int value)` appends `value` to the back of the queue.\n- `pop()` removes and returns the element at the front of the queue; throw `java.util.NoSuchElementException` if empty.\n- `peek()` returns the element at the front without removing it; throw `java.util.NoSuchElementException` if empty.\n- `isEmpty()` returns `true` when the queue holds no elements.\n\nExamples\n- `push(1), push(2), peek(), pop(), isEmpty()` yields `peek() = 1`, `pop() = 1`, `isEmpty() = false`.\n- `push(5), pop(), isEmpty()` yields `pop() = 5`, `isEmpty() = true`.\n- `push(1), push(2), pop(), push(3), pop(), pop()` pops `[1, 2, 3]`.\n",
+  "statement": "Implement a first-in, first-out (FIFO) integer queue using only two LIFO stacks.\n\nContract\n- `push(int value)` appends `value` to the back of the queue.\n- `pop()` removes and returns the element at the front of the queue; throw `java.util.NoSuchElementException` if empty.\n- `peek()` returns the element at the front without removing it; throw `java.util.NoSuchElementException` if empty.\n- `isEmpty()` returns `true` when the queue holds no elements.\n",
   "examples": [
     {
       "input": "push 1, push 2, peek, pop, empty",
-      "output": "[1, 1, false]"
+      "output": "[1, 1, false]",
+      "explanation": "FIFO order means `1` is at the front, so `peek` and `pop` both return `1`. One element (`2`) remains, so `empty` is `false`."
     },
     {
       "input": "push 5, pop, empty",
-      "output": "[5, true]"
+      "output": "[5, true]",
+      "explanation": "The only element, `5`, is popped, leaving the queue empty, so `empty` is `true`."
     },
     {
       "input": "push 1, push 2, pop, push 3, pop, pop",
-      "output": "[1, 2, 3]"
+      "output": "[1, 2, 3]",
+      "explanation": "Pops return elements in insertion order: `1`, then `2` (inserted before `3`), then `3`, even though `3` was pushed between pops."
     }
   ],
   "hints": [

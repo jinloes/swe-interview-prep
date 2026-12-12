@@ -249,6 +249,18 @@ public final class CoachPrompt {
             }
         }
         out.append("Statement:\n").append(bound(exercise.statement().strip(), MAX_STATEMENT_CHARS));
+        if (!exercise.examples().isEmpty()) {
+            out.append("\n\nExamples:\n");
+            for (int i = 0; i < exercise.examples().size(); i++) {
+                var example = exercise.examples().get(i);
+                out.append(i + 1).append(". Input: ").append(example.input())
+                        .append(" | Output: ").append(example.output());
+                if (!example.explanation().isBlank()) {
+                    out.append(" | Explanation: ").append(example.explanation());
+                }
+                out.append('\n');
+            }
+        }
         return out.toString();
     }
 

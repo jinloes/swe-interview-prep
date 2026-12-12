@@ -7,19 +7,22 @@
     "Strings"
   ],
   "difficulty": "Hard",
-  "statement": "Stack words into a square so that every row reads the same as the column with the same number.\n\nContract\n- `List<List<String>> wordSquares(String[] words)` takes distinct lowercase words that all have the same length `L`.\n- A word square is a sequence of exactly `L` words such that, for every `0 <= k < L`, the `k`-th word (row `k`) equals the string formed by the `k`-th character of each word from top to bottom (column `k`).\n- A word from the array may be used any number of times in one square.\n- Return every valid square, each as a list of its rows from top to bottom. Squares may be returned in any order; two squares are different if they differ in any row.\n- If there is no valid square, return an empty list.\n\nExamples\n- `[\"ab\", \"ba\"]` returns `[[\"ab\", \"ba\"], [\"ba\", \"ab\"]]`.\n- `[\"tap\", \"ape\", \"pea\", \"eat\", \"tea\"]` returns `[[\"tap\", \"ape\", \"pea\"], [\"ape\", \"pea\", \"eat\"], [\"eat\", \"ape\", \"tea\"]]` in any order.\n- `[\"aa\"]` returns `[[\"aa\", \"aa\"]]`.\n",
+  "statement": "Stack words into a square so that every row reads the same as the column with the same number.\n\nContract\n- `List<List<String>> wordSquares(String[] words)` takes distinct lowercase words that all have the same length `L`.\n- A word square is a sequence of exactly `L` words such that, for every `0 <= k < L`, the `k`-th word (row `k`) equals the string formed by the `k`-th character of each word from top to bottom (column `k`).\n- A word from the array may be used any number of times in one square.\n- Return every valid square, each as a list of its rows from top to bottom. Squares may be returned in any order; two squares are different if they differ in any row.\n- If there is no valid square, return an empty list.\n",
   "examples": [
     {
       "input": "words = [\"ab\", \"ba\"]",
-      "output": "[[\"ab\", \"ba\"], [\"ba\", \"ab\"]]"
+      "output": "[[\"ab\", \"ba\"], [\"ba\", \"ab\"]]",
+      "explanation": "For `ab, ba`: column 0 is `a,b` = `ab` and column 1 is `b,a` = `ba`, matching the rows; the reverse order `ba, ab` works similarly."
     },
     {
       "input": "words = [\"tap\", \"ape\", \"pea\", \"eat\", \"tea\"]",
-      "output": "[[\"tap\", \"ape\", \"pea\"], [\"ape\", \"pea\", \"eat\"], [\"eat\", \"ape\", \"tea\"]] (any order)"
+      "output": "[[\"tap\", \"ape\", \"pea\"], [\"ape\", \"pea\", \"eat\"], [\"eat\", \"ape\", \"tea\"]] (any order)",
+      "explanation": "In `tap, ape, pea`, rows and columns agree: column 0 = `t,a,p` = `tap`, column 1 = `a,p,e` = `ape`, column 2 = `p,e,a` = `pea`. The other two squares also satisfy this."
     },
     {
       "input": "words = [\"aa\"]",
-      "output": "[[\"aa\", \"aa\"]]"
+      "output": "[[\"aa\", \"aa\"]]",
+      "explanation": "`aa` can be reused: rows `aa, aa` have columns `aa` and `aa`, matching the rows."
     }
   ],
   "hints": [

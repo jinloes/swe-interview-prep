@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "Produce every distinct subset of a collection of integers that may contain repeated values.\n\nContract\n- `values` may be empty and may contain equal numbers.\n- Return every distinct subset once. Two subsets are the same when they hold the same numbers the same number of times, regardless of which positions the numbers came from.\n- The empty subset is always included. The order of the subsets and of the numbers inside a subset do not matter.\n- Each returned subset must be its own list, and `values` must not be changed.\n\nExamples\n- `subsets(new int[]{1, 2, 2})` returns `[[], [1], [2], [1, 2], [2, 2], [1, 2, 2]]` in any order.\n- `subsets(new int[]{4, 4, 4})` returns `[[], [4], [4, 4], [4, 4, 4]]`.\n- `subsets(new int[]{0})` returns `[[], [0]]` in any order.\n",
+  "statement": "Produce every distinct subset of a collection of integers that may contain repeated values.\n\nContract\n- `values` may be empty and may contain equal numbers.\n- Return every distinct subset once. Two subsets are the same when they hold the same numbers the same number of times, regardless of which positions the numbers came from.\n- The empty subset is always included. The order of the subsets and of the numbers inside a subset do not matter.\n- Each returned subset must be its own list, and `values` must not be changed.\n",
   "examples": [
     {
       "input": "values = [1, 2, 2]",
-      "output": "[[], [1], [2], [1, 2], [2, 2], [1, 2, 2]] in any order"
+      "output": "[[], [1], [2], [1, 2], [2, 2], [1, 2, 2]] in any order",
+      "explanation": "The two `2`s are interchangeable, so `[2]` counts once and `[1, 2]` counts once. That gives `6` distinct subsets instead of `8`."
     },
     {
       "input": "values = [4, 4, 4]",
-      "output": "[[], [4], [4, 4], [4, 4, 4]]"
+      "output": "[[], [4], [4, 4], [4, 4, 4]]",
+      "explanation": "Subsets are determined by how many `4`s they hold (`0` to `3`), giving `4` distinct subsets."
     },
     {
       "input": "values = [0]",
-      "output": "[[], [0]] in any order"
+      "output": "[[], [0]] in any order",
+      "explanation": "One element gives the empty subset and `[0]`."
     }
   ],
   "hints": [

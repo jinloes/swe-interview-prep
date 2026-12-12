@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Easy",
-  "statement": "List every number in `1..n` that an array of length `n` fails to contain.\n\nContract\n- `numbers` has length `n` and every value lies in `1..n`; values may repeat.\n- Return a `List<Integer>` of every integer in `1..n` that does not appear in `numbers`, in ascending order. Return an empty list when none are missing.\n- You may modify `numbers` in place; callers do not reuse it afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null.\n\nExamples\n- `findMissing(new int[]{4, 3, 2, 7, 8, 2, 3, 1})` returns `[5, 6]`.\n- `findMissing(new int[]{1, 1})` returns `[2]`.\n- `findMissing(new int[]{1, 2, 3})` returns `[]`.\n",
+  "statement": "List every number in `1..n` that an array of length `n` fails to contain.\n\nContract\n- `numbers` has length `n` and every value lies in `1..n`; values may repeat.\n- Return a `List<Integer>` of every integer in `1..n` that does not appear in `numbers`, in ascending order. Return an empty list when none are missing.\n- You may modify `numbers` in place; callers do not reuse it afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null.\n",
   "examples": [
     {
       "input": "numbers = [4, 3, 2, 7, 8, 2, 3, 1]",
-      "output": "[5, 6]"
+      "output": "[5, 6]",
+      "explanation": "With `n = 8`, the values present are `1, 2, 3, 4, 7, 8`, so `5` and `6` are missing."
     },
     {
       "input": "numbers = [1, 1]",
-      "output": "[2]"
+      "output": "[2]",
+      "explanation": "With `n = 2`, `1` repeats and `2` never appears, so `[2]` is missing."
     },
     {
       "input": "numbers = [1, 2, 3]",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "Every value from `1` to `3` appears, so nothing is missing."
     }
   ],
   "hints": [

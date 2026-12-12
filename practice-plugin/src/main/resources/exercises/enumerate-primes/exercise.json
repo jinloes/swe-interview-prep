@@ -5,19 +5,22 @@
     "Math"
   ],
   "difficulty": "Medium",
-  "statement": "Return every prime number not greater than an upper bound.\n\nContract\n- `upperBound` may be any `int`. Values below `2` produce an empty array.\n- Return the primes in strictly increasing order.\n- A prime is an integer greater than one whose only positive divisors are one and itself.\n- Do not use probabilistic primality tests.\n\nExamples\n- `enumeratePrimes(1)` returns `[]`.\n- `enumeratePrimes(10)` returns `[2, 3, 5, 7]`.\n- `enumeratePrimes(20)` returns `[2, 3, 5, 7, 11, 13, 17, 19]`.\n",
+  "statement": "Return every prime number not greater than an upper bound.\n\nContract\n- `upperBound` may be any `int`. Values below `2` produce an empty array.\n- Return the primes in strictly increasing order.\n- A prime is an integer greater than one whose only positive divisors are one and itself.\n- Do not use probabilistic primality tests.\n",
   "examples": [
     {
       "input": "upperBound = 1",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "There are no primes below 2, so the result is empty."
     },
     {
       "input": "upperBound = 10",
-      "output": "[2, 3, 5, 7]"
+      "output": "[2, 3, 5, 7]",
+      "explanation": "The primes up to 10 are 2, 3, 5 and 7; 4, 6, 8, 9 and 10 have other divisors."
     },
     {
       "input": "upperBound = 20",
-      "output": "[2, 3, 5, 7, 11, 13, 17, 19]"
+      "output": "[2, 3, 5, 7, 11, 13, 17, 19]",
+      "explanation": "The primes up to 20 are 2, 3, 5, 7, 11, 13, 17 and 19."
     }
   ],
   "hints": [

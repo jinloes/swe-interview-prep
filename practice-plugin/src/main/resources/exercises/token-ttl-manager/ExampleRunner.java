@@ -29,7 +29,7 @@ public final class ExampleRunner {
         Solution m2 = new Solution(5);
         m2.generate("x", 1);
         m2.renew("x", 6);
-        assertThat(m2.countUnexpired(6)).as("Example 2 count").isEqualTo(0);
+        assertThat(m2.countUnexpired(7)).as("Example 2 count").isEqualTo(0);
 
         Solution m3 = new Solution(10);
         m3.generate("a", 1);

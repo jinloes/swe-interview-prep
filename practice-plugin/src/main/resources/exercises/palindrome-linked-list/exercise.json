@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether the values of a singly linked list read the same from head to tail as from tail to head.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list of integer values.\n- Return `true` when the sequence of values is a palindrome and `false` otherwise.\n- An empty list and a single-node list are palindromes.\n- Compare values, not node identity; the list may have odd or even length.\n- The input list should be left with its values in the original order when the method returns.\n\nExamples\n- `1 -> 2 -> 2 -> 1` returns `true`.\n- `1 -> 2 -> 3` returns `false`.\n- `null` returns `true`.\n",
+  "statement": "Decide whether the values of a singly linked list read the same from head to tail as from tail to head.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list of integer values.\n- Return `true` when the sequence of values is a palindrome and `false` otherwise.\n- An empty list and a single-node list are palindromes.\n- Compare values, not node identity; the list may have odd or even length.\n- The input list should be left with its values in the original order when the method returns.\n",
   "examples": [
     {
       "input": "head = 1 -> 2 -> 2 -> 1",
-      "output": "true"
+      "output": "true",
+      "explanation": "The values `1, 2, 2, 1` read the same in both directions."
     },
     {
       "input": "head = 1 -> 2 -> 3",
-      "output": "false"
+      "output": "false",
+      "explanation": "`1, 2, 3` reversed is `3, 2, 1`, which is different."
     },
     {
       "input": "head = null",
-      "output": "true"
+      "output": "true",
+      "explanation": "An empty list is a palindrome by definition."
     }
   ],
   "hints": [

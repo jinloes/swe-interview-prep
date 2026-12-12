@@ -111,6 +111,14 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
               </Text>
               <Field label="Input" value={example.input} />
               <Field label="Output" value={example.output} />
+              {example.explanation && example.explanation.trim().length > 0 && (
+                <div className="example-explanation">
+                  <Text size="sm" c="dimmed">
+                    Explanation
+                  </Text>
+                  <Markdown content={example.explanation} />
+                </div>
+              )}
             </Stack>
           </Paper>
         ))}

@@ -6,19 +6,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Decide whether a hopper standing on the first cell can reach the last cell.\n\nContract\n- `jumps` is a non-null, non-empty array of non-negative `int`s. A hopper starts at index `0`. From index `i` it may move forward to any index from `i + 1` up to `i + jumps[i]` (and not past the last index).\n- Return `true` if the last index can be reached, otherwise `false`. A one-element array is already at its end.\n- Values can be as large as `Integer.MAX_VALUE`; do not let `i + jumps[i]` overflow. Do not mutate `jumps`.\n\nExamples\n- `canReach(new int[]{2, 3, 1, 1, 4})` returns `true`.\n- `canReach(new int[]{3, 2, 1, 0, 4})` returns `false`.\n- `canReach(new int[]{0})` returns `true`.\n",
+  "statement": "Decide whether a hopper standing on the first cell can reach the last cell.\n\nContract\n- `jumps` is a non-null, non-empty array of non-negative `int`s. A hopper starts at index `0`. From index `i` it may move forward to any index from `i + 1` up to `i + jumps[i]` (and not past the last index).\n- Return `true` if the last index can be reached, otherwise `false`. A one-element array is already at its end.\n- Values can be as large as `Integer.MAX_VALUE`; do not let `i + jumps[i]` overflow. Do not mutate `jumps`.\n",
   "examples": [
     {
       "input": "jumps = [2, 3, 1, 1, 4]",
-      "output": "true"
+      "output": "true",
+      "explanation": "Jump from index `0` to index `1` (value `3`), which reaches the last index `4` directly."
     },
     {
       "input": "jumps = [3, 2, 1, 0, 4]",
-      "output": "false"
+      "output": "false",
+      "explanation": "Every route lands on index `3` at best, where `jumps[3] = 0`, so the hopper is stuck and can never reach index `4`."
     },
     {
       "input": "jumps = [0]",
-      "output": "true"
+      "output": "true",
+      "explanation": "A single-element array already starts on its last cell, so no jumps are needed."
     }
   ],
   "hints": [

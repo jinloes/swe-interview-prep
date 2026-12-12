@@ -6,19 +6,22 @@
     "Math"
   ],
   "difficulty": "Easy",
-  "statement": "Add two non-negative binary integers given as strings of `'0'` and `'1'`, and return their sum as a binary string.\n\nContract\n- `first` and `second` are non-null, non-empty strings of `'0'` and `'1'` without leading zeros (except `\"0\"` itself).\n- Inputs can be arbitrarily long (do not parse into `int` or `long`).\n- Return the exact binary sum with no leading zeros.\n\nExamples\n- `addBinary(\"11\", \"1\")` returns `\"100\"`.\n- `addBinary(\"1010\", \"1011\")` returns `\"10101\"`.\n- `addBinary(\"0\", \"0\")` returns `\"0\"`.\n",
+  "statement": "Add two non-negative binary integers given as strings of `'0'` and `'1'`, and return their sum as a binary string.\n\nContract\n- `first` and `second` are non-null, non-empty strings of `'0'` and `'1'` without leading zeros (except `\"0\"` itself).\n- Inputs can be arbitrarily long (do not parse into `int` or `long`).\n- Return the exact binary sum with no leading zeros.\n",
   "examples": [
     {
       "input": "first = \"11\", second = \"1\"",
-      "output": "\"100\""
+      "output": "\"100\"",
+      "explanation": "`11` is `3` and `1` is `1`, so the sum is `4`, which is `100` in binary (carries ripple through both bits)."
     },
     {
       "input": "first = \"1010\", second = \"1011\"",
-      "output": "\"10101\""
+      "output": "\"10101\"",
+      "explanation": "`1010` is `10` and `1011` is `11`, so the sum is `21`, which is `10101` in binary; the final carry adds an extra digit."
     },
     {
       "input": "first = \"0\", second = \"0\"",
-      "output": "\"0\""
+      "output": "\"0\"",
+      "explanation": "`0 + 0` is `0`, which is returned as `\"0\"`."
     }
   ],
   "hints": [

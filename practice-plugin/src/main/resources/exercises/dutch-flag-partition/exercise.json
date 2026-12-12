@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Medium",
-  "statement": "Rearrange an array around the value stored at a pivot index.\n\nContract\n- `numbers` is non-null. If it has length zero, leave it unchanged; otherwise `pivotIndex` is a valid index.\n- Mutate `numbers` so all values less than the pivot value come first, then values equal to the pivot value, then values greater than it.\n- The relative order inside each region does not matter.\n- Use constant extra space.\n\nExamples\n- Partitioning `[3, 5, 2, 3, 8]` around index `0` may produce `[2, 3, 3, 8, 5]`.\n- Partitioning `[4, 4, 4]` around index `1` keeps all values in the equal region.\n- Partitioning `[]` leaves it empty.\n",
+  "statement": "Rearrange an array around the value stored at a pivot index.\n\nContract\n- `numbers` is non-null. If it has length zero, leave it unchanged; otherwise `pivotIndex` is a valid index.\n- Mutate `numbers` so all values less than the pivot value come first, then values equal to the pivot value, then values greater than it.\n- The relative order inside each region does not matter.\n- Use constant extra space.\n",
   "examples": [
     {
       "input": "numbers = [3, 5, 2, 3, 8], pivotIndex = 0",
-      "output": "less values, then equal values, then greater values"
+      "output": "less values, then equal values, then greater values",
+      "explanation": "The pivot value is `3`: the smaller value `2` goes first, then both `3`s, then the larger `5` and `8` (order within each region may vary)."
     },
     {
       "input": "numbers = [4, 4, 4], pivotIndex = 1",
-      "output": "[4, 4, 4]"
+      "output": "[4, 4, 4]",
+      "explanation": "Every value equals the pivot, so only the equal region exists and the array is unchanged."
     },
     {
       "input": "numbers = [], pivotIndex = 0",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "An empty array is left unchanged."
     }
   ],
   "hints": [

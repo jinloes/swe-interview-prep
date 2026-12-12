@@ -7,19 +7,22 @@
     "Queues"
   ],
   "difficulty": "Medium",
-  "statement": "Find every node exactly `distance` edges away from a chosen node, travelling up or down.\n\nContract\n- Node values in the tree are unique. `root` may be null, which returns an empty list.\n- Distance counts edges along the tree path, and a path may go up through ancestors and back down into other subtrees.\n- Return the matching node values in ascending order. If no node has `targetValue`, or no node is exactly `distance` away, return an empty list.\n- `distance` 0 returns just the target. A negative `distance` throws `IllegalArgumentException`.\n\nExamples\n`nodesAtDistance(tree(1, 2, 3, 4, 5, null, 6), 5, 2)` => `[1, 4]`\n`nodesAtDistance(tree(7), 7, 0)` => `[7]`\n`nodesAtDistance(tree(1, 2), 9, 1)` => `[]`\n",
+  "statement": "Find every node exactly `distance` edges away from a chosen node, travelling up or down.\n\nContract\n- Node values in the tree are unique. `root` may be null, which returns an empty list.\n- Distance counts edges along the tree path, and a path may go up through ancestors and back down into other subtrees.\n- Return the matching node values in ascending order. If no node has `targetValue`, or no node is exactly `distance` away, return an empty list.\n- `distance` 0 returns just the target. A negative `distance` throws `IllegalArgumentException`.\n",
   "examples": [
     {
-      "input": "`nodesAtDistance(tree(1, 2, 3, 4, 5, null, 6), 5, 2)`",
-      "output": "`[1, 4]`"
+      "input": "nodesAtDistance(tree(1, 2, 3, 4, 5, null, 6), 5, 2)",
+      "output": "[1, 4]",
+      "explanation": "From node `5`, going up to `2` then `1` is 2 edges, and going up to `2` then down to `4` is 2 edges; the results are sorted as `[1, 4]`."
     },
     {
-      "input": "`nodesAtDistance(tree(7), 7, 0)`",
-      "output": "`[7]`"
+      "input": "nodesAtDistance(tree(7), 7, 0)",
+      "output": "[7]",
+      "explanation": "Distance 0 returns only the target node itself."
     },
     {
-      "input": "`nodesAtDistance(tree(1, 2), 9, 1)`",
-      "output": "`[]`"
+      "input": "nodesAtDistance(tree(1, 2), 9, 1)",
+      "output": "[]",
+      "explanation": "Value `9` is not in the tree, so no node can be at distance 1 from it."
     }
   ],
   "hints": [

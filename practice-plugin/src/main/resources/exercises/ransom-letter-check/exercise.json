@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether the characters available in a magazine can assemble a requested letter.\n\nContract\n- `letterText` and `magazineText` are non-null and may be empty.\n- Every UTF-16 character in `letterText` must be used no more times than it appears in `magazineText`.\n- Characters are case-sensitive, and spaces or punctuation count like any other character.\n- Return `true` if the letter can be constructed, otherwise `false`.\n\nExamples\n- `canConstruct(\"note\", \"tone and more\")` returns `true`.\n- `canConstruct(\"aa\", \"ab\")` returns `false`.\n- `canConstruct(\"A\", \"aA\")` returns `true`.\n",
+  "statement": "Decide whether the characters available in a magazine can assemble a requested letter.\n\nContract\n- `letterText` and `magazineText` are non-null and may be empty.\n- Every UTF-16 character in `letterText` must be used no more times than it appears in `magazineText`.\n- Characters are case-sensitive, and spaces or punctuation count like any other character.\n- Return `true` if the letter can be constructed, otherwise `false`.\n",
   "examples": [
     {
       "input": "letter = note, magazine = tone and more",
-      "output": "true"
+      "output": "true",
+      "explanation": "The magazine `tone and more` contains `n`, `o`, `t` and `e` at least once each, so `note` can be built."
     },
     {
       "input": "letter = aa, magazine = ab",
-      "output": "false"
+      "output": "false",
+      "explanation": "The letter needs two `a` characters but the magazine has only one, so it cannot be built."
     },
     {
       "input": "letter = A, magazine = aA",
-      "output": "true"
+      "output": "true",
+      "explanation": "Matching is case-sensitive: the magazine contains an uppercase `A`, so the letter `A` can be formed."
     }
   ],
   "hints": [

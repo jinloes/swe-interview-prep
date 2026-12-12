@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "Decide whether every matchstick can be used as one side segment of a square.\n\nContract\n- `matchsticks` is non-null and contains non-negative lengths.\n- Every matchstick must be assigned to exactly one of four sides with equal positive total length.\n- Return `false` for fewer than four sticks, total length zero, a total not divisible by four, or no valid assignment. Do not mutate the input.\n\nExamples\n- `canFormSquare(new int[]{1, 1, 2, 2, 2})` returns `true`.\n- `canFormSquare(new int[]{3, 3, 3, 3, 4})` returns `false`.\n- `canFormSquare(new int[]{0, 0, 0, 0})` returns `false`.\n",
+  "statement": "Decide whether every matchstick can be used as one side segment of a square.\n\nContract\n- `matchsticks` is non-null and contains non-negative lengths.\n- Every matchstick must be assigned to exactly one of four sides with equal positive total length.\n- Return `false` for fewer than four sticks, total length zero, a total not divisible by four, or no valid assignment. Do not mutate the input.\n",
   "examples": [
     {
       "input": "matchsticks = [1, 1, 2, 2, 2]",
-      "output": "true"
+      "output": "true",
+      "explanation": "The total is `8`, so each side must be `2`: `1 + 1`, `2`, `2`, `2`."
     },
     {
       "input": "matchsticks = [3, 3, 3, 3, 4]",
-      "output": "false"
+      "output": "false",
+      "explanation": "The total is `16`, so each side must be `4`. The only `4` forms one side, but the four `3`s cannot form three sides of `4` (`3 + 3 = 6`, a lone `3` is too short), so it fails."
     },
     {
       "input": "matchsticks = [0, 0, 0, 0]",
-      "output": "false"
+      "output": "false",
+      "explanation": "The total length is zero, which the contract says cannot form a square."
     }
   ],
   "hints": [

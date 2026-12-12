@@ -5,19 +5,22 @@
     "Binary Trees"
   ],
   "difficulty": "Easy",
-  "statement": "Overlay two binary trees into a brand new tree.\n\nContract\n- Either root may be null. If both are null the result is null.\n- Where both trees have a node at the same position, the new node's value is the sum of the two values.\n- Where only one tree has a node, the new tree gets a copy of that whole subtree.\n- Neither input tree may be modified, and the result must not share any node objects with either input.\n\nExamples\n`levels(mergeTrees(tree(4, 1, 7), tree(2, null, 3)))` => `[6, 1, 10]`\n`levels(mergeTrees(null, tree(5, 6)))` => `[5, 6]`\n`mergeTrees(null, null)` => `null`\n",
+  "statement": "Overlay two binary trees into a brand new tree.\n\nContract\n- Either root may be null. If both are null the result is null.\n- Where both trees have a node at the same position, the new node's value is the sum of the two values.\n- Where only one tree has a node, the new tree gets a copy of that whole subtree.\n- Neither input tree may be modified, and the result must not share any node objects with either input.\n",
   "examples": [
     {
-      "input": "`levels(mergeTrees(tree(4, 1, 7), tree(2, null, 3)))`",
-      "output": "`[6, 1, 10]`"
+      "input": "levels(mergeTrees(tree(4, 1, 7), tree(2, null, 3)))",
+      "output": "[6, 1, 10]",
+      "explanation": "Overlapping nodes add: root `4+2=6`, left child `1` (the other tree has none there), right child `7+3=10`."
     },
     {
-      "input": "`levels(mergeTrees(null, tree(5, 6)))`",
-      "output": "`[5, 6]`"
+      "input": "levels(mergeTrees(null, tree(5, 6)))",
+      "output": "[5, 6]",
+      "explanation": "When one tree is missing a node, the other's subtree is used as is, so merging `null` with `5 -> 6` gives `[5, 6]`."
     },
     {
-      "input": "`mergeTrees(null, null)`",
-      "output": "`null`"
+      "input": "mergeTrees(null, null)",
+      "output": "null",
+      "explanation": "Both trees are empty, so the merged tree is `null`."
     }
   ],
   "hints": [

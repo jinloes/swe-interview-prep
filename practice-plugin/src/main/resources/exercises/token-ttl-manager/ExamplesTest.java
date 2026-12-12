@@ -22,7 +22,7 @@ class ExamplesTest {
         Solution manager = new Solution(5);
         manager.generate("x", 1);
         manager.renew("x", 6);
-        assertThat(manager.countUnexpired(6)).isEqualTo(0);
+        assertThat(manager.countUnexpired(7)).isEqualTo(0);
     }
 
     @Test

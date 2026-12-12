@@ -7,19 +7,22 @@
     "Strings"
   ],
   "difficulty": "Easy",
-  "statement": "Given a string of ASCII letters, find the length of the longest palindrome that can be built using those letters (case-sensitive).\n\nContract\n- `text` is non-null and may be empty. Uppercase and lowercase letters are distinct (`'A' != 'a'`).\n- Each character in `text` may be used at most as many times as it appears.\n- Return the maximum length of any palindrome that can be formed.\n\nExamples\n- `longestPalindrome(\"abccccdd\")` returns `7` (for example `\"dccaccd\"`).\n- `longestPalindrome(\"a\")` returns `1`.\n- `longestPalindrome(\"Aa\")` returns `1`.\n",
+  "statement": "Given a string of ASCII letters, find the length of the longest palindrome that can be built using those letters (case-sensitive).\n\nContract\n- `text` is non-null and may be empty. Uppercase and lowercase letters are distinct (`'A' != 'a'`).\n- Each character in `text` may be used at most as many times as it appears.\n- Return the maximum length of any palindrome that can be formed.\n",
   "examples": [
     {
       "input": "text = \"abccccdd\"",
-      "output": "7"
+      "output": "7",
+      "explanation": "`c` appears `4` times and `d` `2` times, giving `6` letters in pairs. One leftover letter (`a` or `b`) can be the center, so the length is `7`."
     },
     {
       "input": "text = \"a\"",
-      "output": "1"
+      "output": "1",
+      "explanation": "A single character is a palindrome of length `1`."
     },
     {
       "input": "text = \"Aa\"",
-      "output": "1"
+      "output": "1",
+      "explanation": "Matching is case-sensitive, so `A` and `a` cannot pair; only one of them can be used as the center, giving `1`."
     }
   ],
   "hints": [

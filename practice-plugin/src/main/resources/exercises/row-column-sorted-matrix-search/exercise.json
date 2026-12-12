@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Search a matrix whose rows and columns are each sorted in ascending order.\n\nContract\n- `matrix` is non-null. It may have zero rows, and rows may be empty; non-empty rows form a rectangular grid.\n- Within the grid, every row is sorted left to right and every column is sorted top to bottom. The matrix is not necessarily sorted in row-major order.\n- Return whether `target` appears. Do not mutate `matrix`.\n\nExamples\n- `contains(new int[][]{{1, 4, 7}, {2, 5, 8}, {3, 6, 9}}, 5)` returns `true`.\n- Searching the same matrix for `10` returns `false`.\n- `contains(new int[][]{{-5, -1}, {-3, 4}}, -3)` returns `true`.\n",
+  "statement": "Search a matrix whose rows and columns are each sorted in ascending order.\n\nContract\n- `matrix` is non-null. It may have zero rows, and rows may be empty; non-empty rows form a rectangular grid.\n- Within the grid, every row is sorted left to right and every column is sorted top to bottom. The matrix is not necessarily sorted in row-major order.\n- Return whether `target` appears. Do not mutate `matrix`.\n",
   "examples": [
     {
       "input": "matrix = [[1, 4, 7], [2, 5, 8], [3, 6, 9]], target = 5",
-      "output": "true"
+      "output": "true",
+      "explanation": "The value `5` is at row `1`, column `1`."
     },
     {
       "input": "matrix = [[1, 4, 7], [2, 5, 8], [3, 6, 9]], target = 10",
-      "output": "false"
+      "output": "false",
+      "explanation": "`10` is larger than every value in the matrix (maximum `9`), so it is not present."
     },
     {
       "input": "matrix = [[-5, -1], [-3, 4]], target = -3",
-      "output": "true"
+      "output": "true",
+      "explanation": "The value `-3` is present at row `1`, column `0`."
     }
   ],
   "hints": [

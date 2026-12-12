@@ -6,19 +6,22 @@
     "Intervals"
   ],
   "difficulty": "Medium",
-  "statement": "Design a small tweet counter that groups recorded tweet times into fixed-size frequency buckets.\n\nContract\n- `recordTweet(tweetName, time)` records one occurrence for a non-null name at a non-negative second.\n- `getTweetCountsPerFrequency(freq, tweetName, startTime, endTime)` supports `minute`, `hour`, and `day`, using bucket sizes 60, 3600, and 86400 seconds.\n- The query range is inclusive. Return one count for each bucket starting at `startTime`, with the final bucket ending at `endTime` if the range is partial.\n- Unknown tweet names return zero-filled buckets. Results are ordered from earliest bucket to latest.\n\nExamples\nafter `recordTweet(\"a\", 0), recordTweet(\"a\", 60)`, `getTweetCountsPerFrequency(\"minute\", \"a\", 0, 60)` => `[1, 1]`\nafter `recordTweet(\"a\", 10), recordTweet(\"a\", 70)`, hourly query from 0 to 3599 => `[2]`\nquerying an unseen tweet by minute from 0 to 120 => `[0, 0, 0]`\n",
+  "statement": "Design a small tweet counter that groups recorded tweet times into fixed-size frequency buckets.\n\nContract\n- `recordTweet(tweetName, time)` records one occurrence for a non-null name at a non-negative second.\n- `getTweetCountsPerFrequency(freq, tweetName, startTime, endTime)` supports `minute`, `hour`, and `day`, using bucket sizes 60, 3600, and 86400 seconds.\n- The query range is inclusive. Return one count for each bucket starting at `startTime`, with the final bucket ending at `endTime` if the range is partial.\n- Unknown tweet names return zero-filled buckets. Results are ordered from earliest bucket to latest.\n",
   "examples": [
     {
-      "input": "after `recordTweet(\"a\", 0), recordTweet(\"a\", 60)`, `getTweetCountsPerFrequency(\"minute\", \"a\", 0, 60)`",
-      "output": "`[1, 1]`"
+      "input": "after recordTweet(\"a\", 0), recordTweet(\"a\", 60), getTweetCountsPerFrequency(\"minute\", \"a\", 0, 60)",
+      "output": "[1, 1]",
+      "explanation": "With minute buckets over `[0, 60]`, the first bucket covers `0..59` (the tweet at `0`) and the second covers only `60` (the tweet at `60`), so `[1, 1]`."
     },
     {
-      "input": "after `recordTweet(\"a\", 10), recordTweet(\"a\", 70)`, hourly query from 0 to 3599",
-      "output": "`[2]`"
+      "input": "after recordTweet(\"a\", 10), recordTweet(\"a\", 70), hourly query from 0 to 3599",
+      "output": "[2]",
+      "explanation": "With an hour bucket covering `0..3599`, both tweets at `10` and `70` fall in the single bucket, giving `[2]`."
     },
     {
       "input": "querying an unseen tweet by minute from 0 to 120",
-      "output": "`[0, 0, 0]`"
+      "output": "[0, 0, 0]",
+      "explanation": "The range `0..120` produces three minute buckets (`0..59`, `60..119`, `120`), and an unseen name gives zeros in each."
     }
   ],
   "hints": [

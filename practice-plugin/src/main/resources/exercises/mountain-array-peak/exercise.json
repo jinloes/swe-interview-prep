@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Easy",
-  "statement": "Locate the summit of a mountain-shaped array.\n\nContract\n- `heights` has length at least 3 and is a mountain: strictly increasing up to a single peak, then strictly decreasing; the peak is never the first or last index.\n- Return the index of the peak.\n- Do not modify `heights`.\n- Values may be any `int`, including negatives and `Integer.MIN_VALUE` / `Integer.MAX_VALUE`.\n\nExamples\n- `peakIndex([1, 3, 5, 4, 2])` returns `2`.\n- `peakIndex([0, 10, 5, 2])` returns `1`.\n- `peakIndex([3, 4, 5, 1])` returns `2`.\n",
+  "statement": "Locate the summit of a mountain-shaped array.\n\nContract\n- `heights` has length at least 3 and is a mountain: strictly increasing up to a single peak, then strictly decreasing; the peak is never the first or last index.\n- Return the index of the peak.\n- Do not modify `heights`.\n- Values may be any `int`, including negatives and `Integer.MIN_VALUE` / `Integer.MAX_VALUE`.\n",
   "examples": [
     {
       "input": "heights = [1, 3, 5, 4, 2]",
-      "output": "2"
+      "output": "2",
+      "explanation": "Values rise until `5` at index `2`, then fall."
     },
     {
       "input": "heights = [0, 10, 5, 2]",
-      "output": "1"
+      "output": "1",
+      "explanation": "Values rise from `0` to `10` at index `1`, then fall, so the peak is at index `1`."
     },
     {
       "input": "heights = [3, 4, 5, 1]",
-      "output": "2"
+      "output": "2",
+      "explanation": "Values rise `3, 4, 5` then drop to `1`, so the peak `5` is at index `2`."
     }
   ],
   "hints": [

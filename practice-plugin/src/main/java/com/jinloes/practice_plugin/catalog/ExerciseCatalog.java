@@ -91,10 +91,15 @@ public final class ExerciseCatalog {
         }
     }
 
-    public record Example(String input, String output) {
+    public record Example(String input, String output, String explanation) {
+        public Example(String input, String output) {
+            this(input, output, "");
+        }
+
         public Example {
             input = Objects.requireNonNull(input, "input");
             output = Objects.requireNonNull(output, "output");
+            explanation = Objects.requireNonNull(explanation, "explanation");
             if (input.isBlank() || output.isBlank()) {
                 throw new IllegalArgumentException("Example input and output must not be blank");
             }
@@ -218,7 +223,10 @@ public final class ExerciseCatalog {
                 array(manifest, id, "examples").asList().stream()
                         .map(element -> {
                             JsonObject example = object(element, id, "examples");
-                            return new Example(text(example, id, "input"), text(example, id, "output"));
+                            return new Example(
+                                    text(example, id, "input"),
+                                    text(example, id, "output"),
+                                    text(example, id, "explanation"));
                         })
                         .toList(),
                 array(manifest, id, "hints").asList().stream()

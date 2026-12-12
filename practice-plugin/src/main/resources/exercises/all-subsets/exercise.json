@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "Produce every subset of a collection of distinct integers.\n\nContract\n- `values` holds distinct integers (possibly negative) and may be empty.\n- Return every subset exactly once, including the empty subset and the full set. A collection of k values has 2^k subsets.\n- The order of the subsets and the order of the numbers inside a subset do not matter.\n- Each returned subset must be its own list, and `values` must not be changed.\n\nExamples\n- `subsets(new int[]{1, 2, 3})` returns `[[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]]` in any order.\n- `subsets(new int[]{})` returns `[[]]`.\n- `subsets(new int[]{5, -1})` returns `[[], [5], [-1], [5, -1]]` in any order.\n",
+  "statement": "Produce every subset of a collection of distinct integers.\n\nContract\n- `values` holds distinct integers (possibly negative) and may be empty.\n- Return every subset exactly once, including the empty subset and the full set. A collection of k values has 2^k subsets.\n- The order of the subsets and the order of the numbers inside a subset do not matter.\n- Each returned subset must be its own list, and `values` must not be changed.\n",
   "examples": [
     {
       "input": "values = [1, 2, 3]",
-      "output": "[[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]] in any order"
+      "output": "[[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]] in any order",
+      "explanation": "Three distinct values give `2^3 = 8` subsets: the empty set, three singletons, three pairs and the full set."
     },
     {
       "input": "values = []",
-      "output": "[[]]"
+      "output": "[[]]",
+      "explanation": "The empty collection has exactly one subset, the empty one."
     },
     {
       "input": "values = [5, -1]",
-      "output": "[[], [5], [-1], [5, -1]] in any order"
+      "output": "[[], [5], [-1], [5, -1]] in any order",
+      "explanation": "Two values give `2^2 = 4` subsets: empty, `[5]`, `[-1]` and `[5, -1]`."
     }
   ],
   "hints": [

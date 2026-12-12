@@ -5,19 +5,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Count the sequences of allowed step sizes that add up to a target, where the same steps in a different order count as different sequences.\n\nContract\n- `numbers` holds 1 to 50 distinct positive integers; throw `IllegalArgumentException` for null, an empty array, a longer array, a non-positive element, or duplicates.\n- `target` is between 0 and 100000; throw `IllegalArgumentException` otherwise.\n- Each number may be used any number of times in a sequence.\n- Return the number of ordered sequences whose elements sum to `target` as a `long`. The empty sequence counts as the single way to reach `0`.\n- Inputs are chosen so the answer fits in a `long`. The input array is not modified.\n\nExamples\n- `countOrdered([1, 2, 3], 4)` returns `7`.\n- `countOrdered([2], 3)` returns `0`.\n- `countOrdered([5], 0)` returns `1`.\n",
+  "statement": "Count the sequences of allowed step sizes that add up to a target, where the same steps in a different order count as different sequences.\n\nContract\n- `numbers` holds 1 to 50 distinct positive integers; throw `IllegalArgumentException` for null, an empty array, a longer array, a non-positive element, or duplicates.\n- `target` is between 0 and 100000; throw `IllegalArgumentException` otherwise.\n- Each number may be used any number of times in a sequence.\n- Return the number of ordered sequences whose elements sum to `target` as a `long`. The empty sequence counts as the single way to reach `0`.\n- Inputs are chosen so the answer fits in a `long`. The input array is not modified.\n",
   "examples": [
     {
       "input": "numbers = [1, 2, 3], target = 4",
-      "output": "7"
+      "output": "7",
+      "explanation": "Ordered sequences from `{1,2,3}` summing to `4` are `1111`, `112`, `121`, `211`, `22`, `13`, `31`, which makes 7."
     },
     {
       "input": "numbers = [2], target = 3",
-      "output": "0"
+      "output": "0",
+      "explanation": "Only `2`s can be used, and no number of `2`s adds to `3`."
     },
     {
       "input": "numbers = [5], target = 0",
-      "output": "1"
+      "output": "1",
+      "explanation": "The empty sequence is the single way to reach target `0`."
     }
   ],
   "hints": [

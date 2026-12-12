@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Easy",
-  "statement": "Build an object from a fixed array once, then answer many inclusive range-sum queries quickly.\n\nContract\n- `new Solution(numbers)` receives an array that may be empty; the constructor may do O(n) work.\n- `sumRange(left, right)` returns the sum of `numbers[left..right]` inclusive as a `long`, in O(1) time.\n- Sums can exceed the 32-bit range, so accumulate in `long`.\n- The object keeps its own copy of the data: later changes to the original array must not change query results, and the constructor must not modify the array.\n- Throw `IllegalArgumentException` when `numbers` is null, or when a query does not satisfy `0 <= left <= right < numbers.length`.\n\nExamples\n- With `numbers = [-2, 0, 3, -5, 2, -1]`, `sumRange(0, 2)` returns `1`.\n- With the same array, `sumRange(2, 5)` returns `-1`.\n- With the same array, `sumRange(0, 5)` returns `-3`.\n",
+  "statement": "Build an object from a fixed array once, then answer many inclusive range-sum queries quickly.\n\nContract\n- `new Solution(numbers)` receives an array that may be empty; the constructor may do O(n) work.\n- `sumRange(left, right)` returns the sum of `numbers[left..right]` inclusive as a `long`, in O(1) time.\n- Sums can exceed the 32-bit range, so accumulate in `long`.\n- The object keeps its own copy of the data: later changes to the original array must not change query results, and the constructor must not modify the array.\n- Throw `IllegalArgumentException` when `numbers` is null, or when a query does not satisfy `0 <= left <= right < numbers.length`.\n",
   "examples": [
     {
       "input": "numbers = [-2, 0, 3, -5, 2, -1], sumRange(0, 2)",
-      "output": "1"
+      "output": "1",
+      "explanation": "`sumRange(0, 2)` is `-2 + 0 + 3 = 1`."
     },
     {
       "input": "numbers = [-2, 0, 3, -5, 2, -1], sumRange(2, 5)",
-      "output": "-1"
+      "output": "-1",
+      "explanation": "`sumRange(2, 5)` is `3 + -5 + 2 + -1 = -1`."
     },
     {
       "input": "numbers = [-2, 0, 3, -5, 2, -1], sumRange(0, 5)",
-      "output": "-3"
+      "output": "-3",
+      "explanation": "`sumRange(0, 5)` is `-2 + 0 + 3 - 5 + 2 - 1 = -3`."
     }
   ],
   "hints": [

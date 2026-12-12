@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether one string can be obtained from another by deleting characters.\n\nContract\n- `needle` and `haystack` are non-null strings; either may be empty.\n- Return `true` if `needle` can be formed by deleting zero or more characters from `haystack` without reordering the remaining characters.\n- The empty `needle` is a subsequence of every string, including the empty one.\n- Comparison is case-sensitive and each haystack character can be used at most once.\n\nExamples\n- `isSubsequence(\"ace\", \"abcde\")` returns `true`.\n- `isSubsequence(\"aec\", \"abcde\")` returns `false`.\n- `isSubsequence(\"\", \"xyz\")` returns `true`.\n",
+  "statement": "Decide whether one string can be obtained from another by deleting characters.\n\nContract\n- `needle` and `haystack` are non-null strings; either may be empty.\n- Return `true` if `needle` can be formed by deleting zero or more characters from `haystack` without reordering the remaining characters.\n- The empty `needle` is a subsequence of every string, including the empty one.\n- Comparison is case-sensitive and each haystack character can be used at most once.\n",
   "examples": [
     {
       "input": "needle = \"ace\", haystack = \"abcde\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "`a`, `c`, `e` appear in order within `abcde` (indices `0, 2, 4`)."
     },
     {
       "input": "needle = \"aec\", haystack = \"abcde\"",
-      "output": "false"
+      "output": "false",
+      "explanation": "After matching `a` and `e` (index `4`), there is no `c` later in the haystack, so the order cannot be preserved."
     },
     {
       "input": "needle = \"\", haystack = \"xyz\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "The empty needle needs no characters, so it is a subsequence of any string."
     }
   ],
   "hints": [

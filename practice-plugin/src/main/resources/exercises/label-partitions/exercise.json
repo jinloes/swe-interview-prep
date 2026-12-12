@@ -5,19 +5,22 @@
     "Greedy"
   ],
   "difficulty": "Medium",
-  "statement": "Cut a lowercase string into as many consecutive pieces as possible so that no letter shows up in more than one piece, and report the piece lengths.\n\nContract\n- `text` is non-null and contains only the letters `a` to `z`; it may be empty.\n- Every letter that occurs in `text` must lie entirely inside one piece, and the pieces, read in order, must rebuild `text`.\n- Return the lengths of the pieces from left to right, using as many pieces as possible. The result is therefore unique.\n- An empty `text` has no pieces, so the result is an empty list.\n\nExamples\n- `partitionSizes(\"abcabdxyx\")` returns `[5, 1, 3]`: the pieces are `abcab`, `d` and `xyx`.\n- `partitionSizes(\"zzzz\")` returns `[4]` because a single letter cannot be split apart.\n- `partitionSizes(\"qrst\")` returns `[1, 1, 1, 1]`.\n",
+  "statement": "Cut a lowercase string into as many consecutive pieces as possible so that no letter shows up in more than one piece, and report the piece lengths.\n\nContract\n- `text` is non-null and contains only the letters `a` to `z`; it may be empty.\n- Every letter that occurs in `text` must lie entirely inside one piece, and the pieces, read in order, must rebuild `text`.\n- Return the lengths of the pieces from left to right, using as many pieces as possible. The result is therefore unique.\n- An empty `text` has no pieces, so the result is an empty list.\n",
   "examples": [
     {
       "input": "text = \"abcabdxyx\"",
-      "output": "[5, 1, 3]"
+      "output": "[5, 1, 3]",
+      "explanation": "The last `a` is at index 3 and the last `b` at index 4, so `abcab` must stay together (length 5); then `d` alone (1), and `xyx` (3)."
     },
     {
       "input": "text = \"zzzz\"",
-      "output": "[4]"
+      "output": "[4]",
+      "explanation": "Every letter is `z`, so it cannot be split across pieces and the whole string is one piece of length 4."
     },
     {
       "input": "text = \"qrst\"",
-      "output": "[1, 1, 1, 1]"
+      "output": "[1, 1, 1, 1]",
+      "explanation": "All letters are distinct, so each can be its own piece of length 1."
     }
   ],
   "hints": [

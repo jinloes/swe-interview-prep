@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Given score records, find the student whose best three scores have the largest average.\n\nContract\n- `records` is non-null. Each record has a non-null student name and an integer score.\n- Only the three highest scores for each student are considered. Students with fewer than three records are ignored.\n- Return the name with the largest top-three total. Break ties by the lexicographically smallest name.\n- Return the empty string when no student has three scores. Do not mutate `records`.\n\nExamples\n- `bestThreeAverage([Ada:90, Ada:95, Ada:100, Bob:100, Bob:70, Bob:60])` returns `Ada`.\n- `bestThreeAverage([Nia:50, Nia:80, Omar:90])` returns the empty string.\n- `bestThreeAverage([Amy:90, Amy:80, Amy:70, Bea:85, Bea:80, Bea:75])` returns `Amy`.\n",
+  "statement": "Given score records, find the student whose best three scores have the largest average.\n\nContract\n- `records` is non-null. Each record has a non-null student name and an integer score.\n- Only the three highest scores for each student are considered. Students with fewer than three records are ignored.\n- Return the name with the largest top-three total. Break ties by the lexicographically smallest name.\n- Return the empty string when no student has three scores. Do not mutate `records`.\n",
   "examples": [
     {
       "input": "records = [Ada:90, Ada:95, Ada:100, Bob:100, Bob:70, Bob:60]",
-      "output": "Ada"
+      "output": "Ada",
+      "explanation": "Ada's top three total `90 + 95 + 100 = 285`, while Bob's total `100 + 70 + 60 = 230`, so Ada wins."
     },
     {
       "input": "records = [Nia:50, Nia:80, Omar:90]",
-      "output": "empty string"
+      "output": "empty string",
+      "explanation": "Nia has only two records and Omar only one, so neither qualifies and the result is the empty string."
     },
     {
       "input": "records = [Amy:90, Amy:80, Amy:70, Bea:85, Bea:80, Bea:75]",
-      "output": "Amy"
+      "output": "Amy",
+      "explanation": "Amy and Bea both total `240` (`90 + 80 + 70` and `85 + 80 + 75`); the tie goes to the lexicographically smaller name, `Amy`."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Medium",
-  "statement": "Rotate a singly linked list to the right by a number of steps.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- `steps` is a non-negative int and may be far larger than the list length; rotation wraps around, so `steps` and `steps % length` give the same result.\n- One step moves the last node to the front. Reuse the supplied nodes and do not change values.\n- Return the new head. A null list returns null, and when the effective rotation is zero the original head is returned.\n\nExamples\n- `1 -> 2 -> 3 -> 4 -> 5` rotated by 2 becomes `4 -> 5 -> 1 -> 2 -> 3`.\n- `0 -> 1 -> 2` rotated by 4 becomes `2 -> 0 -> 1`.\n- An empty list rotated by 3 returns `null`.\n",
+  "statement": "Rotate a singly linked list to the right by a number of steps.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- `steps` is a non-negative int and may be far larger than the list length; rotation wraps around, so `steps` and `steps % length` give the same result.\n- One step moves the last node to the front. Reuse the supplied nodes and do not change values.\n- Return the new head. A null list returns null, and when the effective rotation is zero the original head is returned.\n",
   "examples": [
     {
       "input": "head = 1 -> 2 -> 3 -> 4 -> 5, steps = 2",
-      "output": "4 -> 5 -> 1 -> 2 -> 3"
+      "output": "4 -> 5 -> 1 -> 2 -> 3",
+      "explanation": "Each step moves the last node to the front, so two steps move `4 -> 5` to the front."
     },
     {
       "input": "head = 0 -> 1 -> 2, steps = 4",
-      "output": "2 -> 0 -> 1"
+      "output": "2 -> 0 -> 1",
+      "explanation": "`4 % 3 = 1`, so it is the same as a single rotation: the last node `2` moves to the front."
     },
     {
       "input": "head = null, steps = 3",
-      "output": "null"
+      "output": "null",
+      "explanation": "An empty list stays empty regardless of `steps`."
     }
   ],
   "hints": [

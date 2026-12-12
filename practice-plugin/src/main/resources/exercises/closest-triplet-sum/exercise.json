@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Medium",
-  "statement": "Pick three different positions in an array so that the sum of their values lands as close as possible to a target.\n\nContract\n- `numbers` is a non-null array with at least 3 elements; values may repeat and may be negative.\n- Choose three elements at three distinct indices and return their sum as a `long`.\n- Return the achievable sum with the smallest absolute difference from `target`. If two different sums are equally close, return the smaller one.\n- Add values as `long`, so `int` overflow cannot change the answer.\n- You may reorder `numbers` in place. Throw `IllegalArgumentException` when `numbers` is null or has fewer than 3 elements.\n\nExamples\n- `closestTripletSum(new int[]{-1, 2, 1, -4}, 1)` returns `2` (from -1 + 2 + 1).\n- `closestTripletSum(new int[]{0, 0, 0}, 1)` returns `0`: the only triple.\n- `closestTripletSum(new int[]{1, 1, 3, 3}, 6)` returns `5`: sums 5 and 7 are equally close, so the smaller wins.\n",
+  "statement": "Pick three different positions in an array so that the sum of their values lands as close as possible to a target.\n\nContract\n- `numbers` is a non-null array with at least 3 elements; values may repeat and may be negative.\n- Choose three elements at three distinct indices and return their sum as a `long`.\n- Return the achievable sum with the smallest absolute difference from `target`. If two different sums are equally close, return the smaller one.\n- Add values as `long`, so `int` overflow cannot change the answer.\n- You may reorder `numbers` in place. Throw `IllegalArgumentException` when `numbers` is null or has fewer than 3 elements.\n",
   "examples": [
     {
       "input": "numbers = [-1, 2, 1, -4], target = 1",
-      "output": "2"
+      "output": "2",
+      "explanation": "`-1 + 2 + 1 = 2` is `1` away from the target `1`, which is the closest of all triples."
     },
     {
       "input": "numbers = [0, 0, 0], target = 1",
-      "output": "0"
+      "output": "0",
+      "explanation": "The only triple is `0 + 0 + 0 = 0`, so the answer is `0` even though it is `1` away from the target."
     },
     {
       "input": "numbers = [1, 1, 3, 3], target = 6",
-      "output": "5"
+      "output": "5",
+      "explanation": "The achievable sums are `5` and `7`, both `1` away from `6`. On a tie the smaller sum, `5`, is returned."
     }
   ],
   "hints": [

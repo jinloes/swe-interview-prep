@@ -6,19 +6,22 @@
     "Data Structures"
   ],
   "difficulty": "Medium",
-  "statement": "Implement an integer array that supports taking lightweight snapshots and querying any index as of a past snapshot.\n\nContract\n- `new Solution(length)` creates an array of `length` elements (`length >= 1`), all initialized to `0`, at snapshot version `0`.\n- `set(index, val)` updates element `index` (`0 <= index < length`) to `val` in the current unsealed version.\n- `snap()` seals the current version, returns its snapshot ID (starting from `0` and increasing by `1` on each call), and advances to the next version.\n- `get(index, snapId)` returns the value held at `index` when snapshot `snapId` was taken (`0 <= snapId < number of completed snaps`).\n- Avoid copying the entire array on every `snap()`: store only actual mutations per index.\n\nExamples\n- With length `3`: `set(0, 5)`, `snap()` -> `0`, `set(0, 6)`, `get(0, 0)` -> `5`.\n- Multiple writes before one snap overwrite the same version: `set(1, 2)`, `set(1, 9)`, `snap()` -> `0`, `get(1, 0)` -> `9`.\n- Untouched indexes remain `0`: `snap()` -> `0`, `get(2, 0)` -> `0`.\n",
+  "statement": "Implement an integer array that supports taking lightweight snapshots and querying any index as of a past snapshot.\n\nContract\n- `new Solution(length)` creates an array of `length` elements (`length >= 1`), all initialized to `0`, at snapshot version `0`.\n- `set(index, val)` updates element `index` (`0 <= index < length`) to `val` in the current unsealed version.\n- `snap()` seals the current version, returns its snapshot ID (starting from `0` and increasing by `1` on each call), and advances to the next version.\n- `get(index, snapId)` returns the value held at `index` when snapshot `snapId` was taken (`0 <= snapId < number of completed snaps`).\n- Avoid copying the entire array on every `snap()`: store only actual mutations per index.\n",
   "examples": [
     {
       "input": "len 3; set 0 5, snap, set 0 6, get 0 0",
-      "output": "snap=0, get=5"
+      "output": "snap=0, get=5",
+      "explanation": "Index `0` is set to `5` before the first `snap()`, which returns snapshot id `0`. Setting it to `6` later does not change what snapshot `0` saw, so `get(0, 0)` is `5`."
     },
     {
       "input": "len 3; set 1 2, set 1 9, snap, get 1 0",
-      "output": "snap=0, get=9"
+      "output": "snap=0, get=9",
+      "explanation": "Both `set` calls happen before `snap()`, so the later value `9` is what snapshot `0` records for index `1`."
     },
     {
       "input": "len 3; snap, get 2 0",
-      "output": "snap=0, get=0"
+      "output": "snap=0, get=0",
+      "explanation": "Nothing was set, so index `2` is still the initial `0` when snapshot `0` is taken."
     }
   ],
   "hints": [

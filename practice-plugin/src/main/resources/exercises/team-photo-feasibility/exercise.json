@@ -5,19 +5,22 @@
     "Greedy"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether two teams can be arranged for a two-row photo.\n\nContract\n- `red` and `blue` are non-null arrays of equal length. Each value is a player's height.\n- Return `true` if one whole team can stand in the back row so that every back-row player is strictly taller than the corresponding front-row player after reordering both teams.\n- Equal heights do not work for a pair. Do not mutate the input arrays.\n\nExamples\n- `canTakePhoto([5, 8, 1], [6, 9, 2])` returns `true`.\n- `canTakePhoto([5, 8, 1], [6, 7, 2])` returns `false`.\n- `canTakePhoto([3, 4], [4, 3])` returns `false`.\n",
+  "statement": "Decide whether two teams can be arranged for a two-row photo.\n\nContract\n- `red` and `blue` are non-null arrays of equal length. Each value is a player's height.\n- Return `true` if one whole team can stand in the back row so that every back-row player is strictly taller than the corresponding front-row player after reordering both teams.\n- Equal heights do not work for a pair. Do not mutate the input arrays.\n",
   "examples": [
     {
       "input": "[5, 8, 1] [6, 9, 2]",
-      "output": "true"
+      "output": "true",
+      "explanation": "Sorted, red is `[1, 5, 8]` and blue is `[2, 6, 9]`, and each blue height is strictly greater than the matching red height, so blue can stand in back."
     },
     {
       "input": "[5, 8, 1] [6, 7, 2]",
-      "output": "false"
+      "output": "false",
+      "explanation": "Neither team works in back: blue `[2, 6, 7]` against red `[1, 5, 8]` fails at `7` vs `8`, and red against blue fails at `1` vs `2`."
     },
     {
       "input": "[3, 4] [4, 3]",
-      "output": "false"
+      "output": "false",
+      "explanation": "Both teams sort to `[3, 4]`, so each pair has equal heights, which is not strictly taller."
     }
   ],
   "hints": [

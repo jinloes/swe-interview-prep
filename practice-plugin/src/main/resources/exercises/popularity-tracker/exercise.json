@@ -6,15 +6,17 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Track integer content identifiers by popularity and report an identifier tied for the current maximum.\n\nContract\n- Construct an empty tracker with `new Solution()`.\n- `increasePopularity(id)` increases that id's count by one, creating it when needed.\n- `decreasePopularity(id)` decreases an existing id by one, removes it when the count becomes zero, and ignores unknown ids.\n- `mostPopular()` returns any id with the highest positive count, or `-1` when no ids have positive counts.\n\nExamples\n- Increasing `10, 20, 10` makes `mostPopular()` return `10`.\n- Increasing and then decreasing `4` makes `mostPopular()` return `-1`.\n",
+  "statement": "Track integer content identifiers by popularity and report an identifier tied for the current maximum.\n\nContract\n- Construct an empty tracker with `new Solution()`.\n- `increasePopularity(id)` increases that id's count by one, creating it when needed.\n- `decreasePopularity(id)` decreases an existing id by one, removes it when the count becomes zero, and ignores unknown ids.\n- `mostPopular()` returns any id with the highest positive count, or `-1` when no ids have positive counts.\n",
   "examples": [
     {
       "input": "inc 10, inc 20, inc 10, most",
-      "output": "10"
+      "output": "10",
+      "explanation": "Id `10` has count `2` and id `20` has count `1`, so `10` is the most popular."
     },
     {
       "input": "inc 4, dec 4, most",
-      "output": "-1"
+      "output": "-1",
+      "explanation": "The increment then decrement brings id `4` back to zero, which removes it. With no positive counts, the result is `-1`."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Decide whether a string can be cut into a sequence of dictionary words.\n\nContract\n- `text` is non-null and may be empty. `dictionary` is non-null, may be empty, and holds\n  non-empty words that may repeat.\n- Return `true` when `text` can be split into one or more consecutive pieces, in order and with\n  nothing left over, where every piece is a word from `dictionary`. Words may be used any number\n  of times. An empty `text` needs no pieces and is segmentable.\n- Matching is case-sensitive. Do not mutate `dictionary`.\n\nExamples\n- `canSegment(\"applepie\", List.of(\"apple\", \"pie\"))` returns `true`.\n- `canSegment(\"abcd\", List.of(\"a\", \"abc\", \"b\", \"cd\"))` returns `true` (\"a\", \"b\", \"cd\").\n- `canSegment(\"abce\", List.of(\"abc\", \"d\"))` returns `false`.\n",
+  "statement": "Decide whether a string can be cut into a sequence of dictionary words.\n\nContract\n- `text` is non-null and may be empty. `dictionary` is non-null, may be empty, and holds\n  non-empty words that may repeat.\n- Return `true` when `text` can be split into one or more consecutive pieces, in order and with\n  nothing left over, where every piece is a word from `dictionary`. Words may be used any number\n  of times. An empty `text` needs no pieces and is segmentable.\n- Matching is case-sensitive. Do not mutate `dictionary`.\n",
   "examples": [
     {
       "input": "text = \"applepie\", dictionary = [apple, pie]",
-      "output": "true"
+      "output": "true",
+      "explanation": "`applepie` splits as `apple` + `pie`."
     },
     {
       "input": "text = \"abcd\", dictionary = [a, abc, b, cd]",
-      "output": "true"
+      "output": "true",
+      "explanation": "`abcd` splits as `a` + `b` + `cd`; the split `abc` + `d` would fail since `d` is not a word."
     },
     {
       "input": "text = \"abce\", dictionary = [abc, d]",
-      "output": "false"
+      "output": "false",
+      "explanation": "`abc` is a word, but the leftover `e` is not in the dictionary, so the text cannot be fully covered."
     }
   ],
   "hints": [

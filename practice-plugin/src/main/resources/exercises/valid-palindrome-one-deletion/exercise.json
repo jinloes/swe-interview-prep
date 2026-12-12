@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether a lowercase string can become a palindrome after removing at most one character.\n\nContract\n- `text` is non-null and may be empty. Every character is a lowercase English letter (`a` through `z`).\n- Removing zero characters is allowed, so strings that are already palindromes return `true`.\n- Removing at most one character at any index is allowed; you may not reorder or replace characters.\n- Return `true` when zero or one deletion produces a string that reads the same forward and backward, and `false` otherwise.\n\nExamples\n- `canBePalindrome(\"aba\")` returns `true` (already a palindrome).\n- `canBePalindrome(\"abca\")` returns `true` (delete `'b'` or `'c'`).\n- `canBePalindrome(\"abc\")` returns `false`.\n",
+  "statement": "Decide whether a lowercase string can become a palindrome after removing at most one character.\n\nContract\n- `text` is non-null and may be empty. Every character is a lowercase English letter (`a` through `z`).\n- Removing zero characters is allowed, so strings that are already palindromes return `true`.\n- Removing at most one character at any index is allowed; you may not reorder or replace characters.\n- Return `true` when zero or one deletion produces a string that reads the same forward and backward, and `false` otherwise.\n",
   "examples": [
     {
       "input": "text = \"aba\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "`aba` already reads the same forward and backward, so zero deletions are needed."
     },
     {
       "input": "text = \"abca\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "Deleting `b` (or `c`) from `abca` gives `aca`, which is a palindrome."
     },
     {
       "input": "text = \"abc\"",
-      "output": "false"
+      "output": "false",
+      "explanation": "`abc` has no single deletion that works: removing any one character leaves `bc`, `ac` or `ab`, none of which is a palindrome."
     }
   ],
   "hints": [

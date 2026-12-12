@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Easy",
-  "statement": "Return one directory entry for each first name.\n\nContract\n- `people` is non-null. Each entry has a non-blank `first` and `last` name.\n- Return a new list sorted by first name ascending. If several entries share a first name, keep the one that appeared earliest in the input.\n- Do not mutate the input list.\n\nExamples\n- `uniqueByFirstName([Ada Lovelace, Bob Stone, Ada Byron])` returns `[Ada Lovelace, Bob Stone]`.\n- `uniqueByFirstName([Zoe Zed, Amy Able, Zoe Young])` returns `[Amy Able, Zoe Zed]`.\n- `uniqueByFirstName([])` returns `[]`.\n",
+  "statement": "Return one directory entry for each first name.\n\nContract\n- `people` is non-null. Each entry has a non-blank `first` and `last` name.\n- Return a new list sorted by first name ascending. If several entries share a first name, keep the one that appeared earliest in the input.\n- Do not mutate the input list.\n",
   "examples": [
     {
       "input": "Ada:Lovelace Bob:Stone Ada:Byron",
-      "output": "[Ada Lovelace, Bob Stone]"
+      "output": "[Ada Lovelace, Bob Stone]",
+      "explanation": "`Ada Lovelace` appears before `Ada Byron`, so it is kept; the result is sorted by first name."
     },
     {
       "input": "Zoe:Zed Amy:Able Zoe:Young",
-      "output": "[Amy Able, Zoe Zed]"
+      "output": "[Amy Able, Zoe Zed]",
+      "explanation": "`Zoe Zed` appears before `Zoe Young`, so it is kept; sorting by first name puts `Amy` before `Zoe`."
     },
     {
       "input": "empty list",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "There are no entries, so the result is empty."
     }
   ],
   "hints": [

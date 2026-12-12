@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Easy",
-  "statement": "Find any valid pair of distinct indices whose values add to a target.\n\nContract\n- `numbers` is non-null and may be empty. Its values and `target` may be any `int`.\n- Return either an empty array when no pair exists, or an array of exactly two\n  distinct, in-bounds indices. The values at those indices must add to `target`\n  using mathematical integer addition (use `long` when adding).\n- Any valid pair is accepted; the order of the two indices does not matter.\n  Do not mutate `numbers`.\n\nExamples\n- `findPair(new int[]{2, 7, 11, 15}, 9)` may return `{0, 1}`.\n- `findPair(new int[]{3, 3}, 6)` returns `{0, 1}`.\n- `findPair(new int[]{1, 2, 3}, 7)` returns `{}`.\n",
+  "statement": "Find any valid pair of distinct indices whose values add to a target.\n\nContract\n- `numbers` is non-null and may be empty. Its values and `target` may be any `int`.\n- Return either an empty array when no pair exists, or an array of exactly two\n  distinct, in-bounds indices. The values at those indices must add to `target`\n  using mathematical integer addition (use `long` when adding).\n- Any valid pair is accepted; the order of the two indices does not matter.\n  Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [2, 7, 11, 15], target = 9",
-      "output": "Any valid pair, such as [0, 1]"
+      "output": "Any valid pair, such as [0, 1]",
+      "explanation": "Values at indices `0` and `1` are `2` and `7`, and `2 + 7 = 9`. Any valid pair is accepted."
     },
     {
       "input": "numbers = [3, 3], target = 6",
-      "output": "[0, 1]"
+      "output": "[0, 1]",
+      "explanation": "The two `3`s are at distinct indices `0` and `1`, and `3 + 3 = 6`. The same element cannot be used twice, but equal values at different indices can."
     },
     {
       "input": "numbers = [1, 2, 3], target = 7",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "The largest possible sum is `2 + 3 = 5`, which is less than `7`, so no pair works and the result is empty."
     }
   ],
   "hints": [

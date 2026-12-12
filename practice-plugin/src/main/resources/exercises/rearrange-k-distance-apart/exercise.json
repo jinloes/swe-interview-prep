@@ -7,19 +7,22 @@
     "Strings"
   ],
   "difficulty": "Hard",
-  "statement": "Rearrange the letters of a string so that equal letters are kept far enough apart.\n\nContract\n- Implement `String rearrange(String text, int k)` for a lowercase string `text` and a non-negative `k`.\n- Return any rearrangement of the characters of `text` in which every pair of equal characters at indices `i1 < i2` satisfies `i2 - i1 >= k`.\n- The result must use exactly the same characters, with the same counts, as `text`.\n- When no such rearrangement exists, return the empty string `\"\"`.\n- When `k <= 1` there is no spacing requirement, so any permutation (including `text` itself) is valid. An empty `text` returns `\"\"`.\n- Throw `IllegalArgumentException` when `text` is `null` or `k` is negative.\n\nExamples\n- `text = \"aabbcc\"`, `k = 3` can become `\"abcabc\"`.\n- `text = \"aaabc\"`, `k = 3` returns `\"\"` because the three `a` characters would need seven positions.\n- `text = \"abc\"`, `k = 0` may return `\"abc\"` or any other permutation.\n",
+  "statement": "Rearrange the letters of a string so that equal letters are kept far enough apart.\n\nContract\n- Implement `String rearrange(String text, int k)` for a lowercase string `text` and a non-negative `k`.\n- Return any rearrangement of the characters of `text` in which every pair of equal characters at indices `i1 < i2` satisfies `i2 - i1 >= k`.\n- The result must use exactly the same characters, with the same counts, as `text`.\n- When no such rearrangement exists, return the empty string `\"\"`.\n- When `k <= 1` there is no spacing requirement, so any permutation (including `text` itself) is valid. An empty `text` returns `\"\"`.\n- Throw `IllegalArgumentException` when `text` is `null` or `k` is negative.\n",
   "examples": [
     {
       "input": "text = \"aabbcc\", k = 3",
-      "output": "any valid rearrangement, for example \"abcabc\""
+      "output": "any valid rearrangement, for example \"abcabc\"",
+      "explanation": "With `k = 3`, equal letters must be at least 3 positions apart; `abcabc` places each repeated letter exactly 3 apart."
     },
     {
       "input": "text = \"aaabc\", k = 3",
-      "output": "\"\""
+      "output": "\"\"",
+      "explanation": "The three `a`s would need indexes at least 3 apart (e.g. `0, 3, 6`), which needs length 7, but the string has only 5 characters."
     },
     {
       "input": "text = \"abc\", k = 0",
-      "output": "any permutation of \"abc\""
+      "output": "any permutation of \"abc\"",
+      "explanation": "With `k = 0` there is no spacing requirement, so any permutation is valid."
     }
   ],
   "hints": [

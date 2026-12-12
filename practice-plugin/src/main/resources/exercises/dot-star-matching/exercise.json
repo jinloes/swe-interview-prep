@@ -5,19 +5,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Hard",
-  "statement": "Decide whether a tiny pattern language describes an entire word.\n\nContract\n- `text` is a non-null string of lowercase letters (possibly empty).\n- `pattern` is a non-null string made of lowercase letters, `.` and `*`. A `*` always follows a letter or a `.` and never starts the pattern or follows another `*`.\n- `.` matches any single letter. A letter matches itself. `x*` matches zero or more copies of the element `x` that comes right before the star (so `.*` matches any run of letters).\n- The pattern must match the WHOLE text, not just a prefix or a substring. Return `true` or `false`.\n\nExamples\n- `matches(\"moon\", \"mo*n\")` returns `true` (`o*` covers both `o`).\n- `matches(\"moon\", \"mo.\")` returns `false` because the pattern ends one letter early.\n- `matches(\"\", \"a*b*\")` returns `true` because both starred elements can match nothing.\n",
+  "statement": "Decide whether a tiny pattern language describes an entire word.\n\nContract\n- `text` is a non-null string of lowercase letters (possibly empty).\n- `pattern` is a non-null string made of lowercase letters, `.` and `*`. A `*` always follows a letter or a `.` and never starts the pattern or follows another `*`.\n- `.` matches any single letter. A letter matches itself. `x*` matches zero or more copies of the element `x` that comes right before the star (so `.*` matches any run of letters).\n- The pattern must match the WHOLE text, not just a prefix or a substring. Return `true` or `false`.\n",
   "examples": [
     {
       "input": "text = \"moon\", pattern = \"mo*n\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "`o*` matches the two `o` letters in `moon`, so `m`, `o*`, `n` covers the whole text."
     },
     {
       "input": "text = \"moon\", pattern = \"mo.\"",
-      "output": "false"
+      "output": "false",
+      "explanation": "`.` matches exactly one letter, so `mo.` matches only 3-letter words and cannot cover the 4-letter `moon`."
     },
     {
       "input": "text = \"\", pattern = \"a*b*\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "Both `a*` and `b*` can match zero copies, so the pattern matches the empty text."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "List every distinct ordering of numbers that may contain duplicates.\n\nContract\n- `values` is non-null and may contain repeated integers.\n- Return each unique permutation of all values exactly once. The empty input has one permutation: the empty list.\n- The result order does not matter, but each individual permutation must preserve its chosen order.\n- Do not mutate `values`, and make each returned permutation an independent list.\n\nExamples\n- `uniquePermutations(new int[]{1, 1, 2})` returns `[[1, 1, 2], [1, 2, 1], [2, 1, 1]]` in any order.\n- `uniquePermutations(new int[]{})` returns `[[]]`.\n- `uniquePermutations(new int[]{3, 3, 3})` returns `[[3, 3, 3]]`.\n",
+  "statement": "List every distinct ordering of numbers that may contain duplicates.\n\nContract\n- `values` is non-null and may contain repeated integers.\n- Return each unique permutation of all values exactly once. The empty input has one permutation: the empty list.\n- The result order does not matter, but each individual permutation must preserve its chosen order.\n- Do not mutate `values`, and make each returned permutation an independent list.\n",
   "examples": [
     {
       "input": "values = [1, 1, 2]",
-      "output": "[[1, 1, 2], [1, 2, 1], [2, 1, 1]] in any order"
+      "output": "[[1, 1, 2], [1, 2, 1], [2, 1, 1]] in any order",
+      "explanation": "The two `1`s are interchangeable, so only three distinct orderings exist: `[1,1,2]`, `[1,2,1]`, and `[2,1,1]` rather than all `6`."
     },
     {
       "input": "values = []",
-      "output": "[[]]"
+      "output": "[[]]",
+      "explanation": "The empty input has exactly one permutation, the empty list."
     },
     {
       "input": "values = [3, 3, 3]",
-      "output": "[[3, 3, 3]]"
+      "output": "[[3, 3, 3]]",
+      "explanation": "All values are identical, so every ordering is the same and only `[3, 3, 3]` is returned."
     }
   ],
   "hints": [

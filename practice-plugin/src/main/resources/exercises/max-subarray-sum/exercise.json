@@ -8,19 +8,22 @@
     "Greedy"
   ],
   "difficulty": "Medium",
-  "statement": "Find the largest sum over all non-empty contiguous slices of an array.\n\nContract\n- `numbers` is non-null and has at least one element; values may be any `int`.\n- A subarray is a non-empty run of adjacent elements. Return the largest sum of any subarray.\n- Sums can exceed the `int` range, so the result is a `long`. Do not mutate `numbers`.\n\nExamples\n- `maxSubarraySum(new int[]{3, -5, 4, 2, -1, 6, -8})` returns `11`.\n- `maxSubarraySum(new int[]{-7, -3, -9})` returns `-3`.\n- `maxSubarraySum(new int[]{5})` returns `5`.\n",
+  "statement": "Find the largest sum over all non-empty contiguous slices of an array.\n\nContract\n- `numbers` is non-null and has at least one element; values may be any `int`.\n- A subarray is a non-empty run of adjacent elements. Return the largest sum of any subarray.\n- Sums can exceed the `int` range, so the result is a `long`. Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [3, -5, 4, 2, -1, 6, -8]",
-      "output": "11"
+      "output": "11",
+      "explanation": "The slice `[4, 2, -1, 6]` sums to `11`, and no other contiguous slice is larger."
     },
     {
       "input": "numbers = [-7, -3, -9]",
-      "output": "-3"
+      "output": "-3",
+      "explanation": "All values are negative, so the best non-empty slice is the single largest element `-3`."
     },
     {
       "input": "numbers = [5]",
-      "output": "5"
+      "output": "5",
+      "explanation": "The only non-empty subarray is `[5]`, with sum `5`."
     }
   ],
   "hints": [

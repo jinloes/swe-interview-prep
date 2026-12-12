@@ -6,19 +6,22 @@
     "Heaps"
   ],
   "difficulty": "Medium",
-  "statement": "Find how many rooms are needed so that no two meetings in the same room overlap.\n\nContract\n- `meetings` is non-null, unsorted, and may be empty. Each meeting is `{start, end}` with\n  `start < end`; values may be any `int`, including extreme ones.\n- Meetings are half-open: `{start, end}` occupies `[start, end)`. A room freed at time `t` can\n  host a meeting that starts at `t`.\n- Return the smallest number of rooms that can host every meeting; `0` for an empty calendar.\n- Do not mutate `meetings`.\n\nExamples\n- `minRooms({{1, 4}, {2, 5}, {4, 6}})` returns `2`.\n- `minRooms({{1, 2}, {2, 3}})` returns `1`.\n- `minRooms({{1, 5}, {2, 6}, {3, 7}})` returns `3`.\n",
+  "statement": "Find how many rooms are needed so that no two meetings in the same room overlap.\n\nContract\n- `meetings` is non-null, unsorted, and may be empty. Each meeting is `{start, end}` with\n  `start < end`; values may be any `int`, including extreme ones.\n- Meetings are half-open: `{start, end}` occupies `[start, end)`. A room freed at time `t` can\n  host a meeting that starts at `t`.\n- Return the smallest number of rooms that can host every meeting; `0` for an empty calendar.\n- Do not mutate `meetings`.\n",
   "examples": [
     {
       "input": "meetings = [[1, 4], [2, 5], [4, 6]]",
-      "output": "2"
+      "output": "2",
+      "explanation": "`[1, 4]` and `[2, 5]` overlap, so two rooms are needed; `[4, 6]` starts exactly as `[1, 4]` ends and can reuse its room."
     },
     {
       "input": "meetings = [[1, 2], [2, 3]]",
-      "output": "1"
+      "output": "1",
+      "explanation": "The second meeting starts at `2` exactly when the first ends, so one room suffices."
     },
     {
       "input": "meetings = [[1, 5], [2, 6], [3, 7]]",
-      "output": "3"
+      "output": "3",
+      "explanation": "All three meetings are in progress at time `3`, so three rooms are needed."
     }
   ],
   "hints": [

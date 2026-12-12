@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Medium",
-  "statement": "Search a rotated sorted array that may contain repeated values.\n\nContract\n- `numbers` was sorted in non-decreasing order and then rotated at an unknown pivot; it may be empty and may contain duplicates.\n- Return `true` if `target` appears in `numbers`, otherwise `false`.\n- Do not modify `numbers`.\n- Duplicates can hide which half is sorted, so the worst case (for example all values equal) is O(n); inputs with few duplicates should run in O(log n).\n\nExamples\n- `contains([2, 5, 6, 0, 0, 1, 2], 0)` returns `true`.\n- `contains([2, 5, 6, 0, 0, 1, 2], 3)` returns `false`.\n- `contains([1, 0, 1, 1, 1], 0)` returns `true`.\n",
+  "statement": "Search a rotated sorted array that may contain repeated values.\n\nContract\n- `numbers` was sorted in non-decreasing order and then rotated at an unknown pivot; it may be empty and may contain duplicates.\n- Return `true` if `target` appears in `numbers`, otherwise `false`.\n- Do not modify `numbers`.\n- Duplicates can hide which half is sorted, so the worst case (for example all values equal) is O(n); inputs with few duplicates should run in O(log n).\n",
   "examples": [
     {
       "input": "numbers = [2, 5, 6, 0, 0, 1, 2], target = 0",
-      "output": "true"
+      "output": "true",
+      "explanation": "`0` is present in the rotated array, in the middle after the pivot."
     },
     {
       "input": "numbers = [2, 5, 6, 0, 0, 1, 2], target = 3",
-      "output": "false"
+      "output": "false",
+      "explanation": "`3` does not appear anywhere in the array, so the answer is `false`."
     },
     {
       "input": "numbers = [1, 0, 1, 1, 1], target = 0",
-      "output": "true"
+      "output": "true",
+      "explanation": "Duplicates (`1`) surround the pivot, but `0` is still in the array, so the answer is `true`."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Find the longest set of values in an unsorted array that form an unbroken sequence of consecutive integers.\n\nContract\n- `numbers` is non-null and may be empty; it is unsorted and may contain duplicates and any `int` values.\n- A run is a set of distinct values `v, v + 1, ..., v + k - 1` that all appear somewhere in the array, in any positions. Return the largest run length `k`, or `0` for an empty array.\n- `Integer.MAX_VALUE` and `Integer.MIN_VALUE` are not consecutive. Do not mutate `numbers`.\n\nExamples\n- `longestRun(new int[]{31, 8, 9, 30, 10, 32, 7})` returns `4`, from 7, 8, 9, 10.\n- `longestRun(new int[]{5, 5, 5})` returns `1`.\n- `longestRun(new int[0])` returns `0`.\n",
+  "statement": "Find the longest set of values in an unsorted array that form an unbroken sequence of consecutive integers.\n\nContract\n- `numbers` is non-null and may be empty; it is unsorted and may contain duplicates and any `int` values.\n- A run is a set of distinct values `v, v + 1, ..., v + k - 1` that all appear somewhere in the array, in any positions. Return the largest run length `k`, or `0` for an empty array.\n- `Integer.MAX_VALUE` and `Integer.MIN_VALUE` are not consecutive. Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [31, 8, 9, 30, 10, 32, 7]",
-      "output": "4"
+      "output": "4",
+      "explanation": "The values `7, 8, 9, 10` all appear, forming a run of length `4`; `30, 31, 32` gives only `3`."
     },
     {
       "input": "numbers = [5, 5, 5]",
-      "output": "1"
+      "output": "1",
+      "explanation": "Duplicates count once, so the distinct values are just `{5}`, a run of length `1`."
     },
     {
       "input": "numbers = []",
-      "output": "0"
+      "output": "0",
+      "explanation": "An empty array has no runs, so the result is `0`."
     }
   ],
   "hints": [

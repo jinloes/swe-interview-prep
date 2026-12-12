@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Hard",
-  "statement": "Complete a partly filled 9-by-9 Sudoku board in place, or report that it cannot be completed.\n\nContract\n- `board` is a 9-by-9 grid of characters: `'1'` to `'9'` for a given digit and `'.'` for an empty cell. Throw `IllegalArgumentException` if the board is null, is not 9 rows of 9 characters, or contains any other character.\n- A solved board has every row, every column and every one of the nine 3-by-3 boxes holding each digit `'1'` to `'9'` exactly once, and keeps every given digit.\n- If a solution exists, fill every empty cell of `board` with one valid solution and return `true`. If several solutions exist, any one is accepted.\n- If no solution exists (including when the given digits already repeat in a row, column or box), return `false` and leave `board` exactly as it was passed in.\n- A board that is already completely and validly filled returns `true` unchanged.\n\nExamples\n- A typical puzzle with 42 empty cells returns `true` and the board becomes a complete valid grid that keeps the givens.\n- A board whose first row is `12345678.` and whose last column contains a `9` in row 1 has an empty cell that no digit can fill, so it returns `false` and stays unchanged.\n- A full valid grid returns `true` and is unchanged.\n",
+  "statement": "Complete a partly filled 9-by-9 Sudoku board in place, or report that it cannot be completed.\n\nContract\n- `board` is a 9-by-9 grid of characters: `'1'` to `'9'` for a given digit and `'.'` for an empty cell. Throw `IllegalArgumentException` if the board is null, is not 9 rows of 9 characters, or contains any other character.\n- A solved board has every row, every column and every one of the nine 3-by-3 boxes holding each digit `'1'` to `'9'` exactly once, and keeps every given digit.\n- If a solution exists, fill every empty cell of `board` with one valid solution and return `true`. If several solutions exist, any one is accepted.\n- If no solution exists (including when the given digits already repeat in a row, column or box), return `false` and leave `board` exactly as it was passed in.\n- A board that is already completely and validly filled returns `true` unchanged.\n",
   "examples": [
     {
       "input": "board = [\"34....7.5\", \"19.765...\", \"7.5..2...\", \"42..8..53\", \"...65..2.\", \"..3421987\", \".19.7.534\", \".76...2..\", \"5..2...7.\"]",
-      "output": "true, with every empty cell filled so that rows, columns and boxes each hold 1-9 once"
+      "output": "true, with every empty cell filled so that rows, columns and boxes each hold 1-9 once",
+      "explanation": "The puzzle has a valid completion, so the solver fills every empty cell with digits 1-9 so each row, column and 3x3 box has each digit once, and returns `true`."
     },
     {
       "input": "board = [\"12345678.\", \"........9\", \".........\", \".........\", \".........\", \".........\", \".........\", \".........\", \".........\"]",
-      "output": "false, board unchanged"
+      "output": "false, board unchanged",
+      "explanation": "Row 0 already uses `1`-`8`, so its last cell must be `9`, but column 8 already holds a `9` in row 1; no digit fits, so there is no solution and the board stays unchanged."
     },
     {
       "input": "board = a complete valid grid",
-      "output": "true, board unchanged"
+      "output": "true, board unchanged",
+      "explanation": "With no empty cells already valid, there is nothing to fill, so the solver returns `true` and leaves the board as is."
     }
   ],
   "hints": [

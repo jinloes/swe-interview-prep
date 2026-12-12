@@ -6,19 +6,22 @@
     "Greedy"
   ],
   "difficulty": "Medium",
-  "statement": "Find the fewest time slots needed to run every task when identical tasks must be spaced apart.\n\nContract\n- `tasks` is a string of uppercase letters `A`-`Z`; each letter is a kind of task and each task takes exactly one slot. It may be empty.\n- Two tasks of the same letter must have at least `cooldown` slots between them. Different letters have no restriction.\n- Tasks may run in any order, and a slot may be left idle. Return the minimum total number of slots, idle ones included; an empty string needs `0`.\n- `cooldown >= 0`. Throw `IllegalArgumentException` for a negative cooldown.\n\nExamples\n- `AAABBB` with cooldown `2` takes 8 slots: `A B _ A B _ A B`.\n- `ABCD` with cooldown `3` needs no idle slots, so it takes 4.\n- `AAAB` with cooldown `2` takes 7 slots: `A B _ A _ _ A`.\n",
+  "statement": "Find the fewest time slots needed to run every task when identical tasks must be spaced apart.\n\nContract\n- `tasks` is a string of uppercase letters `A`-`Z`; each letter is a kind of task and each task takes exactly one slot. It may be empty.\n- Two tasks of the same letter must have at least `cooldown` slots between them. Different letters have no restriction.\n- Tasks may run in any order, and a slot may be left idle. Return the minimum total number of slots, idle ones included; an empty string needs `0`.\n- `cooldown >= 0`. Throw `IllegalArgumentException` for a negative cooldown.\n",
   "examples": [
     {
       "input": "tasks = \"AAABBB\", cooldown = 2",
-      "output": "8"
+      "output": "8",
+      "explanation": "One valid schedule is `A B _ A B _ A B`: each `A` and `B` is followed by two slots before the same letter repeats, giving `8` slots with `2` idle."
     },
     {
       "input": "tasks = \"ABCD\", cooldown = 3",
-      "output": "4"
+      "output": "4",
+      "explanation": "All four tasks are different, so there is no restriction and they take `4` slots with no idle time."
     },
     {
       "input": "tasks = \"AAAB\", cooldown = 2",
-      "output": "7"
+      "output": "7",
+      "explanation": "The three `A`s need at least two slots between them: `A B _ A _ _ A`, which is `7` slots."
     }
   ],
   "hints": [

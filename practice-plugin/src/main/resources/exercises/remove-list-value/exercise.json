@@ -5,19 +5,22 @@
     "Linked Lists"
   ],
   "difficulty": "Easy",
-  "statement": "Delete every node that holds a given value from a singly linked list.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- Remove every node whose `value` equals `target` by relinking `next` pointers, and return the new head. Matching nodes may appear at the front, in the middle, at the end, or make up the whole list.\n- Surviving nodes keep their original relative order and must be the original node objects.\n- If nothing matches, the list is unchanged; if every node matches, return null.\n\nExamples\n- `1 -> 2 -> 6 -> 3 -> 6`, target 6, becomes `1 -> 2 -> 3`.\n- `7 -> 7 -> 7`, target 7, returns `null`.\n- An empty list returns `null`.\n",
+  "statement": "Delete every node that holds a given value from a singly linked list.\n\nContract\n- `head` may be null or may point to the first node of an acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- Remove every node whose `value` equals `target` by relinking `next` pointers, and return the new head. Matching nodes may appear at the front, in the middle, at the end, or make up the whole list.\n- Surviving nodes keep their original relative order and must be the original node objects.\n- If nothing matches, the list is unchanged; if every node matches, return null.\n",
   "examples": [
     {
       "input": "head = 1 -> 2 -> 6 -> 3 -> 6, target = 6",
-      "output": "1 -> 2 -> 3"
+      "output": "1 -> 2 -> 3",
+      "explanation": "Both nodes with `6` (in the middle and at the end) are removed, leaving `1 -> 2 -> 3`."
     },
     {
       "input": "head = 7 -> 7 -> 7, target = 7",
-      "output": "null"
+      "output": "null",
+      "explanation": "Every node equals `7`, so all are removed and the result is `null`."
     },
     {
       "input": "head = null, target = 1",
-      "output": "null"
+      "output": "null",
+      "explanation": "An empty list has nothing to remove, so the result is `null`."
     }
   ],
   "hints": [

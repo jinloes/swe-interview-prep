@@ -5,15 +5,17 @@
     "Heaps"
   ],
   "difficulty": "Medium",
-  "statement": "Sort a list whose values are close to their final locations.\n\nContract\n- `values` is non-null and `k` is non-negative. Every item is at most `k` positions from its fully sorted position.\n- Return a new ascending list and do not mutate `values`.\n- Empty lists and `k` larger than the list length are allowed.\n\nExamples\n- `[3, 1, 2, 6, 4, 5]`, `k = 2` returns `[1, 2, 3, 4, 5, 6]`.\n- `[2, 1]`, `k = 5` returns `[1, 2]`.\n",
+  "statement": "Sort a list whose values are close to their final locations.\n\nContract\n- `values` is non-null and `k` is non-negative. Every item is at most `k` positions from its fully sorted position.\n- Return a new ascending list and do not mutate `values`.\n- Empty lists and `k` larger than the list length are allowed.\n",
   "examples": [
     {
       "input": "values = [3, 1, 2, 6, 4, 5], k = 2",
-      "output": "[1, 2, 3, 4, 5, 6]"
+      "output": "[1, 2, 3, 4, 5, 6]",
+      "explanation": "Every value is within `2` positions of its sorted spot (for example `1` moves from index `1` to `0`, `3` from `0` to `2`). The fully sorted list is `[1, 2, 3, 4, 5, 6]`."
     },
     {
       "input": "values = [2, 1], k = 5",
-      "output": "[1, 2]"
+      "output": "[1, 2]",
+      "explanation": "`k = 5` exceeds the list length, which is allowed; the two values are simply swapped into ascending order."
     }
   ],
   "hints": [

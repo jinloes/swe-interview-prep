@@ -6,15 +6,17 @@
     "Two Pointers"
   ],
   "difficulty": "Medium",
-  "statement": "Pair people into the fewest weight-limited boats.\n\nContract\n- `people` is non-null and may be empty. Each weight is positive and no single weight exceeds `limit`.\n- Each boat may carry at most two people, and their combined weight must be at most `limit`. Return the minimum number of boats needed for everyone.\n- Do not mutate `people`.\n\nExamples\n- `minBoats(new int[]{1, 2}, 3)` returns `1`.\n- `minBoats(new int[]{3, 2, 2, 1}, 3)` returns `3`.\n",
+  "statement": "Pair people into the fewest weight-limited boats.\n\nContract\n- `people` is non-null and may be empty. Each weight is positive and no single weight exceeds `limit`.\n- Each boat may carry at most two people, and their combined weight must be at most `limit`. Return the minimum number of boats needed for everyone.\n- Do not mutate `people`.\n",
   "examples": [
     {
       "input": "people = [1, 2], limit = 3",
-      "output": "1"
+      "output": "1",
+      "explanation": "Both people weigh `1 + 2 = 3`, which is within `limit = 3`, so they share one boat."
     },
     {
       "input": "people = [3, 2, 2, 1], limit = 3",
-      "output": "3"
+      "output": "3",
+      "explanation": "The `3` is too heavy to pair with anyone (`3 + 1 = 4 > 3`) and needs its own boat. The two remaining people (`2` and `1`, sum `3`) share one, and the other `2` rides alone, giving `3` boats."
     }
   ],
   "hints": [

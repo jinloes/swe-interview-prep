@@ -5,19 +5,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Count the fewest single-letter edits that turn one word into another.\n\nContract\n- `from` and `to` are non-null lowercase strings of any length, including empty.\n- One edit inserts a letter anywhere, deletes a letter, or replaces a letter with a different one. Each edit costs 1.\n- Return the minimum number of edits that makes `from` equal to `to`; identical words need 0.\n- Do not assume the words have the same length. Inputs are not mutated.\n\nExamples\n- `minEdits(\"planet\", \"plant\")` returns `1` (delete the `e`).\n- `minEdits(\"flaw\", \"lawn\")` returns `2` (delete `f`, then append `n`).\n- `minEdits(\"\", \"abc\")` returns `3`.\n",
+  "statement": "Count the fewest single-letter edits that turn one word into another.\n\nContract\n- `from` and `to` are non-null lowercase strings of any length, including empty.\n- One edit inserts a letter anywhere, deletes a letter, or replaces a letter with a different one. Each edit costs 1.\n- Return the minimum number of edits that makes `from` equal to `to`; identical words need 0.\n- Do not assume the words have the same length. Inputs are not mutated.\n",
   "examples": [
     {
       "input": "from = \"planet\", to = \"plant\"",
-      "output": "1"
+      "output": "1",
+      "explanation": "Deleting the `e` from `planet` gives `plant`, which takes 1 edit."
     },
     {
       "input": "from = \"flaw\", to = \"lawn\"",
-      "output": "2"
+      "output": "2",
+      "explanation": "`flaw` becomes `lawn` by deleting the leading `f` and inserting `n` at the end: 2 edits."
     },
     {
       "input": "from = \"\", to = \"abc\"",
-      "output": "3"
+      "output": "3",
+      "explanation": "Turning an empty word into `abc` requires inserting all 3 letters."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Graphs"
   ],
   "difficulty": "Hard",
-  "statement": "You are given an array of bus routes where `routes[i]` lists the stop IDs that bus `i` visits in a continuous loop. Starting at `source` (not yet on any bus), return the minimum number of buses you must board to reach `target`, or `-1` if `target` is unreachable.\n\nContract\n- `routes` has `0` or more routes; each route contains `1` or more non-negative stop IDs.\n- Once on a bus, you may ride it to any stop on its route without boarding another bus.\n- If `source == target`, you need `0` buses (even if `source` does not appear on any route).\n- Return `-1` if no sequence of buses connects `source` to `target`.\n\nExamples\n- `routes = [[1, 2, 7], [3, 6, 7]]`, `source = 1`, `target = 6` -> `2` (take bus 0 to stop 7, then bus 1 to stop 6).\n- `routes = [[7, 12], [4, 5, 15], [6], [15, 19], [9, 12, 13]]`, `source = 15`, `target = 12` -> `-1`.\n- `routes = [[1, 2, 3]]`, `source = 5`, `target = 5` -> `0`.\n",
+  "statement": "You are given an array of bus routes where `routes[i]` lists the stop IDs that bus `i` visits in a continuous loop. Starting at `source` (not yet on any bus), return the minimum number of buses you must board to reach `target`, or `-1` if `target` is unreachable.\n\nContract\n- `routes` has `0` or more routes; each route contains `1` or more non-negative stop IDs.\n- Once on a bus, you may ride it to any stop on its route without boarding another bus.\n- If `source == target`, you need `0` buses (even if `source` does not appear on any route).\n- Return `-1` if no sequence of buses connects `source` to `target`.\n",
   "examples": [
     {
       "input": "1 2 7 | 3 6 7; 1 -> 6",
-      "output": "2"
+      "output": "2",
+      "explanation": "No single bus serves both `1` and `6`. Board the first bus to stop `7`, then the second bus (which also stops at `7`) to reach `6`, so `2` buses."
     },
     {
       "input": "7 12 | 4 5 15 | 6 | 15 19 | 9 12 13; 15 -> 12",
-      "output": "-1"
+      "output": "-1",
+      "explanation": "Stop `15` is only on the fourth route (`15 19`), and `12` is only on routes that never share a stop with it. No chain of buses connects them, so the answer is `-1`."
     },
     {
       "input": "1 2 3; 5 -> 5",
-      "output": "0"
+      "output": "0",
+      "explanation": "`source == target`, so no bus is needed and the answer is `0`, even though stop `5` is on no route."
     }
   ],
   "hints": [

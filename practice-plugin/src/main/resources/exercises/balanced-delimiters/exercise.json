@@ -6,19 +6,22 @@
     "Strings"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether a string of delimiters is properly balanced and nested.\n\nContract\n- `input` is non-null and contains only the six characters `(`, `)`, `[`, `]`,\n  `{`, and `}`. The empty string is valid.\n- Return true exactly when every opening delimiter is closed by the same kind\n  in last-in-first-out order, with no unmatched delimiters left over.\n\nExamples\n- `isBalanced(\"{[()]}\")` returns `true`.\n- `isBalanced(\"([]{})\")` returns `true`.\n- `isBalanced(\"([)]\")` returns `false`.\n",
+  "statement": "Decide whether a string of delimiters is properly balanced and nested.\n\nContract\n- `input` is non-null and contains only the six characters `(`, `)`, `[`, `]`,\n  `{`, and `}`. The empty string is valid.\n- Return true exactly when every opening delimiter is closed by the same kind\n  in last-in-first-out order, with no unmatched delimiters left over.\n",
   "examples": [
     {
       "input": "input = \"{[()]}\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "Each opener is closed by its matching kind in reverse order: `(` closes before `[`, which closes before `{`."
     },
     {
       "input": "input = \"([]{})\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "`[]` and `{}` are closed inside the outer `(` before `)`, so everything nests properly."
     },
     {
       "input": "input = \"([)]\"",
-      "output": "false"
+      "output": "false",
+      "explanation": "`[` is the most recent open delimiter when `)` arrives, so `)` does not match it and the nesting is invalid."
     }
   ],
   "hints": [

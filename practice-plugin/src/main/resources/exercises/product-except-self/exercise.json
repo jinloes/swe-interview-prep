@@ -6,19 +6,22 @@
     "Prefix Sums"
   ],
   "difficulty": "Medium",
-  "statement": "For every position, compute the product of all the other values, without using division.\n\nContract\n- `numbers` is non-null and may be empty; values may be any `int`, including zero and negatives.\n- Return a new array `result` of the same length where `result[i]` is the product of every element except `numbers[i]`. The product of no elements is `1`.\n- Use `int` arithmetic; a product that exceeds the `int` range wraps around as usual in Java.\n- Do not divide, and do not mutate `numbers`. Aim for a single linear pass in each direction.\n\nExamples\n- `productExceptSelf(new int[]{2, 3, 4})` returns `[12, 8, 6]`.\n- `productExceptSelf(new int[]{1, 0, 3})` returns `[0, 3, 0]`.\n- `productExceptSelf(new int[]{5})` returns `[1]`.\n",
+  "statement": "For every position, compute the product of all the other values, without using division.\n\nContract\n- `numbers` is non-null and may be empty; values may be any `int`, including zero and negatives.\n- Return a new array `result` of the same length where `result[i]` is the product of every element except `numbers[i]`. The product of no elements is `1`.\n- Use `int` arithmetic; a product that exceeds the `int` range wraps around as usual in Java.\n- Do not divide, and do not mutate `numbers`. Aim for a single linear pass in each direction.\n",
   "examples": [
     {
       "input": "numbers = [2, 3, 4]",
-      "output": "[12, 8, 6]"
+      "output": "[12, 8, 6]",
+      "explanation": "For each index, multiply the other two values: `3 * 4 = 12`, `2 * 4 = 8`, `2 * 3 = 6`."
     },
     {
       "input": "numbers = [1, 0, 3]",
-      "output": "[0, 3, 0]"
+      "output": "[0, 3, 0]",
+      "explanation": "The `0` makes every product that includes it zero (indices `0` and `2`); at index `1` the others are `1 * 3 = 3`."
     },
     {
       "input": "numbers = [5]",
-      "output": "[1]"
+      "output": "[1]",
+      "explanation": "There are no other elements, and the product of no elements is `1`."
     }
   ],
   "hints": [

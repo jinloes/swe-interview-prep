@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Hard",
-  "statement": "Given the heights of adjacent bars, find the area of the largest rectangle that fits entirely inside the bars.\n\nContract\n- `heights` is non-null and may be empty. Every bar is exactly `1` wide and its height is a non-negative `int`.\n- The rectangle must cover consecutive bars and may be no taller than the shortest bar it covers; its area is that height times the number of bars covered.\n- Return the largest possible area as a `long` (areas can exceed the `int` range). An empty array, or one containing only zero-height bars, has area `0`.\n- Do not mutate `heights`.\n\nExamples\n- `largestRectangle(new int[]{3, 1, 4, 4, 2})` returns `8`, from the two bars of height `4`.\n- `largestRectangle(new int[]{7, 7, 7, 7})` returns `28`.\n- `largestRectangle(new int[]{})` returns `0`.\n",
+  "statement": "Given the heights of adjacent bars, find the area of the largest rectangle that fits entirely inside the bars.\n\nContract\n- `heights` is non-null and may be empty. Every bar is exactly `1` wide and its height is a non-negative `int`.\n- The rectangle must cover consecutive bars and may be no taller than the shortest bar it covers; its area is that height times the number of bars covered.\n- Return the largest possible area as a `long` (areas can exceed the `int` range). An empty array, or one containing only zero-height bars, has area `0`.\n- Do not mutate `heights`.\n",
   "examples": [
     {
       "input": "heights = [3, 1, 4, 4, 2]",
-      "output": "8"
+      "output": "8",
+      "explanation": "The two adjacent bars of height `4` form a `4 x 2 = 8` rectangle. No other choice beats it: all five bars are limited to height `1` (area `5`), and `[4, 4, 2]` gives `2 x 3 = 6`."
     },
     {
       "input": "heights = [7, 7, 7, 7]",
-      "output": "28"
+      "output": "28",
+      "explanation": "All four bars have height `7`, so the rectangle covering all of them has area `7 x 4 = 28`."
     },
     {
       "input": "heights = []",
-      "output": "0"
+      "output": "0",
+      "explanation": "With no bars there is nothing to cover, so the area is `0`."
     }
   ],
   "hints": [

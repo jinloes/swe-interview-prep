@@ -5,19 +5,22 @@
     "Graphs"
   ],
   "difficulty": "Medium",
-  "statement": "Given a list of currency conversion pairs `pairs[i] = [from, to]` with positive exchange rates `rates[i]` meaning `1 from = rates[i] to`, answer a list of conversion queries `queries[j] = [source, target]`.\n\nContract\n- `pairs` and `rates` have the same length `m >= 0`; every `rates[i] > 0.0`.\n- Each pair `(a, b)` with rate `r` implies both `a -> b` with factor `r` and `b -> a` with factor `1.0 / r`.\n- Assume the given rates are consistent (no conflicting cycles).\n- For each query `[source, target]`:\n  - If either `source` or `target` does not appear in `pairs`, return `-1.0` (even when `source.equals(target)`).\n  - If `source.equals(target)` and `source` appears in `pairs`, return `1.0`.\n  - Otherwise, return the product of rates along any path from `source` to `target`, or `-1.0` if no path exists.\n- Answers within `1e-5` of the exact value are accepted.\n\nExamples\n- `pairs = [[\"USD\", \"EUR\"], [\"EUR\", \"GBP\"]]`, `rates = [0.9, 0.8]`, queries `USD->GBP`, `GBP->USD`, `USD->USD`, `USD->JPY` -> `[0.72, 1.388888..., 1.0, -1.0]`.\n- Disconnected components: `USD->CAD = 1.35`, `EUR->GBP = 0.8`, query `USD->GBP` -> `-1.0`.\n- Unknown self-query: `BTC->BTC` when `BTC` is absent -> `-1.0`.\n",
+  "statement": "Given a list of currency conversion pairs `pairs[i] = [from, to]` with positive exchange rates `rates[i]` meaning `1 from = rates[i] to`, answer a list of conversion queries `queries[j] = [source, target]`.\n\nContract\n- `pairs` and `rates` have the same length `m >= 0`; every `rates[i] > 0.0`.\n- Each pair `(a, b)` with rate `r` implies both `a -> b` with factor `r` and `b -> a` with factor `1.0 / r`.\n- Assume the given rates are consistent (no conflicting cycles).\n- For each query `[source, target]`:\n  - If either `source` or `target` does not appear in `pairs`, return `-1.0` (even when `source.equals(target)`).\n  - If `source.equals(target)` and `source` appears in `pairs`, return `1.0`.\n  - Otherwise, return the product of rates along any path from `source` to `target`, or `-1.0` if no path exists.\n- Answers within `1e-5` of the exact value are accepted.\n",
   "examples": [
     {
       "input": "USD-EUR:0.9, EUR-GBP:0.8; USD->GBP, GBP->USD, USD->USD, USD->JPY",
-      "output": "0.72, 1.38889, 1.0, -1.0"
+      "output": "0.72, 1.38889, 1.0, -1.0",
+      "explanation": "`USD->GBP` is `0.9 * 0.8 = 0.72` and `GBP->USD` is the reciprocal `1/0.72 ≈ 1.38889`. `USD->USD` is `1.0` since `USD` appears in the pairs, and `JPY` is unknown, giving `-1.0`."
     },
     {
       "input": "USD-CAD:1.35, EUR-GBP:0.8; USD->GBP",
-      "output": "-1.0"
+      "output": "-1.0",
+      "explanation": "`USD` and `GBP` are in separate groups (`USD-CAD` and `EUR-GBP`) with no connecting path, so the answer is `-1.0`."
     },
     {
       "input": "USD-EUR:0.9; BTC->BTC",
-      "output": "-1.0"
+      "output": "-1.0",
+      "explanation": "`BTC` does not appear in any pair, so the query is `-1.0` even though source and target are equal."
     }
   ],
   "hints": [

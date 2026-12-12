@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Medium",
-  "statement": "Design a reversible text format: turn a list of strings into one string, and recover the list from that string.\n\nContract\n- `encode(strings)` accepts a non-null list whose entries are non-null strings. Entries may be\n  empty and may contain any characters, including commas, quotes, digits, `#`, newlines,\n  and non-ASCII text. The list itself may be empty.\n- `encode` returns a non-null string. The exact format is yours to choose.\n- `decode(encoded)` receives only strings produced by your own `encode` and must return a list\n  equal to the original (same size, same order, same contents). Do not mutate the input list.\n- The two methods share no state between calls.\n\nExamples\n- Decoding the encoding of `[\"hello\", \"world\"]` returns `[\"hello\", \"world\"]`.\n- Decoding the encoding of `[\"\"]` returns a list with one empty string, which differs from an empty list.\n- Decoding the encoding of `[\"a,b\", \"c\"]` returns `[\"a,b\", \"c\"]`; separators inside entries cause no confusion.\n",
+  "statement": "Design a reversible text format: turn a list of strings into one string, and recover the list from that string.\n\nContract\n- `encode(strings)` accepts a non-null list whose entries are non-null strings. Entries may be\n  empty and may contain any characters, including commas, quotes, digits, `#`, newlines,\n  and non-ASCII text. The list itself may be empty.\n- `encode` returns a non-null string. The exact format is yours to choose.\n- `decode(encoded)` receives only strings produced by your own `encode` and must return a list\n  equal to the original (same size, same order, same contents). Do not mutate the input list.\n- The two methods share no state between calls.\n",
   "examples": [
     {
       "input": "strings = [hello, world]",
-      "output": "decode(encode(strings)) equals [hello, world]"
+      "output": "decode(encode(strings)) equals [hello, world]",
+      "explanation": "Encoding then decoding must give back exactly the same two strings in the same order."
     },
     {
       "input": "strings = [\"\"]",
-      "output": "decode(encode(strings)) equals [\"\"], not []"
+      "output": "decode(encode(strings)) equals [\"\"], not []",
+      "explanation": "A list holding one empty string must be distinguished from an empty list; decoding must return a list of length `1`."
     },
     {
       "input": "strings = [\"a,b\", \"c\"]",
-      "output": "decode(encode(strings)) equals [\"a,b\", \"c\"]"
+      "output": "decode(encode(strings)) equals [\"a,b\", \"c\"]",
+      "explanation": "The strings contain a comma, so the encoding must not split on commas and must still return `\"a,b\"` as one string."
     }
   ],
   "hints": [

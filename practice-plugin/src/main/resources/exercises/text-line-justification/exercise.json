@@ -6,19 +6,22 @@
     "Greedy"
   ],
   "difficulty": "Hard",
-  "statement": "Given an array of non-empty `words` and an integer `maxWidth`, pack as many words as possible onto each line in order and format every line to have **exact** length `maxWidth`.\n\nFormatting rules\n- **Greedy packing:** Pack consecutive words into a line as long as the sum of their lengths plus at least one space between adjacent words does not exceed `maxWidth`.\n- **Full justification (non-last lines with 2+ words):** Distribute the total padding spaces (`maxWidth - sumOfWordLengths`) as evenly as possible across the `gaps = wordCount - 1` gaps between words. If the spaces do not divide evenly, the leftmost `extra = spaces % gaps` gaps each receive one additional space.\n- **Left justification (the last line, or any line containing only 1 word):** Separate words by a single space and pad the right end with spaces until the line length equals `maxWidth`.\n\nContract\n- `words` has at least one word, and every word satisfies `1 <= word.length() <= maxWidth`.\n- Every returned string must have length equal to `maxWidth`.\n\nExamples\n- `[\"Ship\", \"clean\", \"code\", \"to\", \"teams\", \"every\", \"day.\"]`, `maxWidth = 14` ->\n  `\"Ship     clean\"`, `\"code  to teams\"`, `\"every day.    \"`.\n- `[\"Fast\", \"builds\", \"require\", \"instrumentation\", \"and\", \"tests\"]`, `maxWidth = 16` ->\n  `\"Fast      builds\"`, `\"require         \"`, `\"instrumentation \"`, `\"and tests       \"`.\n- `[\"Code\", \"well\"]`, `maxWidth = 10` -> `[\"Code well \"]`.\n",
+  "statement": "Given an array of non-empty `words` and an integer `maxWidth`, pack as many words as possible onto each line in order and format every line to have **exact** length `maxWidth`.\n\nFormatting rules\n- **Greedy packing:** Pack consecutive words into a line as long as the sum of their lengths plus at least one space between adjacent words does not exceed `maxWidth`.\n- **Full justification (non-last lines with 2+ words):** Distribute the total padding spaces (`maxWidth - sumOfWordLengths`) as evenly as possible across the `gaps = wordCount - 1` gaps between words. If the spaces do not divide evenly, the leftmost `extra = spaces % gaps` gaps each receive one additional space.\n- **Left justification (the last line, or any line containing only 1 word):** Separate words by a single space and pad the right end with spaces until the line length equals `maxWidth`.\n\nContract\n- `words` has at least one word, and every word satisfies `1 <= word.length() <= maxWidth`.\n- Every returned string must have length equal to `maxWidth`.\n",
   "examples": [
     {
       "input": "14; Ship clean code to teams every day.",
-      "output": "[\"Ship     clean\", \"code  to teams\", \"every day.    \"]"
+      "output": "[\"Ship     clean\", \"code  to teams\", \"every day.    \"]",
+      "explanation": "With width `14`, `Ship clean` fits but adding `code` would exceed it, so the `5` spare spaces go into the single gap. `code to teams` has `3` spare spaces over `2` gaps, so the left gap gets the extra one. The last line `every day.` is left-justified and padded."
     },
     {
       "input": "16; Fast builds require instrumentation and tests",
-      "output": "[\"Fast      builds\", \"require         \", \"instrumentation \", \"and tests       \"]"
+      "output": "[\"Fast      builds\", \"require         \", \"instrumentation \", \"and tests       \"]",
+      "explanation": "`Fast builds` takes `6` spaces for its one gap; `require` and `instrumentation` each can't share a line, so they are one-word lines left-justified with right padding. The last line `and tests` is left-justified."
     },
     {
       "input": "10; Code well",
-      "output": "[\"Code well \"]"
+      "output": "[\"Code well \"]",
+      "explanation": "`Code well` is both the only and last line, so words are separated by one space and padded on the right to width `10`."
     }
   ],
   "hints": [

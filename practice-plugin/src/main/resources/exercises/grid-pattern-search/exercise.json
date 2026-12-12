@@ -5,15 +5,17 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Decide whether a smaller rectangle of digit strings appears inside a larger grid.\n\nContract\n- `grid` and `pattern` are non-null arrays of non-null strings. All strings within each array have the same length.\n- Return `true` when the pattern rows occur contiguously in the grid at the same starting column. Return `false` when the pattern is empty, wider, or taller than the grid.\n- Treat characters literally; the inputs contain digits but no numeric conversion is needed. Do not mutate the arrays.\n\nExamples\n- Searching `[\"12345\", \"56789\", \"11123\"]` for `[\"78\", \"11\"]` returns `true`.\n- Searching the same grid for `[\"89\", \"23\"]` returns `false`.\n",
+  "statement": "Decide whether a smaller rectangle of digit strings appears inside a larger grid.\n\nContract\n- `grid` and `pattern` are non-null arrays of non-null strings. All strings within each array have the same length.\n- Return `true` when the pattern rows occur contiguously in the grid at the same starting column. Return `false` when the pattern is empty, wider, or taller than the grid.\n- Treat characters literally; the inputs contain digits but no numeric conversion is needed. Do not mutate the arrays.\n",
   "examples": [
     {
       "input": "grid = [12345; 56789; 11123], pattern = [78; 12]",
-      "output": "true"
+      "output": "true",
+      "explanation": "`78` occurs in row `56789` at column 2, and the next row `11123` also has `12` at columns 2–3, so the pattern matches there."
     },
     {
       "input": "grid = [12345; 56789; 11123], pattern = [89; 12]",
-      "output": "false"
+      "output": "false",
+      "explanation": "`89` occurs at column 3 of `56789`, but the row below at columns 3–4 is `23`, not `12`, so there is no match."
     }
   ],
   "hints": [

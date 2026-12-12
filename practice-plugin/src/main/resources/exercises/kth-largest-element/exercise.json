@@ -5,23 +5,26 @@
     "Heaps"
   ],
   "difficulty": "Medium",
-  "statement": "Find the value that would sit at rank k from the top if an unsorted array were sorted in descending order.\n\nContract\n- `nums` is unsorted and may hold negative numbers and repeated values; each occurrence counts separately toward the rank.\n- `k` is 1-based: `k = 1` is the maximum and `k = nums.length` is the minimum.\n- Return the value, not its index. Do not modify `nums`.\n- Throw `IllegalArgumentException` when `k < 1` or `k > nums.length` (this includes an empty array).\n\nExamples\n- `[9, 4, 7, 1, 8]` with `k = 2` returns `8`.\n- `[5, 5, 5, 2]` with `k = 3` returns `5`, because the three `5`s occupy ranks 1 to 3.\n- `[-3]` with `k = 1` returns `-3`.\n",
+  "statement": "Find the value that would sit at rank k from the top if an unsorted array were sorted in descending order.\n\nContract\n- `nums` is unsorted and may hold negative numbers and repeated values; each occurrence counts separately toward the rank.\n- `k` is 1-based: `k = 1` is the maximum and `k = nums.length` is the minimum.\n- Return the value, not its index. Do not modify `nums`.\n- Throw `IllegalArgumentException` when `k < 1` or `k > nums.length` (this includes an empty array).\n",
   "examples": [
     {
       "input": "nums = [9, 4, 7, 1, 8], k = 2",
-      "output": "8"
+      "output": "8",
+      "explanation": "In descending order the array is `9, 8, 7, 4, 1`, and the 2nd position is `8`."
     },
     {
       "input": "nums = [5, 5, 5, 2], k = 3",
-      "output": "5"
+      "output": "5",
+      "explanation": "In descending order the array is `5, 5, 5, 2`. Each duplicate counts separately, so the 3rd position is `5`."
     },
     {
       "input": "nums = [-3], k = 1",
-      "output": "-3"
+      "output": "-3",
+      "explanation": "With one element, `k = 1` is both the maximum and the minimum, `-3`."
     }
   ],
   "hints": [
-    "You do not need the entire array sorted\u2014only the k largest elements matter.",
+    "You do not need the entire array sorted—only the k largest elements matter.",
     "Maintain a min-heap of size at most k. Push each value; whenever the heap grows past k, pop the smallest element. At the end, the heap root is the kth largest.",
     "Interview-accepted complexity: O(n log k) time and O(k) space. Bonus optimal: Quickselect partitions around a random pivot for O(n) average time and O(1) extra space."
   ],

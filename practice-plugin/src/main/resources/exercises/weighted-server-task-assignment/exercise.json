@@ -5,15 +5,17 @@
     "Heaps"
   ],
   "difficulty": "Medium",
-  "statement": "Assign arriving tasks to weighted servers.\n\nContract\n- `serverWeights` is non-null and non-empty; `taskDurations` is non-null and contains positive durations. Task `i` arrives at time `i`.\n- Choose the free server with smallest weight, then smallest index.\n- If none is free, advance time to the earliest completion and choose among the servers free then. Return one server index per task.\n\nExamples\n- Weights `[3, 3, 2]` and tasks `[1, 2, 3, 2, 1, 2]` return `[2, 2, 0, 2, 1, 2]`.\n- With one server, every answer is `0`.\n",
+  "statement": "Assign arriving tasks to weighted servers.\n\nContract\n- `serverWeights` is non-null and non-empty; `taskDurations` is non-null and contains positive durations. Task `i` arrives at time `i`.\n- Choose the free server with smallest weight, then smallest index.\n- If none is free, advance time to the earliest completion and choose among the servers free then. Return one server index per task.\n",
   "examples": [
     {
       "input": "serverWeights = [3, 3, 2], taskDurations = [1, 2, 3, 2, 1, 2]",
-      "output": "[2, 2, 0, 2, 1, 2]"
+      "output": "[2, 2, 0, 2, 1, 2]",
+      "explanation": "Server `2` has the smallest weight (`2`), so it takes tasks at time `0` and again at time `1` (free at `1`). At time `2` it is busy, so the weight-`3` tie goes to the lower index `0`; at time `3` server `2` is free again, at time `4` only server `1` is free, and at time `5` all are free so server `2` wins again."
     },
     {
       "input": "serverWeights = [5], taskDurations = [2, 1, 3]",
-      "output": "[0, 0, 0]"
+      "output": "[0, 0, 0]",
+      "explanation": "There is only one server. Each task has to wait until it is free again, but it is still the only choice, so every task goes to server `0`."
     }
   ],
   "hints": [

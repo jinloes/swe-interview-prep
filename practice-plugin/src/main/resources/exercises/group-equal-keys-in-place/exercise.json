@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Rearrange an array so equal keys occupy contiguous blocks.\n\nContract\n- `keys` is non-null and may be empty. Values may be any `int`.\n- Mutate `keys` in place so that, for every value, all copies of that value appear in one contiguous block. The order of the blocks is not specified.\n- Preserve exactly the same multiset of values.\n\nExamples\n- `[3, 1, 3, 2, 1]` may become `[1, 1, 2, 3, 3]`.\n- `[5, 5, 5]` remains a single block.\n- `[]` remains empty.\n",
+  "statement": "Rearrange an array so equal keys occupy contiguous blocks.\n\nContract\n- `keys` is non-null and may be empty. Values may be any `int`.\n- Mutate `keys` in place so that, for every value, all copies of that value appear in one contiguous block. The order of the blocks is not specified.\n- Preserve exactly the same multiset of values.\n",
   "examples": [
     {
       "input": "keys = [3, 1, 3, 2, 1]",
-      "output": "Any grouping such as [1, 1, 2, 3, 3]"
+      "output": "Any grouping such as [1, 1, 2, 3, 3]",
+      "explanation": "Equal values must be contiguous, but the block order is free: `[1, 1, 2, 3, 3]` is one valid arrangement, and `[3, 3, 1, 1, 2]` would also be valid."
     },
     {
       "input": "keys = [5, 5, 5]",
-      "output": "[5, 5, 5]"
+      "output": "[5, 5, 5]",
+      "explanation": "All values are already equal and form one block."
     },
     {
       "input": "keys = []",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "An empty array has nothing to group."
     }
   ],
   "hints": [

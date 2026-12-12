@@ -83,7 +83,11 @@ final class PracticeViews {
             html.append("<li>Example ").append(index + 1)
                     .append("<br>Input: <code>").append(MarkdownHtml.inline(example.input()))
                     .append("</code><br>Output: <code>").append(MarkdownHtml.inline(example.output()))
-                    .append("</code></li>");
+                    .append("</code>");
+            if (!example.explanation().isBlank()) {
+                html.append("<br>Explanation: ").append(MarkdownHtml.inline(example.explanation()));
+            }
+            html.append("</li>");
         }
         html.append("</ul><p>Custom input format<br><code>")
                 .append(MarkdownHtml.inline(exercise.inputSyntax()))

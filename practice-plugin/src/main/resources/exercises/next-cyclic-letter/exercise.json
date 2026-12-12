@@ -6,19 +6,22 @@
     "Strings"
   ],
   "difficulty": "Easy",
-  "statement": "Find the next letter after a target, wrapping around the alphabet list.\n\nContract\n- `letters` is a non-empty array of lowercase letters sorted in non-decreasing order; it may contain duplicates.\n- Return the smallest letter in `letters` that is strictly greater than `target`.\n- If no letter is greater than `target`, wrap around and return `letters[0]`.\n- `target` need not appear in `letters`.\n- Do not modify `letters`.\n\nExamples\n- `nextLetter(['c', 'f', 'j'], 'a')` returns `'c'`.\n- `nextLetter(['c', 'f', 'j'], 'c')` returns `'f'`.\n- `nextLetter(['c', 'f', 'j'], 'j')` returns `'c'`.\n",
+  "statement": "Find the next letter after a target, wrapping around the alphabet list.\n\nContract\n- `letters` is a non-empty array of lowercase letters sorted in non-decreasing order; it may contain duplicates.\n- Return the smallest letter in `letters` that is strictly greater than `target`.\n- If no letter is greater than `target`, wrap around and return `letters[0]`.\n- `target` need not appear in `letters`.\n- Do not modify `letters`.\n",
   "examples": [
     {
       "input": "letters = [c, f, j], target = a",
-      "output": "c"
+      "output": "c",
+      "explanation": "`c` is the smallest letter greater than `a`."
     },
     {
       "input": "letters = [c, f, j], target = c",
-      "output": "f"
+      "output": "f",
+      "explanation": "The letter must be strictly greater than the target, so equal `c` doesn't count; the answer is `f`."
     },
     {
       "input": "letters = [c, f, j], target = j",
-      "output": "c"
+      "output": "c",
+      "explanation": "No letter is greater than `j`, so the search wraps around to the first letter, `c`."
     }
   ],
   "hints": [

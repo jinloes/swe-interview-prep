@@ -35,7 +35,13 @@ function problemState(
         difficulty: 'Easy',
         passed,
         statement: 'Find **two** indices.',
-        examples: [{ input: 'nums = [2, 7], target = 9', output: '[0, 1]' }],
+        examples: [
+          {
+            input: 'nums = [2, 7], target = 9',
+            output: '[0, 1]',
+            explanation: 'Indices `0` and `1` hold `2` and `7`, which add up to `9`.',
+          },
+        ],
         inputSyntax: 'Input: <nums> | <target>, for example: [2,7] | 9',
         sampleInput: '[2, 7] 9',
         intendedTime: 'O(n)',
@@ -103,6 +109,8 @@ describe('App', () => {
     expect(screen.getByText('Hash Maps')).toBeInTheDocument();
     expect(screen.getByLabelText('Passed')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Pair Sum diagram' })).toBeInTheDocument();
+    expect(screen.getByText('Explanation')).toBeInTheDocument();
+    expect(screen.getByText(/which add up to/)).toBeInTheDocument();
     expect(screen.getByText('Similar problems')).toBeInTheDocument();
     expect(screen.getByText('Sorted Pair Sum')).toBeInTheDocument();
     expect(screen.getByText('Target: O(n) time, O(n) space')).toBeInTheDocument();

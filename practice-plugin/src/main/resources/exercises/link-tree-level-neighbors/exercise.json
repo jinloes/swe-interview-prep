@@ -5,15 +5,17 @@
     "Binary Trees"
   ],
   "difficulty": "Medium",
-  "statement": "Connect every node in a binary tree to its neighbor on the same level.\n\nContract\n- `connect(root)` receives a binary tree whose nodes have `left`, `right`, and `next` fields.\n- Mutate the existing nodes so each node's `next` points to the node immediately to its right at the same depth.\n- The rightmost node at each level must have `next == null`. Existing `next` values should be overwritten.\n- Return the original root. A null root returns null.\n\nExamples\n- In a tree with root `1` and children `2` and `3`, node `2.next` becomes node `3` and node `3.next` is null.\n- On the next level of `1,2,3,4,5,null,7`, the links are `4 -> 5 -> 7 -> null`.\n",
+  "statement": "Connect every node in a binary tree to its neighbor on the same level.\n\nContract\n- `connect(root)` receives a binary tree whose nodes have `left`, `right`, and `next` fields.\n- Mutate the existing nodes so each node's `next` points to the node immediately to its right at the same depth.\n- The rightmost node at each level must have `next == null`. Existing `next` values should be overwritten.\n- Return the original root. A null root returns null.\n",
   "examples": [
     {
       "input": "level order [1, 2, 3]",
-      "output": "levels by next: 1# 2->3#"
+      "output": "levels by next: 1# 2->3#",
+      "explanation": "Level `0` has only `1`, and level `1` has `2` and `3`. `2.next` is `3`, and the rightmost node on each level has `next == null`."
     },
     {
       "input": "level order [1, 2, 3, 4, 5, null, 7]",
-      "output": "levels by next: 1# 2->3# 4->5->7#"
+      "output": "levels by next: 1# 2->3# 4->5->7#",
+      "explanation": "Level `2` contains `4`, `5` and `7` (the right child of `3`), so the chain skips the missing child and links `4 -> 5 -> 7`; the rightmost node on each level is `null`."
     }
   ],
   "hints": [

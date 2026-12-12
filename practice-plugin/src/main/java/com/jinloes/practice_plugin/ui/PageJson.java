@@ -99,6 +99,7 @@ final class PageJson {
             JsonObject item = new JsonObject();
             item.addProperty("input", example.input());
             item.addProperty("output", example.output());
+            item.addProperty("explanation", example.explanation());
             examples.add(item);
         });
         problem.add("examples", examples);

@@ -6,19 +6,22 @@
     "Backtracking"
   ],
   "difficulty": "Easy",
-  "statement": "List every path from the root of a binary tree down to a leaf, written as node values joined by `->`.\n\nContract\n- `root` may be null; an empty tree has no paths and returns an empty list.\n- A leaf has no children. A node with exactly one child is not a leaf, so a path never stops there.\n- Format each path as `a->b->c` using each node's value (negative values keep their minus sign).\n- Return paths in left-to-right depth-first order: all paths through the left subtree come before any through the right subtree. Do not sort them.\n\nExamples\n`rootToLeafPaths(tree(1, 2, 3, null, 5))` => `[\"1->2->5\", \"1->3\"]`\n`rootToLeafPaths(tree(7))` => `[\"7\"]`\n`rootToLeafPaths(null)` => `[]`\n",
+  "statement": "List every path from the root of a binary tree down to a leaf, written as node values joined by `->`.\n\nContract\n- `root` may be null; an empty tree has no paths and returns an empty list.\n- A leaf has no children. A node with exactly one child is not a leaf, so a path never stops there.\n- Format each path as `a->b->c` using each node's value (negative values keep their minus sign).\n- Return paths in left-to-right depth-first order: all paths through the left subtree come before any through the right subtree. Do not sort them.\n",
   "examples": [
     {
-      "input": "`rootToLeafPaths(tree(1, 2, 3, null, 5))`",
-      "output": "`[\"1->2->5\", \"1->3\"]`"
+      "input": "rootToLeafPaths(tree(1, 2, 3, null, 5))",
+      "output": "[\"1->2->5\", \"1->3\"]",
+      "explanation": "Node `1` has children `2` and `3`; `2` has only a right child `5`, so the leaf paths are `1->2->5` and `1->3`."
     },
     {
-      "input": "`rootToLeafPaths(tree(7))`",
-      "output": "`[\"7\"]`"
+      "input": "rootToLeafPaths(tree(7))",
+      "output": "[\"7\"]",
+      "explanation": "A single-node tree is itself a leaf, so the only path is `\"7\"`."
     },
     {
-      "input": "`rootToLeafPaths(null)`",
-      "output": "`[]`"
+      "input": "rootToLeafPaths(null)",
+      "output": "[]",
+      "explanation": "An empty tree has no paths, so the result is an empty list."
     }
   ],
   "hints": [

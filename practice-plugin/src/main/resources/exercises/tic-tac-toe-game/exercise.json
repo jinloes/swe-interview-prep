@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Design an `n x n` Tic-Tac-Toe game between Player 1 and Player 2 that determines whether each move wins the game in `O(1)` time.\n\nContract\n- `new Solution(n)` initializes an empty `n x n` board. Throw `IllegalArgumentException` when `n < 1`.\n- `move(row, col, player)` places `player`'s mark (`1` or `2`) at `(row, col)` where `0 <= row, col < n`.\n- Returns `player` if this move completes an entire row, column, main diagonal (`row == col`), or anti-diagonal (`row + col == n - 1`) of `n` marks by `player`; otherwise returns `0`.\n- Throw `IllegalArgumentException` if `row` or `col` is out of bounds, if `player` is neither `1` nor `2`, or if `(row, col)` is already occupied.\n- Throw `IllegalStateException` if a move is attempted after a player has already won.\n- Each `move` must run in `O(1)` average time.\n\nExamples\n1. Input: `n = 3`: `(0,0,1), (0,2,2), (2,2,1), (1,1,2), (2,0,1), (1,0,2), (2,1,1)`\n   Output: `0, 0, 0, 0, 0, 0, 1` (Player 1 completes row 2)\n2. Input: `n = 2`: `(0,1,2), (0,0,1), (1,0,2)`\n   Output: `0, 0, 2` (Player 2 completes the anti-diagonal)\n3. Input: `n = 1`: `(0,0,1)`\n   Output: `1` (Player 1 wins immediately on a 1x1 board)",
+  "statement": "Design an `n x n` Tic-Tac-Toe game between Player 1 and Player 2 that determines whether each move wins the game in `O(1)` time.\n\nContract\n- `new Solution(n)` initializes an empty `n x n` board. Throw `IllegalArgumentException` when `n < 1`.\n- `move(row, col, player)` places `player`'s mark (`1` or `2`) at `(row, col)` where `0 <= row, col < n`.\n- Returns `player` if this move completes an entire row, column, main diagonal (`row == col`), or anti-diagonal (`row + col == n - 1`) of `n` marks by `player`; otherwise returns `0`.\n- Throw `IllegalArgumentException` if `row` or `col` is out of bounds, if `player` is neither `1` nor `2`, or if `(row, col)` is already occupied.\n- Throw `IllegalStateException` if a move is attempted after a player has already won.\n- Each `move` must run in `O(1)` average time.\n",
   "examples": [
     {
       "input": "n 3: 0 0 1, 0 2 2, 2 2 1, 1 1 2, 2 0 1, 1 0 2, 2 1 1",
-      "output": "0, 0, 0, 0, 0, 0, 1"
+      "output": "0, 0, 0, 0, 0, 0, 1",
+      "explanation": "Player 1 finishes row 2 (`(2,0)`, `(2,1)`, `(2,2)`) on the last move, so it returns `1`; every earlier move completes no line, so `0`."
     },
     {
       "input": "n 2: 0 1 2, 0 0 1, 1 0 2",
-      "output": "0, 0, 2"
+      "output": "0, 0, 2",
+      "explanation": "On a 2x2 board, Player 2 holds `(0,1)` and `(1,0)`, which is the anti-diagonal (`row + col = 1`), so the last move wins for 2."
     },
     {
       "input": "n 1: 0 0 1",
-      "output": "1"
+      "output": "1",
+      "explanation": "On a 1x1 board the first move fills the only row, so Player 1 wins immediately."
     }
   ],
   "hints": [

@@ -7,19 +7,22 @@
     "Stacks"
   ],
   "difficulty": "Medium",
-  "statement": "Implement an in-memory key-value store that supports nested transactions.\n\nContract\n- `new Solution()` creates an empty store with no active transaction.\n- `set(key, value)` sets `key` to `value` in the current transaction (or in the base store if no transaction is active).\n- `get(key)` returns the current value for `key`, or `null` if `key` is absent or deleted in the current view.\n- `delete(key)` removes `key` in the current transaction (or from the base store if no transaction is active).\n- `begin()` opens a new nested transaction on top of the current state.\n- `commit()` merges the innermost active transaction into its parent transaction (or into the base store if it is the outermost transaction) and returns `true`; returns `false` if no transaction is active.\n- `rollback()` discards the innermost active transaction and returns `true`; returns `false` if no transaction is active.\n\nExamples\n- `set(\"a\", \"1\")`, `begin()`, `set(\"a\", \"2\")`, `get(\"a\")` -> `\"2\"`, `rollback()` -> `true`, `get(\"a\")` -> `\"1\"`.\n- Deleting a key inside a transaction shadows an outer value: `set(\"a\", \"1\")`, `begin()`, `delete(\"a\")`, `get(\"a\")` -> `null`, `rollback()` -> `true`, `get(\"a\")` -> `\"1\"`.\n- Nested transactions: `begin()`, `set(\"x\", \"10\")`, `begin()`, `set(\"x\", \"20\")`, `commit()` -> `true`, `get(\"x\")` -> `\"20\"`, `rollback()` -> `true`, `get(\"x\")` -> `null`.\n",
+  "statement": "Implement an in-memory key-value store that supports nested transactions.\n\nContract\n- `new Solution()` creates an empty store with no active transaction.\n- `set(key, value)` sets `key` to `value` in the current transaction (or in the base store if no transaction is active).\n- `get(key)` returns the current value for `key`, or `null` if `key` is absent or deleted in the current view.\n- `delete(key)` removes `key` in the current transaction (or from the base store if no transaction is active).\n- `begin()` opens a new nested transaction on top of the current state.\n- `commit()` merges the innermost active transaction into its parent transaction (or into the base store if it is the outermost transaction) and returns `true`; returns `false` if no transaction is active.\n- `rollback()` discards the innermost active transaction and returns `true`; returns `false` if no transaction is active.\n",
   "examples": [
     {
       "input": "set a 1, begin, set a 2, get a, rollback, get a",
-      "output": "get=2, rollback=true, get=1"
+      "output": "get=2, rollback=true, get=1",
+      "explanation": "Inside the transaction `a` reads `2`. `rollback` discards that change, so `a` is back to `1`."
     },
     {
       "input": "set a 1, begin, delete a, get a, rollback, get a",
-      "output": "get=null, rollback=true, get=1"
+      "output": "get=null, rollback=true, get=1",
+      "explanation": "The delete is visible only inside the transaction, so `get a` is `null` there. After `rollback` the delete is discarded and `a` is `1` again."
     },
     {
       "input": "begin, set x 10, begin, set x 20, commit, get x, rollback, get x",
-      "output": "commit=true, get=20, rollback=true, get=null"
+      "output": "commit=true, get=20, rollback=true, get=null",
+      "explanation": "The inner `commit` merges `x = 20` into the outer transaction, so `get x` is `20`. The `rollback` then discards the outer transaction, including that value, and `x` was never in the base store, so it is `null`."
     }
   ],
   "hints": [

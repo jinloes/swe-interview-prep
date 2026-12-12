@@ -14,7 +14,7 @@ export type Theme = {
 
 export type Link = { id: string; title: string };
 
-export type Example = { input: string; output: string };
+export type Example = { input: string; output: string; explanation?: string };
 
 export type Diagram = { dataUri: string; alt: string };
 

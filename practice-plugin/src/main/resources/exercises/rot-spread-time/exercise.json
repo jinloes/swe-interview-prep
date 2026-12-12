@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Compute how many minutes it takes for every fresh item in a grid to rot, or report that some never will.\n\nContract\n- `grid` is a rectangular array holding `0` (empty), `1` (fresh) or `2` (rotten); it may have no rows.\n- Each minute, every fresh cell that shares an edge (up, down, left or right) with a rotten cell becomes rotten. All cells change at the same moment, so spreading starts from every rotten cell at once.\n- Return the number of minutes until no fresh cell remains. Return 0 if there was no fresh cell to begin with.\n- Return -1 if some fresh cell can never rot. Do not modify `grid`.\n\nExamples\n- `minutesToRot(new int[][]{{0,1,1,1},{1,2,1,0}})` returns `3`.\n- `minutesToRot(new int[][]{{2,0,1}})` returns `-1`: the empty cell blocks the spread.\n- `minutesToRot(new int[][]{{0,2},{0,0}})` returns `0`.\n",
+  "statement": "Compute how many minutes it takes for every fresh item in a grid to rot, or report that some never will.\n\nContract\n- `grid` is a rectangular array holding `0` (empty), `1` (fresh) or `2` (rotten); it may have no rows.\n- Each minute, every fresh cell that shares an edge (up, down, left or right) with a rotten cell becomes rotten. All cells change at the same moment, so spreading starts from every rotten cell at once.\n- Return the number of minutes until no fresh cell remains. Return 0 if there was no fresh cell to begin with.\n- Return -1 if some fresh cell can never rot. Do not modify `grid`.\n",
   "examples": [
     {
       "input": "grid = [[0,1,1,1],[1,2,1,0]]",
-      "output": "3"
+      "output": "3",
+      "explanation": "The only rotten cell is `(1,1)`. Minute 1 rots `(0,1)`, `(1,0)` and `(1,2)`; minute 2 rots `(0,2)`; minute 3 rots `(0,3)`, after which no fresh cell remains."
     },
     {
       "input": "grid = [[2,0,1]]",
-      "output": "-1"
+      "output": "-1",
+      "explanation": "The empty cell at index `1` separates the rotten cell from the fresh one, so the fresh cell can never rot."
     },
     {
       "input": "grid = [[0,2],[0,0]]",
-      "output": "0"
+      "output": "0",
+      "explanation": "There are no fresh cells to begin with, so `0` minutes are needed."
     }
   ],
   "hints": [

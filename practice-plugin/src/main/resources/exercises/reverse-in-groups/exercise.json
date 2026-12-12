@@ -5,19 +5,22 @@
     "Linked Lists"
   ],
   "difficulty": "Hard",
-  "statement": "Reverse a singly linked list in consecutive blocks of `k` nodes, leaving a final block that is shorter than `k` untouched.\n\nContract\n- Walk the list from the head, taking blocks of exactly `k` nodes. Reverse the order of the nodes inside each full block; a trailing block with fewer than `k` nodes keeps its original order.\n- Rearrange the existing nodes by relinking `next` pointers. Do not create new nodes and do not just swap the `val` fields; callers compare node identity.\n- Return the new head. A null list returns null. If `k` is larger than the list, nothing changes.\n- Throw `IllegalArgumentException` when `k < 1`. With `k == 1` the list is unchanged.\n- Use O(1) extra space beyond the list itself.\n\nExamples\n- `1 -> 2 -> 3 -> 4 -> 5` with `k = 2` becomes `2 -> 1 -> 4 -> 3 -> 5`.\n- `1 -> 2 -> 3 -> 4 -> 5 -> 6` with `k = 3` becomes `3 -> 2 -> 1 -> 6 -> 5 -> 4`.\n- `1 -> 2 -> 3` with `k = 1` stays `1 -> 2 -> 3`.\n",
+  "statement": "Reverse a singly linked list in consecutive blocks of `k` nodes, leaving a final block that is shorter than `k` untouched.\n\nContract\n- Walk the list from the head, taking blocks of exactly `k` nodes. Reverse the order of the nodes inside each full block; a trailing block with fewer than `k` nodes keeps its original order.\n- Rearrange the existing nodes by relinking `next` pointers. Do not create new nodes and do not just swap the `val` fields; callers compare node identity.\n- Return the new head. A null list returns null. If `k` is larger than the list, nothing changes.\n- Throw `IllegalArgumentException` when `k < 1`. With `k == 1` the list is unchanged.\n- Use O(1) extra space beyond the list itself.\n",
   "examples": [
     {
       "input": "list = 1 -> 2 -> 3 -> 4 -> 5, k = 2",
-      "output": "2 -> 1 -> 4 -> 3 -> 5"
+      "output": "2 -> 1 -> 4 -> 3 -> 5",
+      "explanation": "Blocks of `2` are `[1,2]` and `[3,4]`, each reversed; the trailing block `[5]` has fewer than `2` nodes and stays as is."
     },
     {
       "input": "list = 1 -> 2 -> 3 -> 4 -> 5 -> 6, k = 3",
-      "output": "3 -> 2 -> 1 -> 6 -> 5 -> 4"
+      "output": "3 -> 2 -> 1 -> 6 -> 5 -> 4",
+      "explanation": "The list splits into two full blocks of `3`, `[1,2,3]` and `[4,5,6]`, and each is reversed."
     },
     {
       "input": "list = 1 -> 2 -> 3, k = 1",
-      "output": "1 -> 2 -> 3"
+      "output": "1 -> 2 -> 3",
+      "explanation": "With `k = 1` each block has one node, so reversing a block changes nothing."
     }
   ],
   "hints": [

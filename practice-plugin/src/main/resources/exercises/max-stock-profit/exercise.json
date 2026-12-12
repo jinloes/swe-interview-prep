@@ -6,19 +6,22 @@
     "Sliding Window"
   ],
   "difficulty": "Easy",
-  "statement": "Find the best profit from one buy and one later sell.\n\nContract\n- `prices` is non-null and holds one price per day, in day order. It may be\n  empty.\n- You may buy on one day and sell on a strictly later day, at most once. Return\n  the largest profit available, or `0` when no profitable pair exists.\n- Selling on the buying day is not allowed, so an array shorter than two days\n  returns `0`.\n- Do not mutate the input array.\n\nExamples\n- `maxProfit(new int[]{7, 1, 5, 3, 6, 4})` returns `5` (buy at 1, sell at 6).\n- `maxProfit(new int[]{7, 6, 4, 3, 1})` returns `0` because prices only fall.\n- `maxProfit(new int[]{})` returns `0`.\n",
+  "statement": "Find the best profit from one buy and one later sell.\n\nContract\n- `prices` is non-null and holds one price per day, in day order. It may be\n  empty.\n- You may buy on one day and sell on a strictly later day, at most once. Return\n  the largest profit available, or `0` when no profitable pair exists.\n- Selling on the buying day is not allowed, so an array shorter than two days\n  returns `0`.\n- Do not mutate the input array.\n",
   "examples": [
     {
       "input": "prices = [7, 1, 5, 3, 6, 4]",
-      "output": "5"
+      "output": "5",
+      "explanation": "Buying at `1` (day 1) and selling at `6` (day 4) gives `6 - 1 = 5`, the largest gain with the buy before the sell."
     },
     {
       "input": "prices = [7, 6, 4, 3, 1]",
-      "output": "0"
+      "output": "0",
+      "explanation": "Prices only fall, so every buy-then-sell pair loses money; the best choice is not to trade, giving `0`."
     },
     {
       "input": "prices = []",
-      "output": "0"
+      "output": "0",
+      "explanation": "With no days there is nothing to buy or sell, so the profit is `0`."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Prefix Sums"
   ],
   "difficulty": "Medium",
-  "statement": "Choose a value randomly according to positive weights.\n\nContract\n- `values` and `weights` are non-null, have the same positive length, and every weight is positive and finite.\n- Use the supplied `Random`; do not create another source of randomness.\n- The probability of returning `values[i]` is `weights[i] / sum(weights)`.\n- Return one of the provided values.\n\nExamples\n- With values `[10, 20, 30]` and weights `[1, 3, 6]`, `30` is most likely.\n- With one value `[7]`, the result is always `7`.\n- Equal weights choose uniformly among the values.\n",
+  "statement": "Choose a value randomly according to positive weights.\n\nContract\n- `values` and `weights` are non-null, have the same positive length, and every weight is positive and finite.\n- Use the supplied `Random`; do not create another source of randomness.\n- The probability of returning `values[i]` is `weights[i] / sum(weights)`.\n- Return one of the provided values.\n",
   "examples": [
     {
       "input": "values = [10, 20, 30], weights = [1.0, 3.0, 6.0]",
-      "output": "10, 20, or 30 with probabilities 10%, 30%, and 60%"
+      "output": "10, 20, or 30 with probabilities 10%, 30%, and 60%",
+      "explanation": "The total weight is 10, so the probabilities are 1/10, 3/10 and 6/10 for `10`, `20` and `30`."
     },
     {
       "input": "values = [7], weights = [5.0]",
-      "output": "7"
+      "output": "7",
+      "explanation": "With only one value, it is returned with probability 1."
     },
     {
       "input": "values = [4, 9], weights = [1.0, 1.0]",
-      "output": "4 or 9 with equal probability"
+      "output": "4 or 9 with equal probability",
+      "explanation": "Equal weights give each value a probability of 1/2."
     }
   ],
   "hints": [

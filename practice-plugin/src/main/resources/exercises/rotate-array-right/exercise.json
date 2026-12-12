@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Medium",
-  "statement": "Shift every element of an array to the right by a given number of positions, wrapping around the end.\n\nContract\n- `numbers` may be empty; `steps` is a non-negative `int` that can be larger than `numbers.length`.\n- Rotate `numbers` in place so the element at index `i` moves to index `(i + steps) % n`.\n- Rotating an empty array, or rotating by `0` or any multiple of `n`, leaves the array unchanged.\n- `rotate` returns nothing; the caller inspects `numbers` afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null or `steps` is negative.\n\nExamples\n- `rotate(new int[]{1, 2, 3, 4, 5, 6, 7}, 3)` leaves `[5, 6, 7, 1, 2, 3, 4]`.\n- `rotate(new int[]{-1, -100, 3, 99}, 2)` leaves `[3, 99, -1, -100]`.\n- `rotate(new int[]{1, 2}, 5)` leaves `[2, 1]`.\n",
+  "statement": "Shift every element of an array to the right by a given number of positions, wrapping around the end.\n\nContract\n- `numbers` may be empty; `steps` is a non-negative `int` that can be larger than `numbers.length`.\n- Rotate `numbers` in place so the element at index `i` moves to index `(i + steps) % n`.\n- Rotating an empty array, or rotating by `0` or any multiple of `n`, leaves the array unchanged.\n- `rotate` returns nothing; the caller inspects `numbers` afterwards.\n- Throw `IllegalArgumentException` when `numbers` is null or `steps` is negative.\n",
   "examples": [
     {
       "input": "numbers = [1, 2, 3, 4, 5, 6, 7], steps = 3",
-      "output": "[5, 6, 7, 1, 2, 3, 4]"
+      "output": "[5, 6, 7, 1, 2, 3, 4]",
+      "explanation": "Each element moves `3` places right with wraparound, so the last three values `5, 6, 7` end up at the front."
     },
     {
       "input": "numbers = [-1, -100, 3, 99], steps = 2",
-      "output": "[3, 99, -1, -100]"
+      "output": "[3, 99, -1, -100]",
+      "explanation": "Rotating by `2` moves the last two values `3, 99` to the front, giving `[3, 99, -1, -100]`."
     },
     {
       "input": "numbers = [1, 2], steps = 5",
-      "output": "[2, 1]"
+      "output": "[2, 1]",
+      "explanation": "`steps = 5` on length `2` is equivalent to `5 % 2 = 1` step, which swaps the two elements."
     }
   ],
   "hints": [

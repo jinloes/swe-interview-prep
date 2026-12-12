@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "Given digits typed on a phone keypad, list every letter string they could spell.\n\nContract\n- The keypad letters are `2` abc, `3` def, `4` ghi, `5` jkl, `6` mno, `7` pqrs, `8` tuv, `9` wxyz.\n- `digits` is a non-null string. It may be empty, in which case the result is an empty list (not a list holding an empty string).\n- Return every string that picks one letter for each digit in order. A string of k digits yields the product of the letter counts of its digits.\n- Throw `IllegalArgumentException` if `digits` contains any character other than `2` to `9`. The order of the results does not matter.\n\nExamples\n- `combinations(\"23\")` returns `[\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"]` in any order.\n- `combinations(\"7\")` returns `[\"p\", \"q\", \"r\", \"s\"]`.\n- `combinations(\"\")` returns `[]`.\n",
+  "statement": "Given digits typed on a phone keypad, list every letter string they could spell.\n\nContract\n- The keypad letters are `2` abc, `3` def, `4` ghi, `5` jkl, `6` mno, `7` pqrs, `8` tuv, `9` wxyz.\n- `digits` is a non-null string. It may be empty, in which case the result is an empty list (not a list holding an empty string).\n- Return every string that picks one letter for each digit in order. A string of k digits yields the product of the letter counts of its digits.\n- Throw `IllegalArgumentException` if `digits` contains any character other than `2` to `9`. The order of the results does not matter.\n",
   "examples": [
     {
       "input": "digits = \"23\"",
-      "output": "[\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"] in any order"
+      "output": "[\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"] in any order",
+      "explanation": "`2` maps to `abc` and `3` to `def`, so one letter from each gives `3 x 3 = 9` strings."
     },
     {
       "input": "digits = \"7\"",
-      "output": "[\"p\", \"q\", \"r\", \"s\"]"
+      "output": "[\"p\", \"q\", \"r\", \"s\"]",
+      "explanation": "`7` maps to `pqrs`, so each of its four letters is its own result."
     },
     {
       "input": "digits = \"\"",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "With no digits the result is an empty list, not a list holding an empty string."
     }
   ],
   "hints": [

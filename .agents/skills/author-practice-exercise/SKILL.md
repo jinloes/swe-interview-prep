@@ -9,7 +9,7 @@ Use this skill when creating a new coding exercise in `practice-plugin/` (or add
 
 ## Rules
 
-- Always read `.github/instructions/practice-plugin-content.instructions.md` and follow every manifest, test, runner, and workload invariant.
+- Always read `practice-plugin/AGENTS.md` (especially `## Content Rules`) and follow every manifest, test, runner, and workload invariant.
 - Write 100% original statements, examples, and tests. Never copy or paraphrase third-party problem statements or company question lists.
 - Never use JUnit 4, Hamcrest, `@ParameterizedTest`, `@TestFactory`, or `@Timeout` in exercise tests; use plain `@Test` + AssertJ.
 - Keep `ExampleRunner.USAGE` byte-identical to `exercise.json`'s `inputSyntax`.
@@ -24,7 +24,7 @@ Use this skill when creating a new coding exercise in `practice-plugin/` (or add
        --title "<Title>" --topics "<Primary,Secondary>" --difficulty <Easy|Medium|Hard>
      ```
 2. **Author the 8 required files**
-   - `src/main/resources/exercises/<id>/exercise.json`: original statement (`Contract` + `Examples`), structured `examples`, 3 progressive `hints`, `inputSyntax`, `sampleInput`, `intendedTime`, `intendedSpace`.
+   - `src/main/resources/exercises/<id>/exercise.json`: original statement with a `Contract` section (no duplicate `Examples` section), structured `examples` (each with `input`, `output`, and a concise `explanation`, without wrapping `input`/`output` in Markdown backticks), 3 progressive `hints`, `inputSyntax`, `sampleInput`, `intendedTime`, `intendedSpace`.
    - `Solution.java`: learner API only, throwing `UnsupportedOperationException("Implement <method>")`.
    - `ExamplesTest.java`: one plain `@Test` per visible example.
    - `CorrectnessTest.java`: dedicated tests for every clause in the statement's `Contract` section — every validation/exception branch, boundary/empty case, input-immutability or fresh-return guarantee, exact/64-bit arithmetic (with values that actually overflow 32-bit `int` intermediates), and every tie-breaker using **anti-correlated** inputs (higher-priority keys disagreeing with alphabetical and insertion order so omitting any comparator key fails).

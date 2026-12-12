@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Easy",
-  "statement": "Find the leftmost index in an integer array whose strictly-left elements sum to the same value as its strictly-right elements.\n\nContract\n- `pivotIndex(numbers)` returns the smallest index `i` (`0 <= i < numbers.length`) such that the sum of `numbers[0..i - 1]` equals the sum of `numbers[i + 1..numbers.length - 1]`, or `-1` if no such index exists.\n- The sum to the left of index `0` is `0`, and the sum to the right of index `numbers.length - 1` is `0`.\n- Return `-1` when `numbers` is empty.\n- Accumulate sums in 64-bit `long` arithmetic so large positive or negative values cannot overflow 32-bit `int` intermediates.\n- Do not modify `numbers`.\n- Throw `IllegalArgumentException` when `numbers` is null.\n\nExamples\n- For `numbers = [1, 7, 3, 6, 5, 6]`, return `3` (left sum `1 + 7 + 3 = 11`, right sum `5 + 6 = 11`).\n- For `numbers = [2, 1, -1]`, return `0` (left sum `0`, right sum `1 + (-1) = 0`).\n- For `numbers = [1, 2, 3]`, return `-1`.\n",
+  "statement": "Find the leftmost index in an integer array whose strictly-left elements sum to the same value as its strictly-right elements.\n\nContract\n- `pivotIndex(numbers)` returns the smallest index `i` (`0 <= i < numbers.length`) such that the sum of `numbers[0..i - 1]` equals the sum of `numbers[i + 1..numbers.length - 1]`, or `-1` if no such index exists.\n- The sum to the left of index `0` is `0`, and the sum to the right of index `numbers.length - 1` is `0`.\n- Return `-1` when `numbers` is empty.\n- Accumulate sums in 64-bit `long` arithmetic so large positive or negative values cannot overflow 32-bit `int` intermediates.\n- Do not modify `numbers`.\n- Throw `IllegalArgumentException` when `numbers` is null.\n",
   "examples": [
     {
       "input": "numbers = [1, 7, 3, 6, 5, 6]",
-      "output": "3"
+      "output": "3",
+      "explanation": "At index `3` (value `6`), the left sum is `1+7+3 = 11` and the right sum is `5+6 = 11`."
     },
     {
       "input": "numbers = [2, 1, -1]",
-      "output": "0"
+      "output": "0",
+      "explanation": "At index `0` the left sum is `0` (empty) and the right sum is `1+(-1) = 0`, and index `0` is the leftmost such index."
     },
     {
       "input": "numbers = [1, 2, 3]",
-      "output": "-1"
+      "output": "-1",
+      "explanation": "No index has equal left and right sums (index 0: 0 vs 5, 1: 1 vs 3, 2: 3 vs 0)."
     }
   ],
   "hints": [

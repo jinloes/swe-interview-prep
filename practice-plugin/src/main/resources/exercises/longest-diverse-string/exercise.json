@@ -7,19 +7,22 @@
     "Strings"
   ],
   "difficulty": "Medium",
-  "statement": "Construct the longest possible string using at most `a` copies of `'a'`, `b` copies of `'b'`, and `c` copies of `'c'` such that no three consecutive characters are identical.\n\nContract\n- `buildLongest(a, b, c)` returns a maximum-length string containing only `'a'`, `'b'`, and `'c'` whose counts do not exceed `a`, `b`, and `c` respectively, and that never contains `\"aaa\"`, `\"bbb\"`, or `\"ccc\"`.\n- Throw `IllegalArgumentException` if any of `a`, `b`, or `c` is negative.\n- Return `\"\"` when `a == 0 && b == 0 && c == 0`.\n- When multiple maximum-length valid strings exist, any valid answer is accepted.\n\nExamples\n1. Input: `a = 1, b = 1, c = 7`\n   Output: `\"ccaccbcc\"` (length `8`, any valid length-8 string accepted)\n2. Input: `a = 7, b = 1, c = 0`\n   Output: `\"aabaa\"` (length `5`)\n3. Input: `a = 2, b = 2, c = 1`\n   Output: `\"aabbc\"` (length `5`, any valid length-5 string accepted)",
+  "statement": "Construct the longest possible string using at most `a` copies of `'a'`, `b` copies of `'b'`, and `c` copies of `'c'` such that no three consecutive characters are identical.\n\nContract\n- `buildLongest(a, b, c)` returns a maximum-length string containing only `'a'`, `'b'`, and `'c'` whose counts do not exceed `a`, `b`, and `c` respectively, and that never contains `\"aaa\"`, `\"bbb\"`, or `\"ccc\"`.\n- Throw `IllegalArgumentException` if any of `a`, `b`, or `c` is negative.\n- Return `\"\"` when `a == 0 && b == 0 && c == 0`.\n- When multiple maximum-length valid strings exist, any valid answer is accepted.\n",
   "examples": [
     {
       "input": "1, 1, 7",
-      "output": "ccaccbcc"
+      "output": "ccaccbcc",
+      "explanation": "The `c`s can only appear at most twice in a row, so separators `a` and `b` give `ccaccbcc` (6 of 7 `c`s); the seventh can't be placed without three in a row."
     },
     {
       "input": "7, 1, 0",
-      "output": "aabaa"
+      "output": "aabaa",
+      "explanation": "At most two `a`s may be adjacent, so with one `b` as a separator the longest is `aabaa`."
     },
     {
       "input": "2, 2, 1",
-      "output": "aabbc"
+      "output": "aabbc",
+      "explanation": "All 5 letters can be used without three in a row, e.g. `aabbc`."
     }
   ],
   "hints": [

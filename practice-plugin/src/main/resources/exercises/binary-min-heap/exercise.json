@@ -5,19 +5,22 @@
     "Heaps"
   ],
   "difficulty": "Medium",
-  "statement": "Implement a growable binary min-heap of integers.\n\nContract\n- `add` inserts any `int`, including duplicates and negative values. The heap has\n  no fixed capacity and must grow as needed.\n- `removeMin` removes and returns the smallest stored value. `peek` returns the\n  smallest value without removing it. Both throw `NoSuchElementException` when empty.\n- `size` reports the number of elements and `isEmpty` is equivalent to `size() == 0`.\n\nExamples\n- Adding `7`, `2`, and `5` makes `peek()` return `2`, then removals return `2`, `5`, `7`.\n- Duplicate minima are returned one at a time.\n- A new heap is empty and `removeMin()`/`peek()` throw `NoSuchElementException`.\n",
+  "statement": "Implement a growable binary min-heap of integers.\n\nContract\n- `add` inserts any `int`, including duplicates and negative values. The heap has\n  no fixed capacity and must grow as needed.\n- `removeMin` removes and returns the smallest stored value. `peek` returns the\n  smallest value without removing it. Both throw `NoSuchElementException` when empty.\n- `size` reports the number of elements and `isEmpty` is equivalent to `size() == 0`.\n",
   "examples": [
     {
       "input": "add(7), add(2), add(5); peek(); removeMin() three times",
-      "output": "2; then 2, 5, 7"
+      "output": "2; then 2, 5, 7",
+      "explanation": "The smallest of `7`, `2`, `5` is `2`, so `peek` returns it. Removing the minimum three times yields the values in ascending order: `2`, `5`, `7`."
     },
     {
       "input": "add(4), add(1), add(1); removeMin() twice",
-      "output": "1, then 1"
+      "output": "1, then 1",
+      "explanation": "Duplicates are kept: the heap holds `4`, `1`, `1`, so the two smallest removals both return `1`."
     },
     {
       "input": "new heap; removeMin() and peek()",
-      "output": "Empty; both operations throw NoSuchElementException"
+      "output": "Empty; both operations throw NoSuchElementException",
+      "explanation": "An empty heap has no minimum, so both `removeMin` and `peek` throw `NoSuchElementException`."
     }
   ],
   "hints": [

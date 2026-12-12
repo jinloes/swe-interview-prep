@@ -256,13 +256,13 @@ class CatalogErrorPathsTest {
 
     private static String manifest(String id, String examples, String hints) {
         return "{\"id\":\"" + id + "\",\"title\":\"Demo\",\"topics\":[\"Topic\"],\"difficulty\":\"Easy\","
-                + "\"statement\":\"Contract\\nExamples\",\"examples\":[" + examples + "],"
+                + "\"statement\":\"Contract\",\"examples\":[" + examples + "],"
                 + "\"hints\":[" + hints + "],\"inputSyntax\":\"Input: x\",\"sampleInput\":\"x\","
                 + "\"intendedTime\":\"O(1)\",\"intendedSpace\":\"O(1)\"}";
     }
 
     private static String examples() {
-        return "{\"input\":\"x\",\"output\":\"y\"}";
+        return "{\"input\":\"x\",\"output\":\"y\",\"explanation\":\"because x maps to y\"}";
     }
 
     private static String hints() {

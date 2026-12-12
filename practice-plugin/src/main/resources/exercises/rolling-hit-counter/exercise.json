@@ -6,19 +6,22 @@
     "Queues"
   ],
   "difficulty": "Medium",
-  "statement": "Design a counter that records event timestamps and reports how many landed inside the latest 300-second rolling window.\n\nContract\n- Create a new `Solution` with an empty history and a fixed 300-second window.\n- `hit(timestamp)` records one event at that integer timestamp. Calls are made with nondecreasing timestamps, and multiple hits at the same timestamp are distinct.\n- `hitsInLastWindow(timestamp)` returns the number of recorded hits with time strictly greater than `timestamp - 300` and less than or equal to `timestamp`. Older hits may be discarded.\n- Timestamps are non-negative `int` values.\n\nExamples\n`hit(1), hit(2), hit(300), hitsInLastWindow(300)` => `3`\n`hit(1), hit(301), hitsInLastWindow(301)` => `1`\n`hit(5), hit(5), hit(304), hitsInLastWindow(304)` => `3`\n",
+  "statement": "Design a counter that records event timestamps and reports how many landed inside the latest 300-second rolling window.\n\nContract\n- Create a new `Solution` with an empty history and a fixed 300-second window.\n- `hit(timestamp)` records one event at that integer timestamp. Calls are made with nondecreasing timestamps, and multiple hits at the same timestamp are distinct.\n- `hitsInLastWindow(timestamp)` returns the number of recorded hits with time strictly greater than `timestamp - 300` and less than or equal to `timestamp`. Older hits may be discarded.\n- Timestamps are non-negative `int` values.\n",
   "examples": [
     {
-      "input": "`hit(1), hit(2), hit(300), hitsInLastWindow(300)`",
-      "output": "`3`"
+      "input": "hit(1), hit(2), hit(300), hitsInLastWindow(300)",
+      "output": "3",
+      "explanation": "At time `300` the window is times greater than `0` up to `300`, which includes hits at `1`, `2`, and `300`."
     },
     {
-      "input": "`hit(1), hit(301), hitsInLastWindow(301)`",
-      "output": "`1`"
+      "input": "hit(1), hit(301), hitsInLastWindow(301)",
+      "output": "1",
+      "explanation": "At time `301` the window is greater than `1`, so the hit at `1` falls out and only the hit at `301` remains."
     },
     {
-      "input": "`hit(5), hit(5), hit(304), hitsInLastWindow(305)`",
-      "output": "`3`"
+      "input": "hit(5), hit(5), hit(304), hitsInLastWindow(304)",
+      "output": "3",
+      "explanation": "At time `304` the window is greater than `4`; both hits at `5` and the hit at `304` are inside, and same-timestamp hits count separately."
     }
   ],
   "hints": [

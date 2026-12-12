@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Easy",
-  "statement": "Count normalized words in a block of text and return a deterministic report.\n\nContract\n- `text` is non-null and may be empty or all whitespace.\n- Split on whitespace. For each token, remove leading and trailing non-letter-or-digit characters, then lowercase the remaining text.\n- Discard tokens that become empty.\n- Return strings of the form `count word`, sorted first by word length and then lexicographically.\n\nExamples\n- `countWords(\"Red fish, red fish!\")` returns `[\"2 red\", \"2 fish\"]`.\n- `countWords(\"One two two three.\")` returns `[\"1 one\", \"2 two\", \"1 three\"]`.\n- `countWords(\" ... \")` returns `[]`.\n",
+  "statement": "Count normalized words in a block of text and return a deterministic report.\n\nContract\n- `text` is non-null and may be empty or all whitespace.\n- Split on whitespace. For each token, remove leading and trailing non-letter-or-digit characters, then lowercase the remaining text.\n- Discard tokens that become empty.\n- Return strings of the form `count word`, sorted first by word length and then lexicographically.\n",
   "examples": [
     {
       "input": "text = Red fish, red fish!",
-      "output": "[2 red, 2 fish]"
+      "output": "[2 red, 2 fish]",
+      "explanation": "After removing punctuation and lowercasing, `red` and `fish` each occur twice. Words are sorted by length, so `red` (3) comes before `fish` (4)."
     },
     {
       "input": "text = One two two three.",
-      "output": "[1 one, 2 two, 1 three]"
+      "output": "[1 one, 2 two, 1 three]",
+      "explanation": "The words are `one`, `two` (twice) and `three` (trailing `.` removed). `one` and `two` have equal length, so they sort lexicographically before the longer `three`."
     },
     {
       "input": "text =  ... ",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "The only token `...` has no letters or digits after trimming, so it is discarded and the report is empty."
     }
   ],
   "hints": [

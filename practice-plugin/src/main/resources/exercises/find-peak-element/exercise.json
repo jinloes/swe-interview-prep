@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Medium",
-  "statement": "Find any local peak in an array whose neighbours always differ.\n\nContract\n- `numbers` has at least one element and `numbers[i] != numbers[i + 1]` for every valid `i`.\n- Return any index `i` whose value is strictly greater than each existing neighbour; treat positions outside the array as negative infinity.\n- Any valid peak index is accepted when several exist, and at least one always exists.\n- Throw `IllegalArgumentException` when `numbers` is empty.\n- Do not modify `numbers`.\n\nExamples\n- `findPeak([1, 2, 1, 3, 5, 6, 4])` returns `1` or `5`.\n- `findPeak([7, 3, 1])` returns `0`.\n- `findPeak([2, 9])` returns `1`.\n",
+  "statement": "Find any local peak in an array whose neighbours always differ.\n\nContract\n- `numbers` has at least one element and `numbers[i] != numbers[i + 1]` for every valid `i`.\n- Return any index `i` whose value is strictly greater than each existing neighbour; treat positions outside the array as negative infinity.\n- Any valid peak index is accepted when several exist, and at least one always exists.\n- Throw `IllegalArgumentException` when `numbers` is empty.\n- Do not modify `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [1, 2, 1, 3, 5, 6, 4]",
-      "output": "1 or 5"
+      "output": "1 or 5",
+      "explanation": "Index `1` (`2`) and index `5` (`6`) are both greater than their neighbours, so either is valid."
     },
     {
       "input": "numbers = [7, 3, 1]",
-      "output": "0"
+      "output": "0",
+      "explanation": "The array decreases from the start, so index `0` (`7`) beats its only neighbour (the outside counts as negative infinity)."
     },
     {
       "input": "numbers = [2, 9]",
-      "output": "1"
+      "output": "1",
+      "explanation": "`9` at index `1` is greater than its left neighbour and the outside edge, so `1` is a peak."
     }
   ],
   "hints": [

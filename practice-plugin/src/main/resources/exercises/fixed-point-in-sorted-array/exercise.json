@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Medium",
-  "statement": "Find an index whose value is the same as the index in a sorted array.\n\nContract\n- `numbers` is non-null, sorted in strictly increasing order, and may be empty.\n- Return the index `i` where `numbers[i] == i`, or `-1` when no such index exists.\n- Do not mutate `numbers`.\n\nExamples\n- `findFixedPoint(new int[]{-3, -1, 2, 5})` returns `2`.\n- `findFixedPoint(new int[]{1, 2, 3})` returns `-1`.\n- `findFixedPoint(new int[]{0, 4, 8})` returns `0`.\n",
+  "statement": "Find an index whose value is the same as the index in a sorted array.\n\nContract\n- `numbers` is non-null, sorted in strictly increasing order, and may be empty.\n- Return the index `i` where `numbers[i] == i`, or `-1` when no such index exists.\n- Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [-3, -1, 2, 5]",
-      "output": "2"
+      "output": "2",
+      "explanation": "At index `2` the value is `2`, which matches the index."
     },
     {
       "input": "numbers = [1, 2, 3]",
-      "output": "-1"
+      "output": "-1",
+      "explanation": "The values `1, 2, 3` are each larger than their indices (`1 > 0`, `2 > 1`, `3 > 2`), so no index matches."
     },
     {
       "input": "numbers = [0, 4, 8]",
-      "output": "0"
+      "output": "0",
+      "explanation": "At index `0` the value is `0`, so index `0` is returned."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Binary Trees"
   ],
   "difficulty": "Medium",
-  "statement": "Given an undirected tree of `n` nodes labeled `0 .. n - 1` and its `n - 1` edges, find all nodes that, when chosen as the root, minimize the tree's height.\n\nContract\n- `n >= 1` and `edges` is a non-null array of `{u, v}` pairs forming a valid undirected tree.\n- Return the list of minimum-height root labels in ascending order (a tree has at most 2 center roots).\n- Do not mutate `edges`.\n\nExamples\n- `findMinHeightRoots(4, {{1, 0}, {1, 2}, {1, 3}})` returns `[1]`.\n- `findMinHeightRoots(6, {{3, 0}, {3, 1}, {3, 2}, {3, 4}, {5, 4}})` returns `[3, 4]`.\n- `findMinHeightRoots(1, {})` returns `[0]`.\n",
+  "statement": "Given an undirected tree of `n` nodes labeled `0 .. n - 1` and its `n - 1` edges, find all nodes that, when chosen as the root, minimize the tree's height.\n\nContract\n- `n >= 1` and `edges` is a non-null array of `{u, v}` pairs forming a valid undirected tree.\n- Return the list of minimum-height root labels in ascending order (a tree has at most 2 center roots).\n- Do not mutate `edges`.\n",
   "examples": [
     {
       "input": "n = 4, edges = [[1, 0], [1, 2], [1, 3]]",
-      "output": "[1]"
+      "output": "[1]",
+      "explanation": "Node `1` is connected to all others, so rooting there gives height `1`, the minimum; any other root gives height `2`."
     },
     {
       "input": "n = 6, edges = [[3, 0], [3, 1], [3, 2], [3, 4], [5, 4]]",
-      "output": "[3, 4]"
+      "output": "[3, 4]",
+      "explanation": "The longest path is `0-3-4-5` (`4` nodes), whose two middle nodes `3` and `4` are both roots giving the minimum height, so both are returned in ascending order."
     },
     {
       "input": "n = 1, edges = []",
-      "output": "[0]"
+      "output": "[0]",
+      "explanation": "A single node is its own root, with height `0`."
     }
   ],
   "hints": [

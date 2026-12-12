@@ -6,19 +6,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Find the largest product over all non-empty contiguous slices of an array.\n\nContract\n- `numbers` is non-null and has at least one element; values may be any `int`, including zero and negatives.\n- A subarray is a non-empty run of adjacent elements. Return the largest product of any subarray.\n- The product of every subarray is guaranteed to fit in a `long`, which is also the return type. Do not mutate `numbers`.\n\nExamples\n- `maxSubarrayProduct(new int[]{1, -2, 3, -4})` returns `24`.\n- `maxSubarrayProduct(new int[]{-3, 0, -2})` returns `0`.\n- `maxSubarrayProduct(new int[]{-6})` returns `-6`.\n",
+  "statement": "Find the largest product over all non-empty contiguous slices of an array.\n\nContract\n- `numbers` is non-null and has at least one element; values may be any `int`, including zero and negatives.\n- A subarray is a non-empty run of adjacent elements. Return the largest product of any subarray.\n- The product of every subarray is guaranteed to fit in a `long`, which is also the return type. Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [1, -2, 3, -4]",
-      "output": "24"
+      "output": "24",
+      "explanation": "The whole array has product `1 * -2 * 3 * -4 = 24`; the two negatives cancel out."
     },
     {
       "input": "numbers = [-3, 0, -2]",
-      "output": "0"
+      "output": "0",
+      "explanation": "The `0` splits the array, and each negative alone or `0` gives at most `0`, so the largest product is `0`."
     },
     {
       "input": "numbers = [-6]",
-      "output": "-6"
+      "output": "-6",
+      "explanation": "The only non-empty subarray is `[-6]`, so its product `-6` is the answer."
     }
   ],
   "hints": [

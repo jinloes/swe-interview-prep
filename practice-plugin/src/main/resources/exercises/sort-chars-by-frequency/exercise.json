@@ -7,19 +7,22 @@
     "Heaps"
   ],
   "difficulty": "Medium",
-  "statement": "Rearrange the characters of a string so the most common characters come first.\n\nContract\n- `text` is a non-null string and may be empty; characters are compared by their `char` code and case matters.\n- Return a string containing exactly the characters of `text`, grouped so every occurrence of a character is adjacent.\n- Groups are ordered by descending frequency.\n- Groups with equal frequency are ordered by ascending character code.\n- The result is therefore unique for every input.\n\nExamples\n- `sortByFrequency(\"tree\")` returns `\"eert\"`.\n- `sortByFrequency(\"cccaaa\")` returns `\"aaaccc\"`.\n- `sortByFrequency(\"Aabb\")` returns `\"bbAa\"`.\n",
+  "statement": "Rearrange the characters of a string so the most common characters come first.\n\nContract\n- `text` is a non-null string and may be empty; characters are compared by their `char` code and case matters.\n- Return a string containing exactly the characters of `text`, grouped so every occurrence of a character is adjacent.\n- Groups are ordered by descending frequency.\n- Groups with equal frequency are ordered by ascending character code.\n- The result is therefore unique for every input.\n",
   "examples": [
     {
       "input": "text = \"tree\"",
-      "output": "\"eert\""
+      "output": "\"eert\"",
+      "explanation": "`e` appears twice and `r`, `t` once each, so `ee` comes first; `r` precedes `t` by character code, giving `eert`."
     },
     {
       "input": "text = \"cccaaa\"",
-      "output": "\"aaaccc\""
+      "output": "\"aaaccc\"",
+      "explanation": "`c` and `a` both appear `3` times, so the tie is broken by ascending character code and `aaa` comes before `ccc`."
     },
     {
       "input": "text = \"Aabb\"",
-      "output": "\"bbAa\""
+      "output": "\"bbAa\"",
+      "explanation": "`b` appears twice and comes first. `A` and `a` appear once, and uppercase `A` (code `65`) sorts before `a` (`97`), giving `bbAa`."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Queues"
   ],
   "difficulty": "Medium",
-  "statement": "Walk a binary tree one level at a time, reversing the direction on every other level.\n\nContract\n- `root` may be null, which returns an empty list.\n- Return one list per level, from the root level downward.\n- Level 0 (the root) is read left to right, level 1 is read right to left, level 2 left to right again, and so on.\n- Every node appears exactly once, in the level matching its depth.\n- The tree may be skewed and may contain duplicate or negative values.\n\nExamples\n- A tree `[3, 9, 20, null, null, 15, 7]` returns `[[3], [20, 9], [15, 7]]`.\n- A single node `[1]` returns `[[1]]`.\n- A null tree returns `[]`.\n",
+  "statement": "Walk a binary tree one level at a time, reversing the direction on every other level.\n\nContract\n- `root` may be null, which returns an empty list.\n- Return one list per level, from the root level downward.\n- Level 0 (the root) is read left to right, level 1 is read right to left, level 2 left to right again, and so on.\n- Every node appears exactly once, in the level matching its depth.\n- The tree may be skewed and may contain duplicate or negative values.\n",
   "examples": [
     {
       "input": "root = [3, 9, 20, null, null, 15, 7]",
-      "output": "[[3], [20, 9], [15, 7]]"
+      "output": "[[3], [20, 9], [15, 7]]",
+      "explanation": "Level 0 is `[3]` read left to right, level 1 (`9, 20`) is read right to left as `[20, 9]`, and level 2 (`15, 7`) goes left to right again."
     },
     {
       "input": "root = [1]",
-      "output": "[[1]]"
+      "output": "[[1]]",
+      "explanation": "A single-node tree has only level 0, which is read left to right as `[1]`."
     },
     {
       "input": "root = null",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "A null root has no levels, so the result is an empty list."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Graphs"
   ],
   "difficulty": "Medium",
-  "statement": "Count the groups of nodes that are linked together in an undirected graph.\n\nContract\n- Nodes are numbered `0` through `nodeCount - 1` (`nodeCount >= 0`). Each entry of `edges` is a pair `{a, b}` of valid nodes describing an undirected edge.\n- Two nodes belong to the same component when a path of edges joins them; a node with no edges is a component on its own.\n- Edges may be repeated, appear in either direction, or be self-loops.\n- Return the number of components. Do not modify `edges`.\n\nExamples\n- `countComponents(4, new int[0][2])` returns 4.\n- `countComponents(5, new int[][]{{0, 1}, {1, 2}, {3, 4}})` returns 2.\n- `countComponents(3, new int[][]{{0, 1}, {1, 2}, {2, 0}})` returns 1.\n",
+  "statement": "Count the groups of nodes that are linked together in an undirected graph.\n\nContract\n- Nodes are numbered `0` through `nodeCount - 1` (`nodeCount >= 0`). Each entry of `edges` is a pair `{a, b}` of valid nodes describing an undirected edge.\n- Two nodes belong to the same component when a path of edges joins them; a node with no edges is a component on its own.\n- Edges may be repeated, appear in either direction, or be self-loops.\n- Return the number of components. Do not modify `edges`.\n",
   "examples": [
     {
       "input": "nodeCount = 4, edges = []",
-      "output": "4"
+      "output": "4",
+      "explanation": "With no edges, each of the `4` nodes is its own component."
     },
     {
       "input": "nodeCount = 5, edges = [[0, 1], [1, 2], [3, 4]]",
-      "output": "2"
+      "output": "2",
+      "explanation": "Nodes `0`, `1`, `2` are chained together and nodes `3`, `4` are joined, giving `2` components."
     },
     {
       "input": "nodeCount = 3, edges = [[0, 1], [1, 2], [2, 0]]",
-      "output": "1"
+      "output": "1",
+      "explanation": "The edges join all three nodes into a single cycle, so there is `1` component."
     }
   ],
   "hints": [

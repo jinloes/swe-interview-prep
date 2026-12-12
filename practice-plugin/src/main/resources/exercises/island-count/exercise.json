@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Count the islands on a map made of land and water cells.\n\nContract\n- `grid` is a rectangular `char[][]` (possibly empty) containing only `'1'` (land) and `'0'` (water).\n- An island is a maximal group of land cells connected through shared edges: up, down, left, or right. Diagonal neighbors are not connected.\n- Return the number of islands.\n- Your method may modify the grid, for example to mark visited cells; tests do not rely on it being unchanged.\n\nExamples\n- Rows `110`, `010`, `001` contain 2 islands.\n- A grid of only water contains 0 islands.\n- Rows `101`, `010`, `101` contain 5 islands, because diagonal cells do not connect.\n",
+  "statement": "Count the islands on a map made of land and water cells.\n\nContract\n- `grid` is a rectangular `char[][]` (possibly empty) containing only `'1'` (land) and `'0'` (water).\n- An island is a maximal group of land cells connected through shared edges: up, down, left, or right. Diagonal neighbors are not connected.\n- Return the number of islands.\n- Your method may modify the grid, for example to mark visited cells; tests do not rely on it being unchanged.\n",
   "examples": [
     {
       "input": "grid = [110, 010, 001]",
-      "output": "2"
+      "output": "2",
+      "explanation": "Land at `(0,0)`, `(0,1)` and `(1,1)` is connected by shared edges and forms one island; the land at `(2,2)` touches none of them edge-to-edge, forming a second."
     },
     {
       "input": "grid = [000, 000]",
-      "output": "0"
+      "output": "0",
+      "explanation": "There is no land, so there are no islands."
     },
     {
       "input": "grid = [101, 010, 101]",
-      "output": "5"
+      "output": "5",
+      "explanation": "The five land cells touch each other only diagonally, which does not connect them, so each is its own island."
     }
   ],
   "hints": [

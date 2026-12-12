@@ -6,19 +6,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Decide whether some subset of non-negative numbers adds exactly to a target.\n\nContract\n- `numbers` is non-null and contains non-negative integers. `target` may be any integer.\n- Each value can be used at most once. The empty subset is allowed, so target `0` is always reachable.\n- Return `false` for negative targets. Do not mutate `numbers`.\n\nExamples\n- `hasSubsetSum(new int[]{2, 4, 8}, 6)` returns `true`.\n- `hasSubsetSum(new int[]{5, 10, 12}, 1)` returns `false`.\n- `hasSubsetSum(new int[]{7, 3}, 0)` returns `true`.\n",
+  "statement": "Decide whether some subset of non-negative numbers adds exactly to a target.\n\nContract\n- `numbers` is non-null and contains non-negative integers. `target` may be any integer.\n- Each value can be used at most once. The empty subset is allowed, so target `0` is always reachable.\n- Return `false` for negative targets. Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [2, 4, 8], target = 6",
-      "output": "true"
+      "output": "true",
+      "explanation": "`2 + 4 = 6`, so a subset reaches the target."
     },
     {
       "input": "numbers = [5, 10, 12], target = 1",
-      "output": "false"
+      "output": "false",
+      "explanation": "The smallest value is `5`, which is already above `1`, and all numbers are non-negative, so no subset sums to `1`."
     },
     {
       "input": "numbers = [7, 3], target = 0",
-      "output": "true"
+      "output": "true",
+      "explanation": "The empty subset sums to `0`, so target `0` is always reachable."
     }
   ],
   "hints": [

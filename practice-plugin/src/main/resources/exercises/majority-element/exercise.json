@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Easy",
-  "statement": "Find the value that fills more than half of an array.\n\nContract\n- `numbers` is non-null and non-empty. Values may be any `int`, including\n  negative values.\n- One value appears more than `numbers.length / 2` times, which means strictly\n  more than half of the entries. Return that value.\n- Do not mutate the array.\n\nExamples\n- `majorityElement(new int[]{3, 2, 3})` returns `3`.\n- `majorityElement(new int[]{2, 2, 1, 1, 1, 2, 2})` returns `2`.\n- `majorityElement(new int[]{7})` returns `7`.\n",
+  "statement": "Find the value that fills more than half of an array.\n\nContract\n- `numbers` is non-null and non-empty. Values may be any `int`, including\n  negative values.\n- One value appears more than `numbers.length / 2` times, which means strictly\n  more than half of the entries. Return that value.\n- Do not mutate the array.\n",
   "examples": [
     {
       "input": "numbers = [3, 2, 3]",
-      "output": "3"
+      "output": "3",
+      "explanation": "`3` appears 2 times out of 3, which is more than half."
     },
     {
       "input": "numbers = [2, 2, 1, 1, 1, 2, 2]",
-      "output": "2"
+      "output": "2",
+      "explanation": "`2` appears 4 times out of 7, which is more than `7 / 2 = 3`."
     },
     {
       "input": "numbers = [7]",
-      "output": "7"
+      "output": "7",
+      "explanation": "In a single-element array, that value is the majority."
     }
   ],
   "hints": [

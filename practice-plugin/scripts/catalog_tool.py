@@ -135,8 +135,10 @@ def validate_exercises(root: Path, errors: list[str]) -> dict[str, dict]:
             errors.append(f"{ex_id}: hints must be 3 non-blank strings")
 
         statement = data.get("statement", "")
-        if "Contract" not in statement or "Examples" not in statement:
-            errors.append(f"{ex_id}: statement must include Contract and Examples sections")
+        if "Contract" not in statement:
+            errors.append(f"{ex_id}: statement must include a Contract section")
+        if re.search(r"(?m)^(?:#+\s*)?Examples\b", statement):
+            errors.append(f"{ex_id}: statement must not repeat an Examples section (use structured examples instead)")
 
         input_syntax = data.get("inputSyntax", "")
         sample_input = data.get("sampleInput", "")
@@ -180,6 +182,19 @@ def validate_exercises(root: Path, errors: list[str]) -> dict[str, dict]:
 
         examples = data.get("examples")
         ex_count = len(examples) if isinstance(examples, list) else -1
+        if isinstance(examples, list):
+            for idx, ex in enumerate(examples, start=1):
+                if not isinstance(ex, dict):
+                    errors.append(f"{ex_id}: example {idx} must be an object")
+                    continue
+                for field in ("input", "output", "explanation"):
+                    val = ex.get(field)
+                    if not isinstance(val, str) or not val.strip():
+                        errors.append(f"{ex_id}: example {idx} missing non-blank {field}")
+                for field in ("input", "output"):
+                    val = ex.get(field)
+                    if isinstance(val, str) and "`" in val:
+                        errors.append(f"{ex_id}: example {idx} {field} must not wrap values in Markdown backticks")
         examples_test_count = 0
         correctness_test_count = 0
         for tname in ("ExamplesTest.java", "CorrectnessTest.java"):
@@ -466,13 +481,14 @@ def cmd_scaffold(args: argparse.Namespace) -> int:
         "statement": (
             f"TODO: Describe {args.title}.\n\n"
             "Contract\n"
-            "- TODO: Specify exact inputs, outputs, and edge cases.\n\n"
-            "Examples\n"
-            "1. Input: [1, 2, 3]\n"
-            "   Output: 0"
+            "- TODO: Specify exact inputs, outputs, and edge cases.\n"
         ),
         "examples": [
-            {"input": "[1, 2, 3]", "output": "0"},
+            {
+                "input": "[1, 2, 3]",
+                "output": "0",
+                "explanation": "TODO: Explain why this input produces this output.",
+            },
         ],
         "hints": [
             "TODO: First gentle nudge.",

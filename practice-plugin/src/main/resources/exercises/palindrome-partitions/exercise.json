@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "Split a string into consecutive pieces so that every piece reads the same forwards and backwards, and list all such splits.\n\nContract\n- `text` is a non-null string; characters are compared exactly (case-sensitive). It may be empty.\n- A partition cuts `text` into consecutive non-empty pieces that, joined in order, give back `text`. Every piece must be a palindrome. A single character is a palindrome.\n- Return every valid partition once, each as the list of its pieces in order. The order of the partitions does not matter.\n- The empty string has exactly one partition, the one with no pieces, so the result is `[[]]`.\n\nExamples\n- `partitions(\"aab\")` returns `[[\"a\", \"a\", \"b\"], [\"aa\", \"b\"]]` in any order.\n- `partitions(\"abc\")` returns `[[\"a\", \"b\", \"c\"]]`.\n- `partitions(\"racecar\")` returns four partitions, among them `[\"racecar\"]` and `[\"r\", \"aceca\", \"r\"]`.\n",
+  "statement": "Split a string into consecutive pieces so that every piece reads the same forwards and backwards, and list all such splits.\n\nContract\n- `text` is a non-null string; characters are compared exactly (case-sensitive). It may be empty.\n- A partition cuts `text` into consecutive non-empty pieces that, joined in order, give back `text`. Every piece must be a palindrome. A single character is a palindrome.\n- Return every valid partition once, each as the list of its pieces in order. The order of the partitions does not matter.\n- The empty string has exactly one partition, the one with no pieces, so the result is `[[]]`.\n",
   "examples": [
     {
       "input": "text = \"aab\"",
-      "output": "[[\"a\", \"a\", \"b\"], [\"aa\", \"b\"]] in any order"
+      "output": "[[\"a\", \"a\", \"b\"], [\"aa\", \"b\"]] in any order",
+      "explanation": "`aab` can be split as `a|a|b` or `aa|b`; `ab` is not a palindrome, so `a|ab` is invalid."
     },
     {
       "input": "text = \"abc\"",
-      "output": "[[\"a\", \"b\", \"c\"]]"
+      "output": "[[\"a\", \"b\", \"c\"]]",
+      "explanation": "No two adjacent letters match, so only single-character pieces are palindromes."
     },
     {
       "input": "text = \"racecar\"",
-      "output": "[[\"r\", \"a\", \"c\", \"e\", \"c\", \"a\", \"r\"], [\"r\", \"a\", \"cec\", \"a\", \"r\"], [\"r\", \"aceca\", \"r\"], [\"racecar\"]] in any order"
+      "output": "[[\"r\", \"a\", \"c\", \"e\", \"c\", \"a\", \"r\"], [\"r\", \"a\", \"cec\", \"a\", \"r\"], [\"r\", \"aceca\", \"r\"], [\"racecar\"]] in any order",
+      "explanation": "`racecar` has palindromic pieces `r`, `a`, `c`, `e`, `cec`, `aceca` and `racecar`, giving four partitions: all single letters, with `cec`, with `aceca`, or the whole word."
     }
   ],
   "hints": [

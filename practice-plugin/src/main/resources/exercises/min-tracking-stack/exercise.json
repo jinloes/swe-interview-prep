@@ -5,19 +5,22 @@
     "Stacks"
   ],
   "difficulty": "Medium",
-  "statement": "Build a stack of integers that can report its smallest value instantly.\n\nContract\n- `push(value)` adds a value to the top; the stack is unbounded and accepts every `int`, including duplicates.\n- `pop()` removes and returns the top value and `top()` returns it without removing it.\n- `min()` returns the smallest value currently stored, without removing anything. After pops, it must reflect only the values that remain, and duplicates of the minimum count separately.\n- `pop`, `top` and `min` throw `NoSuchElementException` on an empty stack. `size()` returns the number of stored values.\n- Every operation must run in constant time (amortized for `push`); scanning the stack to find the minimum is not allowed.\n\nExamples\n- After `push(5)`, `push(2)`, `push(7)`: `min()` returns `2` and `top()` returns `7`.\n- Continuing, `pop()` returns `7`, `pop()` returns `2`, and then `min()` returns `5` again.\n- On a new stack, `min()`, `top()` and `pop()` each throw `NoSuchElementException`.\n",
+  "statement": "Build a stack of integers that can report its smallest value instantly.\n\nContract\n- `push(value)` adds a value to the top; the stack is unbounded and accepts every `int`, including duplicates.\n- `pop()` removes and returns the top value and `top()` returns it without removing it.\n- `min()` returns the smallest value currently stored, without removing anything. After pops, it must reflect only the values that remain, and duplicates of the minimum count separately.\n- `pop`, `top` and `min` throw `NoSuchElementException` on an empty stack. `size()` returns the number of stored values.\n- Every operation must run in constant time (amortized for `push`); scanning the stack to find the minimum is not allowed.\n",
   "examples": [
     {
       "input": "push(5), push(2), push(7), min(), top()",
-      "output": "2, then 7"
+      "output": "2, then 7",
+      "explanation": "After pushing `5, 2, 7`, the smallest value is `2` and the top (most recent) value is `7`."
     },
     {
       "input": "push(5), push(2), push(7), pop(), pop(), min()",
-      "output": "7, 2, then 5"
+      "output": "7, 2, then 5",
+      "explanation": "Two pops return `7` then `2`; the remaining stack holds only `5`, so `min()` is `5`."
     },
     {
       "input": "new stack; min(), top(), pop()",
-      "output": "All three throw NoSuchElementException"
+      "output": "All three throw NoSuchElementException",
+      "explanation": "Operations that need a value cannot work on an empty stack, so each throws `NoSuchElementException`."
     }
   ],
   "hints": [

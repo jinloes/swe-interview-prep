@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Hard",
-  "statement": "Design a counter that tracks string keys and can report a key with the highest or lowest positive count.\n\nContract\n- `new Solution()` creates an empty counter.\n- `inc(key)` increases `key` by one, inserting it with count 1 if it was absent.\n- `dec(key)` decreases `key` by one when present. If the count becomes zero, remove the key. Calling `dec` on an absent key changes nothing.\n- `getMaxKey()` returns any key whose count is currently maximum, or the empty string when the counter is empty.\n- `getMinKey()` returns any key whose positive count is currently minimum, or the empty string when the counter is empty.\n- Keys are non-null, non-empty strings. Each operation should be O(1) average time.\n\nExamples\n- After `inc(\"apple\")`, `inc(\"banana\")`, `inc(\"apple\")`, the max key is `apple` and the min key is `banana`.\n- After `inc(\"a\")`, `dec(\"a\")`, both queries return the empty string.\n- After `inc(\"x\")`, `inc(\"y\")`, either key may be returned by both queries because their counts tie.\n",
+  "statement": "Design a counter that tracks string keys and can report a key with the highest or lowest positive count.\n\nContract\n- `new Solution()` creates an empty counter.\n- `inc(key)` increases `key` by one, inserting it with count 1 if it was absent.\n- `dec(key)` decreases `key` by one when present. If the count becomes zero, remove the key. Calling `dec` on an absent key changes nothing.\n- `getMaxKey()` returns any key whose count is currently maximum, or the empty string when the counter is empty.\n- `getMinKey()` returns any key whose positive count is currently minimum, or the empty string when the counter is empty.\n- Keys are non-null, non-empty strings. Each operation should be O(1) average time.\n",
   "examples": [
     {
       "input": "inc apple, inc banana, inc apple, max, min",
-      "output": "max -> apple, min -> banana"
+      "output": "max -> apple, min -> banana",
+      "explanation": "After the operations `apple` has count `2` and `banana` has count `1`. The maximum key is `apple` and the minimum positive-count key is `banana`."
     },
     {
       "input": "inc a, dec a, max, min",
-      "output": "max -> empty string, min -> empty string"
+      "output": "max -> empty string, min -> empty string",
+      "explanation": "`a` goes to count `1` and then back to `0`, which removes it. The counter is empty, so both queries return the empty string."
     },
     {
       "input": "inc x, inc y, max, min",
-      "output": "each query may return x or y"
+      "output": "each query may return x or y",
+      "explanation": "`x` and `y` both have count `1`, so both are simultaneously maximum and minimum; any is a valid answer."
     }
   ],
   "hints": [

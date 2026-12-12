@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Easy",
-  "statement": "Push every zero to the end of an array without reordering the rest.\n\nContract\n- `numbers` is non-null and may be empty.\n- Rearrange the array in place so that every zero sits after every nonzero\n  value. The nonzero values must keep their original relative order.\n- Work on the given array: do not return a new one and do not change its length.\n  The method returns nothing.\n\nExamples\n- `moveZeroes(new int[]{0, 1, 0, 3, 12})` leaves `[1, 3, 12, 0, 0]`.\n- `moveZeroes(new int[]{0, 0})` leaves `[0, 0]`.\n- `moveZeroes(new int[]{1, 2})` leaves `[1, 2]`.\n",
+  "statement": "Push every zero to the end of an array without reordering the rest.\n\nContract\n- `numbers` is non-null and may be empty.\n- Rearrange the array in place so that every zero sits after every nonzero\n  value. The nonzero values must keep their original relative order.\n- Work on the given array: do not return a new one and do not change its length.\n  The method returns nothing.\n",
   "examples": [
     {
       "input": "numbers = [0, 1, 0, 3, 12]",
-      "output": "[1, 3, 12, 0, 0]"
+      "output": "[1, 3, 12, 0, 0]",
+      "explanation": "The nonzero values `1`, `3`, `12` keep their order and move to the front; the two zeros fill the end."
     },
     {
       "input": "numbers = [0, 0]",
-      "output": "[0, 0]"
+      "output": "[0, 0]",
+      "explanation": "The array contains only zeros, so nothing changes."
     },
     {
       "input": "numbers = [1, 2]",
-      "output": "[1, 2]"
+      "output": "[1, 2]",
+      "explanation": "There are no zeros, so the array is already in the required arrangement."
     }
   ],
   "hints": [

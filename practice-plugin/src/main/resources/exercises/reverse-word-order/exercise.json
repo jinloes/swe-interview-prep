@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Easy",
-  "statement": "Return the words of a sentence in the opposite order.\n\nContract\n- `text` is non-null and may be empty.\n- Words are maximal runs of non-space characters separated by one or more space characters.\n- Ignore leading and trailing spaces, and join the reversed words with exactly one space.\n- Return an empty string when there are no words.\n\nExamples\n- `reverseWords(\"time to code\")` returns `\"code to time\"`.\n- `reverseWords(\"  hello   world  \")` returns `\"world hello\"`.\n- `reverseWords(\"solo\")` returns `\"solo\"`.\n",
+  "statement": "Return the words of a sentence in the opposite order.\n\nContract\n- `text` is non-null and may be empty.\n- Words are maximal runs of non-space characters separated by one or more space characters.\n- Ignore leading and trailing spaces, and join the reversed words with exactly one space.\n- Return an empty string when there are no words.\n",
   "examples": [
     {
       "input": "text = time to code",
-      "output": "code to time"
+      "output": "code to time",
+      "explanation": "The words are `time`, `to`, `code`; reversing their order gives `code to time`."
     },
     {
       "input": "text =   hello   world  ",
-      "output": "world hello"
+      "output": "world hello",
+      "explanation": "Leading, trailing and repeated spaces are ignored; the words `hello` and `world` are joined by one space in reverse order."
     },
     {
       "input": "text = solo",
-      "output": "solo"
+      "output": "solo",
+      "explanation": "A single word reversed is itself."
     }
   ],
   "hints": [

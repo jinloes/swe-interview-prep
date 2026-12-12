@@ -67,6 +67,14 @@ body {
   line-height: 1.5;
 }
 
+.example-explanation .practice-markdown {
+  font-size: 0.9rem;
+}
+
+.example-explanation .practice-markdown p {
+  margin: 0.15rem 0 0;
+}
+
 /* Results tab: tabular numerals and proportional inline scaling bars. */
 .results-hero {
   border-left-width: 4px;

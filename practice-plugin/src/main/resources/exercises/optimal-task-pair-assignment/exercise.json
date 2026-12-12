@@ -5,19 +5,22 @@
     "Greedy"
   ],
   "difficulty": "Medium",
-  "statement": "Pair tasks so each worker gets two jobs and the slowest worker is as fast as possible.\n\nContract\n- `durations` is non-null and has even length. Durations are non-negative integers.\n- Return an array of pairs. Every input duration must appear in exactly one returned pair, including duplicates.\n- Among all pairings, minimize the maximum pair sum. Return pairs in nondecreasing order of their first value, and put the smaller value first inside each pair.\n- Do not mutate `durations`.\n\nExamples\n- `assignPairs(new int[]{5, 2, 1, 6, 4, 4})` returns `[[1, 6], [2, 5], [4, 4]]`.\n- `assignPairs(new int[]{1, 8, 9, 2})` returns `[[1, 9], [2, 8]]`.\n- `assignPairs(new int[]{3, 3})` returns `[[3, 3]]`.\n",
+  "statement": "Pair tasks so each worker gets two jobs and the slowest worker is as fast as possible.\n\nContract\n- `durations` is non-null and has even length. Durations are non-negative integers.\n- Return an array of pairs. Every input duration must appear in exactly one returned pair, including duplicates.\n- Among all pairings, minimize the maximum pair sum. Return pairs in nondecreasing order of their first value, and put the smaller value first inside each pair.\n- Do not mutate `durations`.\n",
   "examples": [
     {
       "input": "durations = [5, 2, 1, 6, 4, 4]",
-      "output": "[[1, 6], [2, 5], [4, 4]]"
+      "output": "[[1, 6], [2, 5], [4, 4]]",
+      "explanation": "Sorted, the durations are `1, 2, 4, 4, 5, 6`. Pairing smallest with largest gives sums `7`, `7`, and `8`, so the maximum pair sum is `8`, and the pairs are listed by first value."
     },
     {
       "input": "durations = [1, 8, 9, 2]",
-      "output": "[[1, 9], [2, 8]]"
+      "output": "[[1, 9], [2, 8]]",
+      "explanation": "Sorted `1, 2, 8, 9` pairs as `(1, 9)` and `(2, 8)`, both summing to `10`, which is the minimum possible maximum."
     },
     {
       "input": "durations = [3, 3]",
-      "output": "[[3, 3]]"
+      "output": "[[3, 3]]",
+      "explanation": "The only possible pair is `(3, 3)`."
     }
   ],
   "hints": [

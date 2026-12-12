@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Implement a small string-keyed hash table that resolves collisions with separate chains.\n\nContract\n- `new Solution(capacity)` creates an empty table with exactly `capacity` buckets. Throw `IllegalArgumentException` when `capacity < 1`.\n- `put(key, value)` inserts or overwrites `key`. Keys are non-null strings; `value` may be null.\n- `get(key)` returns the stored value, or null when the key is absent. `containsKey(key)` distinguishes an absent key from a key mapped to null.\n- `remove(key)` deletes the key if present and returns whether a deletion happened.\n- `size()` returns the number of stored keys. Null keys passed to any key operation throw `IllegalArgumentException`.\n- Do not use `java.util.Map` or other map implementations in the table implementation.\n\nExamples\n- With capacity 4, `put(\"a\", \"1\")`, then `get(\"a\")` returns `\"1\"` and `size()` is 1.\n- Overwriting key `\"a\"` from `\"1\"` to `\"2\"` keeps `size()` at 1 and `get(\"a\")` returns `\"2\"`.\n- Removing a present key returns `true`; removing it again returns `false`.\n",
+  "statement": "Implement a small string-keyed hash table that resolves collisions with separate chains.\n\nContract\n- `new Solution(capacity)` creates an empty table with exactly `capacity` buckets. Throw `IllegalArgumentException` when `capacity < 1`.\n- `put(key, value)` inserts or overwrites `key`. Keys are non-null strings; `value` may be null.\n- `get(key)` returns the stored value, or null when the key is absent. `containsKey(key)` distinguishes an absent key from a key mapped to null.\n- `remove(key)` deletes the key if present and returns whether a deletion happened.\n- `size()` returns the number of stored keys. Null keys passed to any key operation throw `IllegalArgumentException`.\n- Do not use `java.util.Map` or other map implementations in the table implementation.\n",
   "examples": [
     {
       "input": "capacity 4: put a 1, get a, size",
-      "output": "get a -> 1, size -> 1"
+      "output": "get a -> 1, size -> 1",
+      "explanation": "`put a 1` stores one key. `get a` returns `1` and `size` is `1`."
     },
     {
       "input": "capacity 4: put a 1, put a 2, get a, size",
-      "output": "get a -> 2, size -> 1"
+      "output": "get a -> 2, size -> 1",
+      "explanation": "The second `put a 2` overwrites the value for the same key instead of adding an entry, so `get a` is `2` and `size` stays `1`."
     },
     {
       "input": "capacity 2: put a 1, remove a, remove a",
-      "output": "true, then false"
+      "output": "true, then false",
+      "explanation": "The first `remove a` deletes the existing key and returns `true`. The second finds nothing to delete and returns `false`."
     }
   ],
   "hints": [

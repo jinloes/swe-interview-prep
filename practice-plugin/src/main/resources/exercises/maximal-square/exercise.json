@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Given a rectangular binary grid containing `'0'` and `'1'` characters, return the area of the largest axis-aligned square made exclusively of `'1'` cells.\n\nContract\n- `largestSquareArea(grid)` returns `side * side` for the largest all-`'1'` square in `grid`.\n- Return `0` when `grid` is `null`, has `0` rows, or has `0` columns.\n- Throw `IllegalArgumentException` if any row is `null`, if rows do not all share the same length, or if any cell is neither `'0'` nor `'1'`.\n- Do not mutate `grid`.\n\nExamples\n1. Input: `[\"10100\", \"10111\", \"11111\", \"10010\"]`\n   Output: `4` (a 2x2 square of `'1'`s occupies rows 1..2, cols 2..3)\n2. Input: `[\"01\", \"10\"]`\n   Output: `1`\n3. Input: `[\"00\", \"00\"]`\n   Output: `0`",
+  "statement": "Given a rectangular binary grid containing `'0'` and `'1'` characters, return the area of the largest axis-aligned square made exclusively of `'1'` cells.\n\nContract\n- `largestSquareArea(grid)` returns `side * side` for the largest all-`'1'` square in `grid`.\n- Return `0` when `grid` is `null`, has `0` rows, or has `0` columns.\n- Throw `IllegalArgumentException` if any row is `null`, if rows do not all share the same length, or if any cell is neither `'0'` nor `'1'`.\n- Do not mutate `grid`.\n",
   "examples": [
     {
       "input": "10100;10111;11111;10010",
-      "output": "4"
+      "output": "4",
+      "explanation": "The largest all-`1` square is `2x2` (rows 1-2, columns 2-3), area `4`; no `3x3` square exists."
     },
     {
       "input": "01;10",
-      "output": "1"
+      "output": "1",
+      "explanation": "Only isolated `1`s exist (diagonal), so the largest square is `1x1`."
     },
     {
       "input": "00;00",
-      "output": "0"
+      "output": "0",
+      "explanation": "There are no `1` cells."
     }
   ],
   "hints": [

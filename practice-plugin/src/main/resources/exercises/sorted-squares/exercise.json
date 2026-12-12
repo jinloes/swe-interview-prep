@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Easy",
-  "statement": "Square every element of a sorted array and return the squares in sorted order.\n\nContract\n- `numbers` is sorted in non-decreasing order and may contain negative values, zero, and duplicates. Every absolute value is at most `46340`, so each square fits in an `int`.\n- Return a new `int[]` holding the square of each element in non-decreasing order.\n- Do not modify `numbers`.\n- An empty array returns an empty array.\n- Throw `IllegalArgumentException` when `numbers` is null.\n\nExamples\n- `sortedSquares(new int[]{-4, -1, 0, 3, 10})` returns `[0, 1, 9, 16, 100]`.\n- `sortedSquares(new int[]{-7, -3, 2, 3, 11})` returns `[4, 9, 9, 49, 121]`.\n- `sortedSquares(new int[]{5})` returns `[25]`.\n",
+  "statement": "Square every element of a sorted array and return the squares in sorted order.\n\nContract\n- `numbers` is sorted in non-decreasing order and may contain negative values, zero, and duplicates. Every absolute value is at most `46340`, so each square fits in an `int`.\n- Return a new `int[]` holding the square of each element in non-decreasing order.\n- Do not modify `numbers`.\n- An empty array returns an empty array.\n- Throw `IllegalArgumentException` when `numbers` is null.\n",
   "examples": [
     {
       "input": "numbers = [-4, -1, 0, 3, 10]",
-      "output": "[0, 1, 9, 16, 100]"
+      "output": "[0, 1, 9, 16, 100]",
+      "explanation": "The squares are `16, 1, 0, 9, 100`; sorting them gives `[0, 1, 9, 16, 100]` since negatives such as `-4` square larger than `-1`."
     },
     {
       "input": "numbers = [-7, -3, 2, 3, 11]",
-      "output": "[4, 9, 9, 49, 121]"
+      "output": "[4, 9, 9, 49, 121]",
+      "explanation": "The squares are `49, 9, 4, 9, 121`; sorted this is `[4, 9, 9, 49, 121]`, with `-3` and `3` both giving `9`."
     },
     {
       "input": "numbers = [5]",
-      "output": "[25]"
+      "output": "[25]",
+      "explanation": "A single element `5` squares to `25`."
     }
   ],
   "hints": [

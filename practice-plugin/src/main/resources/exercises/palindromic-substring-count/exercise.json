@@ -6,19 +6,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Count how many substrings of a string are palindromes, counting each position range separately.\n\nContract\n- `text` is non-null, may be empty, and has length at most 50,000. Characters are compared\n  exactly (case-sensitive).\n- A substring is identified by its start and end positions, so equal substrings found at\n  different positions are counted separately. Single characters are palindromes.\n- Return the total count. For an empty `text` the count is `0`.\n\nExamples\n- `countPalindromes(\"abc\")` returns `3` (`a`, `b`, `c`).\n- `countPalindromes(\"aaa\")` returns `6` (three `a`, two `aa`, one `aaa`).\n- `countPalindromes(\"abba\")` returns `6` (`a`, `b`, `b`, `a`, `bb`, `abba`).\n",
+  "statement": "Count how many substrings of a string are palindromes, counting each position range separately.\n\nContract\n- `text` is non-null, may be empty, and has length at most 50,000. Characters are compared\n  exactly (case-sensitive).\n- A substring is identified by its start and end positions, so equal substrings found at\n  different positions are counted separately. Single characters are palindromes.\n- Return the total count. For an empty `text` the count is `0`.\n",
   "examples": [
     {
       "input": "text = \"abc\"",
-      "output": "3"
+      "output": "3",
+      "explanation": "Only the three single-character substrings `a`, `b`, `c` are palindromes."
     },
     {
       "input": "text = \"aaa\"",
-      "output": "6"
+      "output": "6",
+      "explanation": "The palindromic substrings are `a` three times (by position), `aa` twice, and `aaa` once: `3 + 2 + 1 = 6`."
     },
     {
       "input": "text = \"abba\"",
-      "output": "6"
+      "output": "6",
+      "explanation": "The palindromes are `a`, `b`, `b`, `a` (single characters), `bb`, and `abba`: `4 + 1 + 1 = 6`."
     }
   ],
   "hints": [

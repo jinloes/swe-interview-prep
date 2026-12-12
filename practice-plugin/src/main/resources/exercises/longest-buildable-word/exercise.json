@@ -7,19 +7,22 @@
     "Strings"
   ],
   "difficulty": "Medium",
-  "statement": "A word is buildable when it can be grown one letter at a time, where every intermediate step is itself a word from the list. Find the best such word.\n\nContract\n- Given `String[] words` of lowercase words, return the longest word for which every non-empty prefix (including the word itself) is also present in `words`.\n- If several buildable words share the maximum length, return the lexicographically smallest.\n- If no word is buildable, return the empty string `\"\"`.\n- The input order carries no meaning and may contain duplicates; do not modify the input array.\n- An empty array returns `\"\"`.\n\nExamples\n- `[\"w\", \"wo\", \"wor\", \"worl\", \"world\"]` returns `\"world\"`.\n- `[\"a\", \"banana\", \"app\", \"appl\", \"ap\", \"apply\", \"apple\"]` returns `\"apple\"`; `\"apply\"` is also buildable and equally long, but `\"apple\"` is smaller.\n- `[\"cat\", \"dog\"]` returns `\"\"` because no one-letter word starts a chain.\n",
+  "statement": "A word is buildable when it can be grown one letter at a time, where every intermediate step is itself a word from the list. Find the best such word.\n\nContract\n- Given `String[] words` of lowercase words, return the longest word for which every non-empty prefix (including the word itself) is also present in `words`.\n- If several buildable words share the maximum length, return the lexicographically smallest.\n- If no word is buildable, return the empty string `\"\"`.\n- The input order carries no meaning and may contain duplicates; do not modify the input array.\n- An empty array returns `\"\"`.\n",
   "examples": [
     {
       "input": "words = [\"w\", \"wo\", \"wor\", \"worl\", \"world\"]",
-      "output": "\"world\""
+      "output": "\"world\"",
+      "explanation": "Each of `w`, `wo`, `wor`, `worl`, `world` is in the list, so `world` can be built one letter at a time."
     },
     {
       "input": "words = [\"a\", \"banana\", \"app\", \"appl\", \"ap\", \"apply\", \"apple\"]",
-      "output": "\"apple\""
+      "output": "\"apple\"",
+      "explanation": "`apple` and `apply` are both buildable at length 5 (`a, ap, app, appl` exist); the tie goes to the lexicographically smaller `apple`. `banana` isn't buildable because `b` is missing."
     },
     {
       "input": "words = [\"cat\", \"dog\"]",
-      "output": "\"\""
+      "output": "\"\"",
+      "explanation": "No one-letter word exists, so no word can start a build chain."
     }
   ],
   "hints": [

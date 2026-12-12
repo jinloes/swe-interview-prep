@@ -5,19 +5,22 @@
     "Greedy"
   ],
   "difficulty": "Medium",
-  "statement": "Check whether a hand of numbered cards can be dealt out completely into runs of consecutive values.\n\nContract\n- `cards` is a non-null array of ints (duplicates allowed, possibly empty) and `groupSize` is the required size of every run.\n- Every card must be used exactly once, in a group of exactly `groupSize` cards whose values are consecutive (`v, v + 1, ..., v + groupSize - 1`).\n- Return `true` if such a split exists. An empty hand can be split trivially.\n- Throw `IllegalArgumentException` when `groupSize` is less than 1. Do not mutate `cards`.\n\nExamples\n- `canGroup(new int[]{4, 5, 6, 9, 10, 11}, 3)` returns `true` (runs 4-6 and 9-11).\n- `canGroup(new int[]{1, 2, 3, 5}, 2)` returns `false`.\n- `canGroup(new int[]{8}, 1)` returns `true`.\n",
+  "statement": "Check whether a hand of numbered cards can be dealt out completely into runs of consecutive values.\n\nContract\n- `cards` is a non-null array of ints (duplicates allowed, possibly empty) and `groupSize` is the required size of every run.\n- Every card must be used exactly once, in a group of exactly `groupSize` cards whose values are consecutive (`v, v + 1, ..., v + groupSize - 1`).\n- Return `true` if such a split exists. An empty hand can be split trivially.\n- Throw `IllegalArgumentException` when `groupSize` is less than 1. Do not mutate `cards`.\n",
   "examples": [
     {
       "input": "cards = [4, 5, 6, 9, 10, 11], groupSize = 3",
-      "output": "true"
+      "output": "true",
+      "explanation": "The cards split into `[4, 5, 6]` and `[9, 10, 11]`, both consecutive runs of size 3."
     },
     {
       "input": "cards = [1, 2, 3, 5], groupSize = 2",
-      "output": "false"
+      "output": "false",
+      "explanation": "The 4 cards can form two groups of 2, but `5` has neither `4` nor `6` to pair with, so no valid split exists."
     },
     {
       "input": "cards = [8], groupSize = 1",
-      "output": "true"
+      "output": "true",
+      "explanation": "With `groupSize = 1`, the single card forms a valid group on its own."
     }
   ],
   "hints": [

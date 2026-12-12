@@ -6,19 +6,22 @@
     "Arrays"
   ],
   "difficulty": "Easy",
-  "statement": "For each element in an integer array, find the first value to its right that is strictly greater.\n\nContract\n- `nextGreater(values)` returns an array `result` of the same length as `values`.\n- `result[i]` is the first `values[j]` with `j > i` and `values[j] > values[i]`, or `-1` if no strictly greater element appears to the right of index `i`.\n- Equal values do not count as strictly greater.\n- Return an empty array when `values` is empty.\n- Return a fresh array and do not modify `values`.\n- Throw `IllegalArgumentException` when `values` is null.\n\nExamples\n- For `values = [4, 5, 2, 10, 8]`, return `[5, 10, 10, -1, -1]`.\n- For `values = [3, 3, 2, 1]`, return `[-1, -1, -1, -1]`.\n- For `values = [-5, -2, -3, 0]`, return `[-2, 0, 0, -1]`.\n",
+  "statement": "For each element in an integer array, find the first value to its right that is strictly greater.\n\nContract\n- `nextGreater(values)` returns an array `result` of the same length as `values`.\n- `result[i]` is the first `values[j]` with `j > i` and `values[j] > values[i]`, or `-1` if no strictly greater element appears to the right of index `i`.\n- Equal values do not count as strictly greater.\n- Return an empty array when `values` is empty.\n- Return a fresh array and do not modify `values`.\n- Throw `IllegalArgumentException` when `values` is null.\n",
   "examples": [
     {
       "input": "values = [4, 5, 2, 10, 8]",
-      "output": "[5, 10, 10, -1, -1]"
+      "output": "[5, 10, 10, -1, -1]",
+      "explanation": "For `4` the next greater to its right is `5`; for `5`, `10`; for `2`, `10`; `10` and `8` have nothing greater to their right."
     },
     {
       "input": "values = [3, 3, 2, 1]",
-      "output": "[-1, -1, -1, -1]"
+      "output": "[-1, -1, -1, -1]",
+      "explanation": "Equal values don't count as strictly greater and the rest are smaller, so every entry is `-1`."
     },
     {
       "input": "values = [-5, -2, -3, 0]",
-      "output": "[-2, 0, 0, -1]"
+      "output": "[-2, 0, 0, -1]",
+      "explanation": "`-5` → `-2`, `-2` → `0` (`-3` is smaller), `-3` → `0`, and `0` is last, so `-1`."
     }
   ],
   "hints": [

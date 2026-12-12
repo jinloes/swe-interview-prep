@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Find the k values that occur most often in an array.\n\nContract\n- `numbers` is a non-null, non-empty array of any `int` values, including negatives and the extremes of the `int` range.\n- `k` is between 1 and the number of distinct values in `numbers`.\n- The answer is guaranteed to be unambiguous: no value left out occurs as often as a value that is returned.\n- Return an array of exactly `k` distinct values in any order. Do not modify `numbers`.\n\nExamples\n- For `[1, 1, 1, 2, 2, 3]` and `k = 2`, the answer is `1` and `2` in any order.\n- For `[5]` and `k = 1`, the answer is `[5]`.\n- For `[4, 4, -1, -1, -1, 7]` and `k = 1`, the answer is `[-1]`.\n",
+  "statement": "Find the k values that occur most often in an array.\n\nContract\n- `numbers` is a non-null, non-empty array of any `int` values, including negatives and the extremes of the `int` range.\n- `k` is between 1 and the number of distinct values in `numbers`.\n- The answer is guaranteed to be unambiguous: no value left out occurs as often as a value that is returned.\n- Return an array of exactly `k` distinct values in any order. Do not modify `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [1, 1, 1, 2, 2, 3], k = 2",
-      "output": "[1, 2] (any order)"
+      "output": "[1, 2] (any order)",
+      "explanation": "Value `1` occurs `3` times, `2` occurs `2` times and `3` occurs once, so the two most frequent are `1` and `2`."
     },
     {
       "input": "numbers = [5], k = 1",
-      "output": "[5]"
+      "output": "[5]",
+      "explanation": "The only value is `5`, and `k = 1` asks for one value."
     },
     {
       "input": "numbers = [4, 4, -1, -1, -1, 7], k = 1",
-      "output": "[-1]"
+      "output": "[-1]",
+      "explanation": "Value `-1` occurs `3` times, more than `4` (twice) and `7` (once), so it is the single most frequent."
     }
   ],
   "hints": [

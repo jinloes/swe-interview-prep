@@ -5,19 +5,22 @@
     "Math"
   ],
   "difficulty": "Medium",
-  "statement": "Convert an integer string from one base to another.\n\nContract\n- `number` is a valid integer representation in `fromBase`, optionally starting with `-`.\n- Bases are between 2 and 16 inclusive. Digits may use `0`-`9` and `A`-`F`, in either case.\n- Return an uppercase representation in `toBase`, preserving a leading minus sign for negative non-zero values.\n- Zero is represented as exactly `\"0\"`.\n\nExamples\n- `convert(\"615\", 7, 13)` returns `\"1A7\"`.\n- `convert(\"-1010\", 2, 16)` returns `\"-A\"`.\n- `convert(\"0\", 10, 2)` returns `\"0\"`.\n",
+  "statement": "Convert an integer string from one base to another.\n\nContract\n- `number` is a valid integer representation in `fromBase`, optionally starting with `-`.\n- Bases are between 2 and 16 inclusive. Digits may use `0`-`9` and `A`-`F`, in either case.\n- Return an uppercase representation in `toBase`, preserving a leading minus sign for negative non-zero values.\n- Zero is represented as exactly `\"0\"`.\n",
   "examples": [
     {
       "input": "number = \"615\", fromBase = 7, toBase = 13",
-      "output": "\"1A7\""
+      "output": "\"1A7\"",
+      "explanation": "`615` in base 7 is `6*49 + 1*7 + 5 = 306`. In base 13, `306 = 1*169 + 10*13 + 7`, and digit `10` is written `A`, giving `1A7`."
     },
     {
       "input": "number = \"-1010\", fromBase = 2, toBase = 16",
-      "output": "\"-A\""
+      "output": "\"-A\"",
+      "explanation": "`-1010` in base 2 is `-10`, which is `-A` in base 16; the minus sign is preserved."
     },
     {
       "input": "number = \"0\", fromBase = 10, toBase = 2",
-      "output": "\"0\""
+      "output": "\"0\"",
+      "explanation": "Zero is always written as `\"0\"` regardless of base."
     }
   ],
   "hints": [

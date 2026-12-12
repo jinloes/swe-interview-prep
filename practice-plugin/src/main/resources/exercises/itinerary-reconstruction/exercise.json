@@ -5,19 +5,22 @@
     "Graphs"
   ],
   "difficulty": "Hard",
-  "statement": "Order a set of one-way flight tickets into a single trip that uses every ticket exactly once and is alphabetically smallest.\n\nContract\n- Each ticket is a two-element list `[from, to]` of airport codes. The trip begins at `start`.\n- Every ticket must be used exactly once; the same ticket may appear several times and then must be used that many times.\n- A valid trip is guaranteed to exist. With no tickets the trip is just `[start]`.\n- Return the airports visited in order. When several valid trips exist, return the one that is smallest when compared airport by airport using normal string order.\n- Do not modify the ticket list.\n\nExamples\n- `[SEA-PDX, PDX-SEA, SEA-LAX]` from `SEA` returns `[SEA, PDX, SEA, LAX]`; flying to `LAX` first would strand the remaining tickets.\n- `[AAA-BBB]` from `AAA` returns `[AAA, BBB]`.\n- `[HUB-CCC, HUB-AAA, AAA-HUB, CCC-HUB]` from `HUB` returns `[HUB, AAA, HUB, CCC, HUB]`.\n",
+  "statement": "Order a set of one-way flight tickets into a single trip that uses every ticket exactly once and is alphabetically smallest.\n\nContract\n- Each ticket is a two-element list `[from, to]` of airport codes. The trip begins at `start`.\n- Every ticket must be used exactly once; the same ticket may appear several times and then must be used that many times.\n- A valid trip is guaranteed to exist. With no tickets the trip is just `[start]`.\n- Return the airports visited in order. When several valid trips exist, return the one that is smallest when compared airport by airport using normal string order.\n- Do not modify the ticket list.\n",
   "examples": [
     {
       "input": "tickets = [SEA-PDX, PDX-SEA, SEA-LAX], start = SEA",
-      "output": "[SEA, PDX, SEA, LAX]"
+      "output": "[SEA, PDX, SEA, LAX]",
+      "explanation": "From `SEA`, `LAX` and `PDX` are both possible, and `LAX` would end the trip before the `PDX` tickets are used. `SEA -> PDX -> SEA -> LAX` uses every ticket."
     },
     {
       "input": "tickets = [AAA-BBB], start = AAA",
-      "output": "[AAA, BBB]"
+      "output": "[AAA, BBB]",
+      "explanation": "The single ticket gives the trip `AAA -> BBB`."
     },
     {
       "input": "tickets = [HUB-CCC, HUB-AAA, AAA-HUB, CCC-HUB], start = HUB",
-      "output": "[HUB, AAA, HUB, CCC, HUB]"
+      "output": "[HUB, AAA, HUB, CCC, HUB]",
+      "explanation": "From `HUB` the smaller destination `AAA` is chosen first, then back to `HUB`, then `CCC`, then `HUB`. This uses all four tickets and is smaller than starting with `CCC`."
     }
   ],
   "hints": [

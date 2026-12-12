@@ -61,6 +61,7 @@ class ExerciseCatalogTest {
                     .allSatisfy(example -> {
                         assertThat(example.input()).isNotBlank();
                         assertThat(example.output()).isNotBlank();
+                        assertThat(example.explanation()).isNotBlank();
                     });
             assertThat(exercise.fullCount())
                     .as("%s must hide more tests than it shows as examples", exercise.id())
@@ -72,7 +73,10 @@ class ExerciseCatalogTest {
             assertThat(ExerciseCatalog.resource(exercise, "ExampleRunner.java"))
                     .as("%s/ExampleRunner.java usage text must match the catalog input syntax", exercise.id())
                     .contains(exercise.inputSyntax());
-            assertThat(exercise.statement()).contains("Contract", "Examples");
+            assertThat(exercise.statement())
+                    .as("%s statement must include Contract and omit a duplicate Examples section", exercise.id())
+                    .contains("Contract")
+                    .doesNotContainPattern("(?m)^(?:#+\\s*)?Examples\\b");
             assertThat(exercise.intendedTime())
                     .as("%s intendedTime must match a ComplexityAnalysis label", exercise.id())
                     .isIn(VALID_COMPLEXITY_LABELS);

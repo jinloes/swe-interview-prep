@@ -6,15 +6,17 @@
     "Greedy"
   ],
   "difficulty": "Medium",
-  "statement": "Rearrange a lowercase string so equal characters are never adjacent.\n\nContract\n- `text` is non-null and contains lowercase English letters.\n- Return any string with the same multiset of characters and no equal neighbouring characters.\n- Return the empty string when no valid arrangement exists.\n\nExamples\n- `aab` may return `aba`.\n- `aaab` returns the empty string.\n",
+  "statement": "Rearrange a lowercase string so equal characters are never adjacent.\n\nContract\n- `text` is non-null and contains lowercase English letters.\n- Return any string with the same multiset of characters and no equal neighbouring characters.\n- Return the empty string when no valid arrangement exists.\n",
   "examples": [
     {
       "input": "text = aab",
-      "output": "Any valid arrangement, such as aba"
+      "output": "Any valid arrangement, such as aba",
+      "explanation": "`a` appears twice and `b` once, so placing `b` between the `a`s gives `aba` with no equal neighbours. Any valid arrangement is accepted."
     },
     {
       "input": "text = aaab",
-      "output": "empty string"
+      "output": "empty string",
+      "explanation": "`a` appears three times in a length-4 string. Three `a`s would need at least two separators, but only one other character exists, so no valid arrangement exists and the result is empty."
     }
   ],
   "hints": [

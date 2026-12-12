@@ -5,19 +5,22 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Read every element of a matrix in clockwise spiral order.\n\nContract\n- `matrix` is non-null and rectangular. It may have no rows, in which case the result is empty. Otherwise every row has at least one column.\n- Start at the top-left cell, go right along the top edge, then down, then left, then up, and keep spiraling inward until every cell has been read exactly once.\n- Return the values in the order they are read. Do not mutate `matrix`.\n\nExamples\n- `spiralOrder(new int[][]{{1,2,3},{4,5,6},{7,8,9}})` returns `[1, 2, 3, 6, 9, 8, 7, 4, 5]`.\n- `spiralOrder(new int[][]{{1,2,3,4},{5,6,7,8},{9,10,11,12}})` returns `[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]`.\n- `spiralOrder(new int[][]{{1},{2},{3}})` returns `[1, 2, 3]`.\n",
+  "statement": "Read every element of a matrix in clockwise spiral order.\n\nContract\n- `matrix` is non-null and rectangular. It may have no rows, in which case the result is empty. Otherwise every row has at least one column.\n- Start at the top-left cell, go right along the top edge, then down, then left, then up, and keep spiraling inward until every cell has been read exactly once.\n- Return the values in the order they are read. Do not mutate `matrix`.\n",
   "examples": [
     {
       "input": "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
-      "output": "[1, 2, 3, 6, 9, 8, 7, 4, 5]"
+      "output": "[1, 2, 3, 6, 9, 8, 7, 4, 5]",
+      "explanation": "Walk the top row `1, 2, 3`, down the right column `6, 9`, back along the bottom `8, 7`, up the left `4`, then the center `5`."
     },
     {
       "input": "matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]",
-      "output": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+      "output": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+      "explanation": "Walk the top row, down the right column `8, 12`, back along the bottom `11, 10, 9`, up to `5`, then the remaining middle row cells `6, 7`."
     },
     {
       "input": "matrix = [[1], [2], [3]]",
-      "output": "[1, 2, 3]"
+      "output": "[1, 2, 3]",
+      "explanation": "A single column is read from top to bottom."
     }
   ],
   "hints": [

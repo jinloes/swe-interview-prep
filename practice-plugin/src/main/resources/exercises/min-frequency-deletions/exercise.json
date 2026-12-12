@@ -7,19 +7,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Given a string of lowercase ASCII letters, determine the minimum number of character deletions needed so that every remaining distinct character appears a unique number of times.\n\nContract\n- `minDeletions(s)` returns the minimum number of deletions required so no two remaining characters share the same positive frequency.\n- Characters reduced to frequency `0` are removed completely and do not conflict with each other.\n- Return `0` for the empty string.\n- Throw `IllegalArgumentException` if `s` is `null` or contains any character outside `'a'`..`'z'`.\n\nExamples\n1. Input: `\"aab\"`\n   Output: `0` (frequencies are `a:2, b:1`, already unique)\n2. Input: `\"aaabbbcc\"`\n   Output: `2` (frequencies `3, 3, 2` can become `3, 2, 1` or `3, 2, 0`)\n3. Input: `\"ceabaacb\"`\n   Output: `2` (frequencies `a:3, b:2, c:2, e:1` can become `3, 2, 1, 0`)",
+  "statement": "Given a string of lowercase ASCII letters, determine the minimum number of character deletions needed so that every remaining distinct character appears a unique number of times.\n\nContract\n- `minDeletions(s)` returns the minimum number of deletions required so no two remaining characters share the same positive frequency.\n- Characters reduced to frequency `0` are removed completely and do not conflict with each other.\n- Return `0` for the empty string.\n- Throw `IllegalArgumentException` if `s` is `null` or contains any character outside `'a'`..`'z'`.\n",
   "examples": [
     {
       "input": "aab",
-      "output": "0"
+      "output": "0",
+      "explanation": "Frequencies are `a:2`, `b:1`, which are already distinct."
     },
     {
       "input": "aaabbbcc",
-      "output": "2"
+      "output": "2",
+      "explanation": "Frequencies `3,3,2` conflict; reducing one `b` to `2` clashes with `c`, so reduce it to `1`, for 2 deletions."
     },
     {
       "input": "ceabaacb",
-      "output": "2"
+      "output": "2",
+      "explanation": "Frequencies `a:3, c:2, b:2, e:1`; the second `2` must go to `1` (clashes with `e`) then `0`, for 2 deletions."
     }
   ],
   "hints": [

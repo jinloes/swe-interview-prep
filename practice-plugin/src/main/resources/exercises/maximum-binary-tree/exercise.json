@@ -6,19 +6,22 @@
     "Stacks"
   ],
   "difficulty": "Medium",
-  "statement": "Build a binary tree from an array where every node is larger than everything below it.\n\nContract\n- `values` holds distinct integers (possibly negative). A null or empty array returns null.\n- The root is the largest element. Its left subtree is built the same way from the elements before it, and its right subtree from the elements after it.\n- Preserve the original array order inside every subtree; the array itself must not be modified.\n- Handle arrays of several thousand ascending or descending values without losing correctness.\n\nExamples\n`levels(buildMaxTree(new int[] {4, 9, 2, 7, 1}))` => `[9, 4, 7, null, null, 2, 1]`\n`levels(buildMaxTree(new int[] {1, 2, 3}))` => `[3, 2, null, 1]`\n`buildMaxTree(new int[] {})` => `null`\n",
+  "statement": "Build a binary tree from an array where every node is larger than everything below it.\n\nContract\n- `values` holds distinct integers (possibly negative). A null or empty array returns null.\n- The root is the largest element. Its left subtree is built the same way from the elements before it, and its right subtree from the elements after it.\n- Preserve the original array order inside every subtree; the array itself must not be modified.\n- Handle arrays of several thousand ascending or descending values without losing correctness.\n",
   "examples": [
     {
-      "input": "`levels(buildMaxTree(new int[] {4, 9, 2, 7, 1}))`",
-      "output": "`[9, 4, 7, null, null, 2, 1]`"
+      "input": "levels(buildMaxTree(new int[] {4, 9, 2, 7, 1}))",
+      "output": "[9, 4, 7, null, null, 2, 1]",
+      "explanation": "`9` is the maximum so it is the root; `[4]` is its left subtree and `[2, 7, 1]` its right, where `7` is the max with `2` to its left and `1` to its right."
     },
     {
-      "input": "`levels(buildMaxTree(new int[] {1, 2, 3}))`",
-      "output": "`[3, 2, null, 1]`"
+      "input": "levels(buildMaxTree(new int[] {1, 2, 3}))",
+      "output": "[3, 2, null, 1]",
+      "explanation": "`3` is the root with `[1, 2]` on its left; there `2` is the max with `1` as its left child."
     },
     {
-      "input": "`buildMaxTree(new int[] {})`",
-      "output": "`null`"
+      "input": "buildMaxTree(new int[] {})",
+      "output": "null",
+      "explanation": "An empty array has no elements to build from, so the result is `null`."
     }
   ],
   "hints": [

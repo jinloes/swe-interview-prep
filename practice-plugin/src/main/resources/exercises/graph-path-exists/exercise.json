@@ -5,19 +5,22 @@
     "Graphs"
   ],
   "difficulty": "Easy",
-  "statement": "Given an undirected graph with vertices labeled `0` through `nodeCount - 1`, determine whether at least one path connects `source` to `target`.\n\nContract\n- `hasPath(nodeCount, edges, source, target)` returns `true` if `target` can be reached from `source` by following zero or more undirected edges, and `false` otherwise.\n- Every pair `[u, v]` in `edges` connects `u` and `v` in both directions.\n- When `source == target`, return `true` even if `edges` is empty.\n- `edges` may be empty and may contain duplicate edges, self-loops, or cycles.\n- Do not mutate `edges` or any inner edge array.\n- Throw `IllegalArgumentException` when `nodeCount <= 0`, `edges` is null, any edge is null or does not have length `2`, any edge endpoint is outside `[0, nodeCount - 1]`, or `source` or `target` is outside `[0, nodeCount - 1]`.\n\nExamples\n- With `nodeCount = 5`, `edges = [[0, 1], [1, 2], [2, 3], [3, 4]]`, `source = 0`, `target = 4`, return `true`.\n- With `nodeCount = 5`, `edges = [[0, 1], [1, 2], [3, 4]]`, `source = 0`, `target = 4`, return `false`.\n- With `nodeCount = 3`, `edges = []`, `source = 1`, `target = 1`, return `true`.\n",
+  "statement": "Given an undirected graph with vertices labeled `0` through `nodeCount - 1`, determine whether at least one path connects `source` to `target`.\n\nContract\n- `hasPath(nodeCount, edges, source, target)` returns `true` if `target` can be reached from `source` by following zero or more undirected edges, and `false` otherwise.\n- Every pair `[u, v]` in `edges` connects `u` and `v` in both directions.\n- When `source == target`, return `true` even if `edges` is empty.\n- `edges` may be empty and may contain duplicate edges, self-loops, or cycles.\n- Do not mutate `edges` or any inner edge array.\n- Throw `IllegalArgumentException` when `nodeCount <= 0`, `edges` is null, any edge is null or does not have length `2`, any edge endpoint is outside `[0, nodeCount - 1]`, or `source` or `target` is outside `[0, nodeCount - 1]`.\n",
   "examples": [
     {
       "input": "nodeCount = 5, edges = [[0, 1], [1, 2], [2, 3], [3, 4]], source = 0, target = 4",
-      "output": "true"
+      "output": "true",
+      "explanation": "The edges form a chain `0-1-2-3-4`, so `4` is reachable from `0`."
     },
     {
       "input": "nodeCount = 5, edges = [[0, 1], [1, 2], [3, 4]], source = 0, target = 4",
-      "output": "false"
+      "output": "false",
+      "explanation": "`0`, `1`, `2` are connected to each other and `3`, `4` to each other, but there is no edge between the two groups."
     },
     {
       "input": "nodeCount = 3, edges = [], source = 1, target = 1",
-      "output": "true"
+      "output": "true",
+      "explanation": "The source equals the target, so a zero-edge path exists even with no edges."
     }
   ],
   "hints": [

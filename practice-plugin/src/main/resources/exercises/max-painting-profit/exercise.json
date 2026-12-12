@@ -5,19 +5,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Choose house painting jobs from a street to earn as much as possible without accepting three consecutive jobs.\n\nContract\n- `payouts` is non-null. Each entry is a non-negative amount offered by that house.\n- Return the maximum total payout obtainable by choosing any subset of houses that never contains three consecutive indices.\n- An empty street has profit `0`. Do not mutate `payouts`. Use `long` for totals.\n\nExamples\n- `maxProfit(new int[]{100, 50})` returns `150`.\n- `maxProfit(new int[]{100, 70, 60})` returns `170`.\n- `maxProfit(new int[]{40, 100, 50, 20, 100})` returns `260`.\n",
+  "statement": "Choose house painting jobs from a street to earn as much as possible without accepting three consecutive jobs.\n\nContract\n- `payouts` is non-null. Each entry is a non-negative amount offered by that house.\n- Return the maximum total payout obtainable by choosing any subset of houses that never contains three consecutive indices.\n- An empty street has profit `0`. Do not mutate `payouts`. Use `long` for totals.\n",
   "examples": [
     {
       "input": "payouts = [100, 50]",
-      "output": "150"
+      "output": "150",
+      "explanation": "Two houses can both be chosen since only three in a row is forbidden, so `100 + 50 = 150`."
     },
     {
       "input": "payouts = [100, 70, 60]",
-      "output": "170"
+      "output": "170",
+      "explanation": "Taking all three would be three consecutive houses, so the best valid choice drops the smallest, `60`, giving `100 + 70 = 170`."
     },
     {
       "input": "payouts = [40, 100, 50, 20, 100]",
-      "output": "260"
+      "output": "260",
+      "explanation": "Choosing indices `0, 1, 3, 4` gives `40 + 100 + 20 + 100 = 260` and never has three consecutive; skipping the middle `50` is the cheapest way to break up every run of three."
     }
   ],
   "hints": [

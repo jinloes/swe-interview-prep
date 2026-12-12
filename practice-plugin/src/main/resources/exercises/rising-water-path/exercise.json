@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Hard",
-  "statement": "Rain floods a grid of terrain; find the earliest moment you can walk from the top-left cell to the bottom-right cell.\n\nContract\n- `elevation` is a non-empty rectangular grid of non-negative integers. At time `t` every cell with elevation `<= t` is dry and walkable; the rest are under water.\n- You may move one step up, down, left or right between walkable cells, as many steps as you like, instantly.\n- Return the smallest `t` for which a walkable route from `elevation[0][0]` to `elevation[rows-1][cols-1]` exists. Both end cells must be walkable, so the answer is at least the larger of them.\n- A 1x1 grid returns its single value. Do not modify the grid.\n\nExamples\n- `{{4,1,9},{3,8,2},{7,5,6}}` returns `7`.\n- `{{5}}` returns `5`.\n- `{{1,8,2},{1,8,2},{1,1,3}}` returns `3`: go down the left side, then across the bottom.\n",
+  "statement": "Rain floods a grid of terrain; find the earliest moment you can walk from the top-left cell to the bottom-right cell.\n\nContract\n- `elevation` is a non-empty rectangular grid of non-negative integers. At time `t` every cell with elevation `<= t` is dry and walkable; the rest are under water.\n- You may move one step up, down, left or right between walkable cells, as many steps as you like, instantly.\n- Return the smallest `t` for which a walkable route from `elevation[0][0]` to `elevation[rows-1][cols-1]` exists. Both end cells must be walkable, so the answer is at least the larger of them.\n- A 1x1 grid returns its single value. Do not modify the grid.\n",
   "examples": [
     {
       "input": "elevation = {{4,1,9},{3,8,2},{7,5,6}}",
-      "output": "7"
+      "output": "7",
+      "explanation": "The route `4 -> 3 -> 7 -> 5 -> 6` has a highest cell of `7`, so it is walkable at `t = 7`. The routes through `1` and `8` need `t = 8`, so `7` is the earliest."
     },
     {
       "input": "elevation = {{5}}",
-      "output": "5"
+      "output": "5",
+      "explanation": "The single cell is both start and end, so the answer is its elevation `5`."
     },
     {
       "input": "elevation = {{1,8,2},{1,8,2},{1,1,3}}",
-      "output": "3"
+      "output": "3",
+      "explanation": "Go down the left column of `1`s, then right along the bottom row `1, 1, 3`. The highest cell on the route is the end cell `3`."
     }
   ],
   "hints": [

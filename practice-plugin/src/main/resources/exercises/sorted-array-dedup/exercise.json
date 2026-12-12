@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Easy",
-  "statement": "Compact a sorted array so each value appears once at the front.\n\nContract\n- `numbers` is non-null and sorted in nondecreasing order. It may be empty.\n- Rewrite the beginning of `numbers` so positions `0` through `returnedCount - 1` contain the distinct values in ascending order.\n- Return the number of distinct values. Values after that prefix may be left unchanged.\n- Use constant extra space.\n\nExamples\n- `deduplicate(new int[]{1, 1, 2})` returns `2` and leaves prefix `[1, 2]`.\n- `deduplicate(new int[]{-3, -3, -1, 0, 0, 5})` returns `4` with prefix `[-3, -1, 0, 5]`.\n- `deduplicate(new int[]{})` returns `0`.\n",
+  "statement": "Compact a sorted array so each value appears once at the front.\n\nContract\n- `numbers` is non-null and sorted in nondecreasing order. It may be empty.\n- Rewrite the beginning of `numbers` so positions `0` through `returnedCount - 1` contain the distinct values in ascending order.\n- Return the number of distinct values. Values after that prefix may be left unchanged.\n- Use constant extra space.\n",
   "examples": [
     {
       "input": "numbers = [1, 1, 2]",
-      "output": "count 2, prefix [1, 2]"
+      "output": "count 2, prefix [1, 2]",
+      "explanation": "The distinct values are `1` and `2`, so the count is 2 and the first two positions hold `[1, 2]`."
     },
     {
       "input": "numbers = [-3, -3, -1, 0, 0, 5]",
-      "output": "count 4, prefix [-3, -1, 0, 5]"
+      "output": "count 4, prefix [-3, -1, 0, 5]",
+      "explanation": "The distinct values `-3, -1, 0, 5` are 4 in number and fill the first four positions in ascending order."
     },
     {
       "input": "numbers = []",
-      "output": "count 0"
+      "output": "count 0",
+      "explanation": "An empty array has no distinct values, so the count is 0."
     }
   ],
   "hints": [

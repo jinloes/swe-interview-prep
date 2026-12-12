@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Easy",
-  "statement": "Expand a binary pattern by replacing each question mark with both possible bits.\n\nContract\n- `pattern` is non-null and contains only `0`, `1`, and `?`.\n- Return every string formed by replacing each `?` with either `0` or `1`.\n- Results must be in lexicographic order, which means choosing `0` before `1` at each wildcard.\n- If there is no wildcard, return a single-element list containing the original pattern.\n\nExamples\n- `expand(\"1?0\")` returns `[\"100\", \"110\"]`.\n- `expand(\"??\")` returns `[\"00\", \"01\", \"10\", \"11\"]`.\n- `expand(\"101\")` returns `[\"101\"]`.\n",
+  "statement": "Expand a binary pattern by replacing each question mark with both possible bits.\n\nContract\n- `pattern` is non-null and contains only `0`, `1`, and `?`.\n- Return every string formed by replacing each `?` with either `0` or `1`.\n- Results must be in lexicographic order, which means choosing `0` before `1` at each wildcard.\n- If there is no wildcard, return a single-element list containing the original pattern.\n",
   "examples": [
     {
       "input": "pattern = \"1?0\"",
-      "output": "[\"100\", \"110\"]"
+      "output": "[\"100\", \"110\"]",
+      "explanation": "The single `?` becomes `0` and then `1`, giving `100` and `110` in that order."
     },
     {
       "input": "pattern = \"??\"",
-      "output": "[\"00\", \"01\", \"10\", \"11\"]"
+      "output": "[\"00\", \"01\", \"10\", \"11\"]",
+      "explanation": "The two wildcards produce all four combinations, ordered by trying `0` before `1`: `00`, `01`, `10`, `11`."
     },
     {
       "input": "pattern = \"101\"",
-      "output": "[\"101\"]"
+      "output": "[\"101\"]",
+      "explanation": "With no wildcard, the only result is the original pattern."
     }
   ],
   "hints": [

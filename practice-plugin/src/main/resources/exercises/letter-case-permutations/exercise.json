@@ -6,19 +6,22 @@
     "Strings"
   ],
   "difficulty": "Medium",
-  "statement": "List every string that can be produced from an alphanumeric text by independently choosing the case of each letter while leaving digits untouched.\n\nContract\n- `text` has between 0 and 12 characters, each an ASCII letter or digit; throw `IllegalArgumentException` for anything else (including null).\n- Every letter may appear in lowercase or uppercase regardless of its original case; digits never change.\n- A text with `L` letters yields exactly `2^L` strings, each listed once.\n- Return the strings sorted in ascending order by character code (so uppercase letters sort before lowercase letters). The empty text returns a list holding one empty string.\n\nExamples\n- `casePermutations(\"a1\")` returns `[\"A1\", \"a1\"]`.\n- `casePermutations(\"3z4\")` returns `[\"3Z4\", \"3z4\"]`.\n- `casePermutations(\"ab\")` returns `[\"AB\", \"Ab\", \"aB\", \"ab\"]`.\n",
+  "statement": "List every string that can be produced from an alphanumeric text by independently choosing the case of each letter while leaving digits untouched.\n\nContract\n- `text` has between 0 and 12 characters, each an ASCII letter or digit; throw `IllegalArgumentException` for anything else (including null).\n- Every letter may appear in lowercase or uppercase regardless of its original case; digits never change.\n- A text with `L` letters yields exactly `2^L` strings, each listed once.\n- Return the strings sorted in ascending order by character code (so uppercase letters sort before lowercase letters). The empty text returns a list holding one empty string.\n",
   "examples": [
     {
       "input": "text = \"a1\"",
-      "output": "[\"A1\", \"a1\"]"
+      "output": "[\"A1\", \"a1\"]",
+      "explanation": "Only `a` is a letter, so there are 2 variants, `A1` and `a1`; uppercase sorts before lowercase."
     },
     {
       "input": "text = \"3z4\"",
-      "output": "[\"3Z4\", \"3z4\"]"
+      "output": "[\"3Z4\", \"3z4\"]",
+      "explanation": "Digits stay fixed and only `z` changes case, giving `3Z4` and `3z4`."
     },
     {
       "input": "text = \"ab\"",
-      "output": "[\"AB\", \"Ab\", \"aB\", \"ab\"]"
+      "output": "[\"AB\", \"Ab\", \"aB\", \"ab\"]",
+      "explanation": "Two letters give 2^2 = 4 strings, sorted by character code: `AB`, `Ab`, `aB`, `ab`."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "List every way to choose exactly `count` different digits from 1 to 9 so that they add up to `target`.\n\nContract\n- `count` must be between 1 and 9 inclusive; throw `IllegalArgumentException` otherwise. `target` may be any integer.\n- Each digit from 1 to 9 can be used at most once in a combination.\n- Each combination is a list of `count` digits in ascending order, and each distinct set of digits appears exactly once.\n- The outer list is ordered lexicographically by the combinations' digits (compare first digits, then second digits, and so on).\n- If no combination reaches `target`, return an empty list.\n\nExamples\n- `digitCombinations(3, 7)` returns `[[1, 2, 4]]`.\n- `digitCombinations(3, 9)` returns `[[1, 2, 6], [1, 3, 5], [2, 3, 4]]`.\n- `digitCombinations(4, 1)` returns `[]`.\n",
+  "statement": "List every way to choose exactly `count` different digits from 1 to 9 so that they add up to `target`.\n\nContract\n- `count` must be between 1 and 9 inclusive; throw `IllegalArgumentException` otherwise. `target` may be any integer.\n- Each digit from 1 to 9 can be used at most once in a combination.\n- Each combination is a list of `count` digits in ascending order, and each distinct set of digits appears exactly once.\n- The outer list is ordered lexicographically by the combinations' digits (compare first digits, then second digits, and so on).\n- If no combination reaches `target`, return an empty list.\n",
   "examples": [
     {
       "input": "count = 3, target = 7",
-      "output": "[[1, 2, 4]]"
+      "output": "[[1, 2, 4]]",
+      "explanation": "Three distinct digits summing to `7`: only `1 + 2 + 4` works."
     },
     {
       "input": "count = 3, target = 9",
-      "output": "[[1, 2, 6], [1, 3, 5], [2, 3, 4]]"
+      "output": "[[1, 2, 6], [1, 3, 5], [2, 3, 4]]",
+      "explanation": "The three-digit sets summing to `9` are `{1,2,6}`, `{1,3,5}` and `{2,3,4}`, listed in lexicographic order."
     },
     {
       "input": "count = 4, target = 1",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "One digit from 1 to 9 can't sum to `1` with four digits (the minimum is `1+2+3+4=10`), so there are no combinations."
     }
   ],
   "hints": [

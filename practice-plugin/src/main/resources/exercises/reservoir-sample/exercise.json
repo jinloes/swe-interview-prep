@@ -6,19 +6,22 @@
     "Math"
   ],
   "difficulty": "Medium",
-  "statement": "Sample items from a stream whose length is not known in advance.\n\nContract\n- `values` is a finite iterator of integers; `k` may be zero or positive.\n- Use the supplied `Random`; do not create another random source.\n- Return up to `k` sampled values. If the stream has fewer than `k` values, return every value seen.\n- When the stream has at least `k` values, every k-element subset is equally likely. The output order may be the reservoir order.\n\nExamples\n- Sampling `2` from `[0, 1, 2, 3]` returns two distinct stream values.\n- Sampling `5` from `[4, 5]` returns `[4, 5]`.\n- Sampling `0` from any stream returns `[]`.\n",
+  "statement": "Sample items from a stream whose length is not known in advance.\n\nContract\n- `values` is a finite iterator of integers; `k` may be zero or positive.\n- Use the supplied `Random`; do not create another random source.\n- Return up to `k` sampled values. If the stream has fewer than `k` values, return every value seen.\n- When the stream has at least `k` values, every k-element subset is equally likely. The output order may be the reservoir order.\n",
   "examples": [
     {
       "input": "values = [0, 1, 2, 3], k = 2",
-      "output": "any two distinct stream values"
+      "output": "any two distinct stream values",
+      "explanation": "The stream has 4 values and `k = 2`, so the result is a uniformly random 2-element subset; the exact pair depends on the `Random`."
     },
     {
       "input": "values = [4, 5], k = 5",
-      "output": "[4, 5]"
+      "output": "[4, 5]",
+      "explanation": "The stream has only 2 values, fewer than `k = 5`, so every value seen is returned."
     },
     {
       "input": "values = [9, 10], k = 0",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "With `k = 0` nothing is kept, so the result is empty."
     }
   ],
   "hints": [

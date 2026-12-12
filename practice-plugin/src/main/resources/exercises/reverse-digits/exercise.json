@@ -6,19 +6,22 @@
     "Bit Manipulation"
   ],
   "difficulty": "Medium",
-  "statement": "Reverse the decimal digits of a 32-bit signed integer, returning 0 if the result does not fit in 32 bits.\n\nContract\n- Reverse the digits of the absolute value and keep the original sign. Trailing zeros of the input become leading zeros and vanish, so `120` becomes `21`.\n- If the reversed value is outside the range of `int` (below `-2147483648` or above `2147483647`), return `0`.\n- `0` returns `0`. `Integer.MIN_VALUE` reverses to something too large, so it returns `0`.\n- Do not use `long`, `double`, `BigInteger`, or strings to hold the reversed number; detect the overflow before it happens using `int` arithmetic only.\n\nExamples\n- `reverseDigits(1203)` returns `3021`.\n- `reverseDigits(-450)` returns `-54`.\n- `reverseDigits(1563847412)` returns `0`, because the reversal `2147483651` exceeds `2147483647`.\n",
+  "statement": "Reverse the decimal digits of a 32-bit signed integer, returning 0 if the result does not fit in 32 bits.\n\nContract\n- Reverse the digits of the absolute value and keep the original sign. Trailing zeros of the input become leading zeros and vanish, so `120` becomes `21`.\n- If the reversed value is outside the range of `int` (below `-2147483648` or above `2147483647`), return `0`.\n- `0` returns `0`. `Integer.MIN_VALUE` reverses to something too large, so it returns `0`.\n- Do not use `long`, `double`, `BigInteger`, or strings to hold the reversed number; detect the overflow before it happens using `int` arithmetic only.\n",
   "examples": [
     {
       "input": "x = 1203",
-      "output": "3021"
+      "output": "3021",
+      "explanation": "The digits `1203` reversed read `3021`; nothing is lost because the input has no trailing zeros."
     },
     {
       "input": "x = -450",
-      "output": "-54"
+      "output": "-54",
+      "explanation": "The absolute value `450` reverses to `054`, i.e. `54`, and the negative sign is kept, giving `-54`."
     },
     {
       "input": "x = 1563847412",
-      "output": "0"
+      "output": "0",
+      "explanation": "`1563847412` reversed is `2147483651`, which is greater than `2147483647`, so the result overflows and `0` is returned."
     }
   ],
   "hints": [

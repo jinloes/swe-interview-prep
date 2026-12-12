@@ -5,19 +5,22 @@
     "Linked Lists"
   ],
   "difficulty": "Medium",
-  "statement": "Make an independent copy of a singly linked list in which every node also carries a second pointer to an arbitrary node of the same list.\n\nContract\n- A `Node` has an `int value`, a `next` pointer, and a `random` pointer. `random` is either null or refers to any node of the same list, including the node itself.\n- Return the head of a new list with the same length and values. Each copy's `next` must be the copy of the original's `next`, and each copy's `random` must be the copy of the original's `random` (or null when the original's is null).\n- No node of the original list may appear in the new list, not even through a `random` pointer.\n- Return null for a null list. Leave the original list exactly as it was.\n- Values may repeat, so copies must be matched by node, not by value.\n\nExamples\n- `copyList(null)` returns null.\n- A single node of value 5 whose `random` is itself becomes a new node of value 5 whose `random` is that new node.\n- Values `3, 7, 1` with random targets (index 1, none, index 0) yield new nodes `3, 7, 1` with the same relative random targets.\n",
+  "statement": "Make an independent copy of a singly linked list in which every node also carries a second pointer to an arbitrary node of the same list.\n\nContract\n- A `Node` has an `int value`, a `next` pointer, and a `random` pointer. `random` is either null or refers to any node of the same list, including the node itself.\n- Return the head of a new list with the same length and values. Each copy's `next` must be the copy of the original's `next`, and each copy's `random` must be the copy of the original's `random` (or null when the original's is null).\n- No node of the original list may appear in the new list, not even through a `random` pointer.\n- Return null for a null list. Leave the original list exactly as it was.\n- Values may repeat, so copies must be matched by node, not by value.\n",
   "examples": [
     {
       "input": "head = null",
-      "output": "null"
+      "output": "null",
+      "explanation": "A null list has no nodes, so the copy is also `null`."
     },
     {
       "input": "one node, value 5, random points to itself",
-      "output": "a new node, value 5, random points to the new node"
+      "output": "a new node, value 5, random points to the new node",
+      "explanation": "The copy has its own node with value `5`, and its `random` points to that new node (the copy of the original's self-reference), not to the original."
     },
     {
       "input": "values 3, 7, 1 with random targets index 1, none, index 0",
-      "output": "new list 3, 7, 1 with random targets index 1, none, index 0"
+      "output": "new list 3, 7, 1 with random targets index 1, none, index 0",
+      "explanation": "The copy keeps the same values `3, 7, 1`. The first node's `random` is the copy of the second node, the second has no `random`, and the third's `random` is the copy of the first node."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Rank teams from ballots that list every team once.\n\nContract\n- `votes` is non-null. If it is empty, return the empty string. Otherwise every vote contains the same distinct uppercase team letters.\n- Teams are compared by who received more first-place votes, then more second-place votes, and so on through every position.\n- If all position counts tie, the alphabetically smaller team letter ranks first.\n\nExamples\n- `rankTeams([ABC, ACB, ABC, ACB, ACB])` returns `ACB`.\n- `rankTeams([WXYZ, XYZW])` returns `XWYZ`.\n- `rankTeams([])` returns ``.\n",
+  "statement": "Rank teams from ballots that list every team once.\n\nContract\n- `votes` is non-null. If it is empty, return the empty string. Otherwise every vote contains the same distinct uppercase team letters.\n- Teams are compared by who received more first-place votes, then more second-place votes, and so on through every position.\n- If all position counts tie, the alphabetically smaller team letter ranks first.\n",
   "examples": [
     {
       "input": "[ABC, ACB, ABC, ACB, ACB]",
-      "output": "ACB"
+      "output": "ACB",
+      "explanation": "`A` has all five first-place votes; for second place `C` has 3 votes and `B` has 2, so the order is `ACB`."
     },
     {
       "input": "[WXYZ, XYZW]",
-      "output": "XWYZ"
+      "output": "XWYZ",
+      "explanation": "`W` and `X` tie with one first-place vote each, but `X` has a second-place vote and `W` none, so `X` ranks above `W`; `Y` then has a second-place vote and `Z` none."
     },
     {
       "input": "[]",
-      "output": "empty string"
+      "output": "empty string",
+      "explanation": "With no votes there are no teams, so the result is the empty string."
     }
   ],
   "hints": [

@@ -5,19 +5,22 @@
     "Heaps"
   ],
   "difficulty": "Medium",
-  "statement": "Pick the k points of a plane that lie nearest the origin.\n\nContract\n- `points` holds `{x, y}` integer pairs, possibly with repeats; coordinates have magnitude up to 40000. Do not modify `points` or its rows.\n- Distance is straight-line (Euclidean) distance from `(0, 0)`. Compare squared distances so no square root is needed; use `long` arithmetic.\n- Return a new array of exactly `k` of the input points whose distances are the `k` smallest. The order of the result does not matter.\n- When several points tie for the last place, any valid choice is accepted. Throw `IllegalArgumentException` when `k < 0` or `k > points.length`; `k = 0` returns an empty array.\n\nExamples\n- `k = 2` over `(3,3) (1,-2) (-1,0) (5,1)` returns `(-1,0)` and `(1,-2)` in any order.\n- A single point with `k = 1` is returned as is.\n- `k` equal to the number of points returns every point.\n",
+  "statement": "Pick the k points of a plane that lie nearest the origin.\n\nContract\n- `points` holds `{x, y}` integer pairs, possibly with repeats; coordinates have magnitude up to 40000. Do not modify `points` or its rows.\n- Distance is straight-line (Euclidean) distance from `(0, 0)`. Compare squared distances so no square root is needed; use `long` arithmetic.\n- Return a new array of exactly `k` of the input points whose distances are the `k` smallest. The order of the result does not matter.\n- When several points tie for the last place, any valid choice is accepted. Throw `IllegalArgumentException` when `k < 0` or `k > points.length`; `k = 0` returns an empty array.\n",
   "examples": [
     {
       "input": "points = [[3, 3], [1, -2], [-1, 0], [5, 1]], k = 2",
-      "output": "[[-1, 0], [1, -2]] (any order)"
+      "output": "[[-1, 0], [1, -2]] (any order)",
+      "explanation": "Squared distances are `18`, `5`, `1` and `26` for `[3,3]`, `[1,-2]`, `[-1,0]`, `[5,1]`. The two smallest are `1` and `5`, so `[-1,0]` and `[1,-2]` are returned."
     },
     {
       "input": "points = [[4, -7]], k = 1",
-      "output": "[[4, -7]]"
+      "output": "[[4, -7]]",
+      "explanation": "There is only one point and `k = 1`, so it is returned."
     },
     {
       "input": "points = [[2, 2], [-2, 1], [0, 5]], k = 3",
-      "output": "all three points (any order)"
+      "output": "all three points (any order)",
+      "explanation": "`k` equals the number of points, so all of them (squared distances `8`, `5`, `25`) are returned."
     }
   ],
   "hints": [

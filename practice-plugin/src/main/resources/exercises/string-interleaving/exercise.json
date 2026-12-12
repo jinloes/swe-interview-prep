@@ -5,19 +5,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Check whether a third string can be formed by weaving two strings together without reordering either one.\n\nContract\n- All three arguments are non-null and may be empty; characters compare exactly (case-sensitive).\n- `merged` is an interleaving when its characters can be split into two subsequences that spell `first` and `second`, using every character of `merged` exactly once.\n- Characters taken from `first` keep their order, and so do those from `second`; the two strings may alternate in any pattern.\n- Return `false` immediately when the lengths do not add up. Three empty strings are an interleaving.\n\nExamples\n- `isInterleaving(\"ab\", \"ac\", \"acab\")` returns `true`: take `a`, `c` from the second string, then `a`, `b` from the first.\n- `isInterleaving(\"ab\", \"cd\", \"acbe\")` returns `false`: `e` appears in neither string.\n- `isInterleaving(\"\", \"xyz\", \"xyz\")` returns `true`: everything comes from the second string.\n",
+  "statement": "Check whether a third string can be formed by weaving two strings together without reordering either one.\n\nContract\n- All three arguments are non-null and may be empty; characters compare exactly (case-sensitive).\n- `merged` is an interleaving when its characters can be split into two subsequences that spell `first` and `second`, using every character of `merged` exactly once.\n- Characters taken from `first` keep their order, and so do those from `second`; the two strings may alternate in any pattern.\n- Return `false` immediately when the lengths do not add up. Three empty strings are an interleaving.\n",
   "examples": [
     {
       "input": "first = \"ab\", second = \"ac\", merged = \"acab\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "`merged` splits into `first` = `a`(index 2), `b`(index 3) and `second` = `a`(index 0), `c`(index 1); each string keeps its own order."
     },
     {
       "input": "first = \"ab\", second = \"cd\", merged = \"acbe\"",
-      "output": "false"
+      "output": "false",
+      "explanation": "The lengths match (4 = 2 + 2), but `merged` contains `e`, which appears in neither `first` nor `second`."
     },
     {
       "input": "first = \"\", second = \"xyz\", merged = \"xyz\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "`first` is empty, so every character of `merged` must come from `second`, and `xyz` equals `merged`."
     }
   ],
   "hints": [

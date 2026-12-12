@@ -6,19 +6,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Medium",
-  "statement": "Find a longest contiguous piece of a string that reads the same forwards and backwards.\n\nContract\n- `text` is non-null and may be empty; it can contain any characters. Comparison is\n  case-sensitive and exact (no skipping of spaces or punctuation).\n- Return a palindromic substring of `text` whose length is the maximum possible. When several\n  longest palindromes exist, any one of them is accepted. For an empty `text`, return `\"\"`.\n\nExamples\n- `longestPalindrome(\"xabbay\")` returns `\"abba\"`.\n- `longestPalindrome(\"qrsr\")` returns `\"rsr\"`.\n- `longestPalindrome(\"ab\")` returns `\"a\"` or `\"b\"`.\n",
+  "statement": "Find a longest contiguous piece of a string that reads the same forwards and backwards.\n\nContract\n- `text` is non-null and may be empty; it can contain any characters. Comparison is\n  case-sensitive and exact (no skipping of spaces or punctuation).\n- Return a palindromic substring of `text` whose length is the maximum possible. When several\n  longest palindromes exist, any one of them is accepted. For an empty `text`, return `\"\"`.\n",
   "examples": [
     {
       "input": "text = \"xabbay\"",
-      "output": "\"abba\""
+      "output": "\"abba\"",
+      "explanation": "`abba` reads the same backward and is the longest such substring (length `4`)."
     },
     {
       "input": "text = \"qrsr\"",
-      "output": "\"rsr\""
+      "output": "\"rsr\"",
+      "explanation": "`rsr` is a palindrome of length `3`; no longer palindromic substring exists."
     },
     {
       "input": "text = \"ab\"",
-      "output": "\"a\" or \"b\""
+      "output": "\"a\" or \"b\"",
+      "explanation": "No two letters are equal, so the longest palindromes are single characters; either `a` or `b` is accepted."
     }
   ],
   "hints": [

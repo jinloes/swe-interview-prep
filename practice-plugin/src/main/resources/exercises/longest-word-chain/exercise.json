@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Given an array of lowercase English `words`, a word `a` is a **predecessor** of word `b` if and only if inserting exactly one letter anywhere in `a` (without reordering the remaining letters) produces `b`. For example, `\"cat\"` is a predecessor of `\"chat\"`, while `\"tac\"` is not.\n\nA **word chain** is a sequence `[w_1, w_2, ..., w_k]` (`k >= 1`) where each `w_i` is a predecessor of `w_{i+1}` and every word comes from `words`. Return the maximum possible length of a word chain.\n\nContract\n- `words` may be empty (return `0`) and may contain duplicates (duplicates do not extend a chain because a predecessor must be strictly 1 character shorter).\n- Word lengths are positive and words are not guaranteed to be sorted.\n\nExamples\n- `[\"a\", \"at\", \"cat\", \"chat\", \"chart\", \"dog\"]` -> `5` (`\"a\" -> \"at\" -> \"cat\" -> \"chat\" -> \"chart\"`).\n- `[\"in\", \"pin\", \"spin\", \"spine\", \"spline\", \"on\"]` -> `5` (`\"in\" -> \"pin\" -> \"spin\" -> \"spine\" -> \"spline\"`).\n- `[\"team\", \"jira\"]` -> `1` (no word is a predecessor of another).\n",
+  "statement": "Given an array of lowercase English `words`, a word `a` is a **predecessor** of word `b` if and only if inserting exactly one letter anywhere in `a` (without reordering the remaining letters) produces `b`. For example, `\"cat\"` is a predecessor of `\"chat\"`, while `\"tac\"` is not.\n\nA **word chain** is a sequence `[w_1, w_2, ..., w_k]` (`k >= 1`) where each `w_i` is a predecessor of `w_{i+1}` and every word comes from `words`. Return the maximum possible length of a word chain.\n\nContract\n- `words` may be empty (return `0`) and may contain duplicates (duplicates do not extend a chain because a predecessor must be strictly 1 character shorter).\n- Word lengths are positive and words are not guaranteed to be sorted.\n",
   "examples": [
     {
       "input": "a, at, cat, chat, chart, dog",
-      "output": "5"
+      "output": "5",
+      "explanation": "`a -> at -> cat -> chat -> chart` adds one letter each step, giving a chain of `5` words. `dog` is not related to the chain."
     },
     {
       "input": "in, pin, spin, spine, spline, on",
-      "output": "5"
+      "output": "5",
+      "explanation": "`in -> pin -> spin -> spine -> spline` inserts one letter at each step for a chain of `5` words; `on` can only start a short chain."
     },
     {
       "input": "team, jira",
-      "output": "1"
+      "output": "1",
+      "explanation": "`team` and `jira` are not related by inserting a single letter, so the longest chain is a single word, `1`."
     }
   ],
   "hints": [

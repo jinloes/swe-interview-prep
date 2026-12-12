@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Hard",
-  "statement": "Compute how much rain a row of bars can hold after a storm.\n\nContract\n- `heights` is a non-null array of non-negative `int` values; each entry is the height of a bar one unit wide, and bars touch each other.\n- Water collects above a bar up to the lower of the tallest bar to its left and the tallest bar to its right (both including the bar itself); water above the edges of the row runs off.\n- Return the total water volume over all bars as a `long`, since it can exceed the `int` range.\n- The array may be empty or have fewer than three bars, which hold nothing. Do not mutate `heights`.\n\nExamples\n- `trap(new int[]{0, 2, 0, 3, 1, 0, 2})` returns `5`: 2 above the second 0, 1 above the 1 and 2 above the last 0.\n- `trap(new int[]{3, 1, 3})` returns `2`.\n- `trap(new int[]{1, 2, 3})` returns `0`, because a staircase drains away.\n",
+  "statement": "Compute how much rain a row of bars can hold after a storm.\n\nContract\n- `heights` is a non-null array of non-negative `int` values; each entry is the height of a bar one unit wide, and bars touch each other.\n- Water collects above a bar up to the lower of the tallest bar to its left and the tallest bar to its right (both including the bar itself); water above the edges of the row runs off.\n- Return the total water volume over all bars as a `long`, since it can exceed the `int` range.\n- The array may be empty or have fewer than three bars, which hold nothing. Do not mutate `heights`.\n",
   "examples": [
     {
       "input": "heights = [0, 2, 0, 3, 1, 0, 2]",
-      "output": "5"
+      "output": "5",
+      "explanation": "Water above index `2` is `min(2, 3) - 0 = 2`, above index `4` is `min(3, 2) - 1 = 1`, and above index `5` is `min(3, 2) - 0 = 2`, total `5`."
     },
     {
       "input": "heights = [3, 1, 3]",
-      "output": "2"
+      "output": "2",
+      "explanation": "The middle bar of height `1` is between two bars of height `3`, so it holds `3 - 1 = 2` units."
     },
     {
       "input": "heights = [1, 2, 3]",
-      "output": "0"
+      "output": "0",
+      "explanation": "The heights only rise, so no bar has a taller bar on both sides, and no water is held."
     }
   ],
   "hints": [

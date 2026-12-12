@@ -6,19 +6,22 @@
     "Backtracking"
   ],
   "difficulty": "Medium",
-  "statement": "List every valid dotted IPv4 address that can be made by cutting a digit string into four pieces.\n\nContract\n- `digits` is non-null and contains only decimal digits. Lengths outside 4 through 12 have no valid split.\n- Return every address formed by four parts in their original order. Each part must be between `0` and `255`, inclusive.\n- A multi-digit part may not start with `0`; the single part `0` is allowed.\n- Return addresses in lexicographic cut order: try shorter earlier parts before longer earlier parts. Do not mutate the input.\n\nExamples\n- `splitIpAddresses(\"25525511135\")` returns `[\"255.255.11.135\", \"255.255.111.35\"]`.\n- `splitIpAddresses(\"0000\")` returns `[\"0.0.0.0\"]`.\n- `splitIpAddresses(\"123\")` returns `[]`.\n",
+  "statement": "List every valid dotted IPv4 address that can be made by cutting a digit string into four pieces.\n\nContract\n- `digits` is non-null and contains only decimal digits. Lengths outside 4 through 12 have no valid split.\n- Return every address formed by four parts in their original order. Each part must be between `0` and `255`, inclusive.\n- A multi-digit part may not start with `0`; the single part `0` is allowed.\n- Return addresses in lexicographic cut order: try shorter earlier parts before longer earlier parts. Do not mutate the input.\n",
   "examples": [
     {
       "input": "digits = \"25525511135\"",
-      "output": "[\"255.255.11.135\", \"255.255.111.35\"]"
+      "output": "[\"255.255.11.135\", \"255.255.111.35\"]",
+      "explanation": "The two valid splits are `255.255.11.135` and `255.255.111.35`, listed with shorter earlier parts first; other cuts produce a part over 255."
     },
     {
       "input": "digits = \"0000\"",
-      "output": "[\"0.0.0.0\"]"
+      "output": "[\"0.0.0.0\"]",
+      "explanation": "Only `0.0.0.0` works because `00` would be a multi-digit part with a leading zero."
     },
     {
       "input": "digits = \"123\"",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "3 digits cannot fill four parts of at least one digit each, so there is no valid address."
     }
   ],
   "hints": [

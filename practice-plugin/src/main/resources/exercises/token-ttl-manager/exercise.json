@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Design a session token manager where every token expires `timeToLive` seconds after it is generated or renewed.\n\nImplement `Solution(int timeToLive)` with:\n- `void generate(String tokenId, int currentTime)` \u2014 creates `tokenId` with expiration time `currentTime + timeToLive`.\n- `void renew(String tokenId, int currentTime)` \u2014 if `tokenId` exists and is **unexpired** at `currentTime`, updates its expiration time to `currentTime + timeToLive`. If `tokenId` does not exist or has already expired, ignore the request.\n- `int countUnexpired(int currentTime)` \u2014 returns the number of tokens that are unexpired at `currentTime`.\n\nContract\n- A token expiring at `expiry` is considered **expired** at `currentTime >= expiry` (strictly `expiry > currentTime` is required to be unexpired). If a token expires at the exact `currentTime` of a `renew` or `countUnexpired` call, expiration takes effect first.\n- `timeToLive >= 1` and `currentTime` is strictly increasing across calls.\n- `generate` is only called with a `tokenId` that has not been generated before.\n\nExamples\n- `ttl = 5`: `renew(\"a\", 1)` (ignored), `generate(\"a\", 2)` (expires 7), `countUnexpired(6) -> 1`, `generate(\"b\", 7)` (expires 12; `\"a\"` expires at 7), `renew(\"a\", 8)` (ignored), `renew(\"b\", 10)` (expires 15), `countUnexpired(15) -> 0`.\n- Exact boundary renewal: `ttl = 5`, `generate(\"x\", 1)` (expires 6), `renew(\"x\", 6)` -> ignored because `6 >= 6`, `countUnexpired(6) -> 0`.\n- Multiple active tokens: `ttl = 10`, `generate(\"a\", 1)`, `generate(\"b\", 5)`, `countUnexpired(10) -> 2`, `countUnexpired(11) -> 1`.\n",
+  "statement": "Design a session token manager where every token expires `timeToLive` seconds after it is generated or renewed.\n\nImplement `Solution(int timeToLive)` with:\n- `void generate(String tokenId, int currentTime)` — creates `tokenId` with expiration time `currentTime + timeToLive`.\n- `void renew(String tokenId, int currentTime)` — if `tokenId` exists and is **unexpired** at `currentTime`, updates its expiration time to `currentTime + timeToLive`. If `tokenId` does not exist or has already expired, ignore the request.\n- `int countUnexpired(int currentTime)` — returns the number of tokens that are unexpired at `currentTime`.\n\nContract\n- A token expiring at `expiry` is considered **expired** at `currentTime >= expiry` (strictly `expiry > currentTime` is required to be unexpired). If a token expires at the exact `currentTime` of a `renew` or `countUnexpired` call, expiration takes effect first.\n- `timeToLive >= 1` and `currentTime` is strictly increasing across calls.\n- `generate` is only called with a `tokenId` that has not been generated before.\n",
   "examples": [
     {
       "input": "5; R a 1, G a 2, C 6, G b 7, R a 8, R b 10, C 15",
-      "output": "1, 0"
+      "output": "1, 0",
+      "explanation": "With a TTL of `5`: the renew of `a` at `1` is ignored (it does not exist yet); `a` is generated at `2` and expires at `7`, so `C 6` is `1`. The renew of `a` at `8` is ignored (expired), `b` is renewed at `10` to expire at `15`, so `C 15` is `0` because expiry at the current time counts as expired."
     },
     {
-      "input": "5; G x 1, R x 6, C 6",
-      "output": "0"
+      "input": "5; G x 1, R x 6, C 7",
+      "output": "0",
+      "explanation": "Token `x` expires at `1 + 5 = 6`. At time `6` it is already expired, so the renew is ignored and the count at `7` is `0`."
     },
     {
       "input": "10; G a 1, G b 5, C 10, C 11",
-      "output": "2, 1"
+      "output": "2, 1",
+      "explanation": "With a TTL of `10`, `a` expires at `11` and `b` at `15`. At time `10` both are alive (`2`); at time `11` only `a` has expired (`1`)."
     }
   ],
   "hints": [

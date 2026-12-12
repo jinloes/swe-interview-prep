@@ -6,19 +6,22 @@
     "Strings"
   ],
   "difficulty": "Medium",
-  "statement": "Find employees who badge in too frequently.\n\nContract\n- `accesses` is non-null. Each access has an employee name and a four-character `HHmm` time on a single day.\n- Return employee names, sorted alphabetically, for anyone with at least three accesses in a window strictly shorter than 60 minutes.\n- Multiple accesses at the same minute count separately. Do not mutate the input list.\n\nExamples\n- `alice@0830 alice@0850 alice@0920 bob@1200` returns `[alice]`.\n- `amy@1000 amy@1030 amy@1100` returns `[]` because the span is exactly 60 minutes.\n- `zoe@0000 zoe@0000 zoe@0001` returns `[zoe]`.\n",
+  "statement": "Find employees who badge in too frequently.\n\nContract\n- `accesses` is non-null. Each access has an employee name and a four-character `HHmm` time on a single day.\n- Return employee names, sorted alphabetically, for anyone with at least three accesses in a window strictly shorter than 60 minutes.\n- Multiple accesses at the same minute count separately. Do not mutate the input list.\n",
   "examples": [
     {
       "input": "alice@0830 alice@0850 alice@0920 bob@1200",
-      "output": "[alice]"
+      "output": "[alice]",
+      "explanation": "alice's accesses at 08:30, 08:50 and 09:20 fall within 50 minutes (< 60), so she qualifies; bob has only one access."
     },
     {
       "input": "amy@1000 amy@1030 amy@1100",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "amy's three accesses span 10:00 to 11:00, exactly 60 minutes, which is not strictly shorter than 60."
     },
     {
       "input": "zoe@0000 zoe@0000 zoe@0001",
-      "output": "[zoe]"
+      "output": "[zoe]",
+      "explanation": "zoe's three accesses are within 1 minute, and the two at the same minute count separately."
     }
   ],
   "hints": [

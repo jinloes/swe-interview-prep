@@ -7,19 +7,22 @@
     "Tries"
   ],
   "difficulty": "Easy",
-  "statement": "Find the longest string that every word in a list starts with.\n\nContract\n- `words` is non-null and may be empty. Every element is non-null and contains\n  only the lowercase letters `a` through `z`. A word may be empty.\n- Return the longest string that is a prefix of every word. Return `\"\"` when\n  the words share no first letter, when any word is empty, or when `words` is\n  empty.\n- A single word is its own longest common prefix.\n- Do not mutate the array.\n\nExamples\n- `longestCommonPrefix(new String[]{\"flower\", \"flow\", \"flight\"})` returns `\"fl\"`.\n- `longestCommonPrefix(new String[]{\"dog\", \"racecar\", \"car\"})` returns `\"\"`.\n- `longestCommonPrefix(new String[]{\"interview\"})` returns `\"interview\"`.\n",
+  "statement": "Find the longest string that every word in a list starts with.\n\nContract\n- `words` is non-null and may be empty. Every element is non-null and contains\n  only the lowercase letters `a` through `z`. A word may be empty.\n- Return the longest string that is a prefix of every word. Return `\"\"` when\n  the words share no first letter, when any word is empty, or when `words` is\n  empty.\n- A single word is its own longest common prefix.\n- Do not mutate the array.\n",
   "examples": [
     {
       "input": "words = [\"flower\", \"flow\", \"flight\"]",
-      "output": "\"fl\""
+      "output": "\"fl\"",
+      "explanation": "All three words start with `fl`, but the third letter differs (`o`, `o`, `i`), so the prefix is `\"fl\"`."
     },
     {
       "input": "words = [\"dog\", \"racecar\", \"car\"]",
-      "output": "\"\""
+      "output": "\"\"",
+      "explanation": "The words start with different letters (`d`, `r`, `c`), so there is no common prefix."
     },
     {
       "input": "words = [\"interview\"]",
-      "output": "\"interview\""
+      "output": "\"interview\"",
+      "explanation": "A single word is its own longest common prefix."
     }
   ],
   "hints": [

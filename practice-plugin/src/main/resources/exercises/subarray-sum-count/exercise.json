@@ -7,19 +7,22 @@
     "Arrays"
   ],
   "difficulty": "Medium",
-  "statement": "Count contiguous subarrays whose values add to a target.\n\nContract\n- `numbers` is non-null and may contain positive, zero, or negative values.\n- Return the number of contiguous, non-empty subarrays whose sum equals `target`.\n- Do not mutate the input array.\n\nExamples\n- `countSubarrays(new int[]{1, 1, 1}, 2)` returns `2`.\n- `countSubarrays(new int[]{1, -1, 0}, 0)` returns `3`.\n- `countSubarrays(new int[]{3, 4, 7, 2, -3, 1, 4, 2}, 7)` returns `4`.\n",
+  "statement": "Count contiguous subarrays whose values add to a target.\n\nContract\n- `numbers` is non-null and may contain positive, zero, or negative values.\n- Return the number of contiguous, non-empty subarrays whose sum equals `target`.\n- Do not mutate the input array.\n",
   "examples": [
     {
       "input": "[1, 1, 1], target = 2",
-      "output": "2"
+      "output": "2",
+      "explanation": "The subarrays `[1, 1]` at indices `0..1` and `1..2` each sum to `2`, giving 2."
     },
     {
       "input": "[1, -1, 0], target = 0",
-      "output": "3"
+      "output": "3",
+      "explanation": "The subarrays `[1, -1]`, `[0]`, and `[1, -1, 0]` each sum to `0`, giving 3."
     },
     {
       "input": "[3, 4, 7, 2, -3, 1, 4, 2], target = 7",
-      "output": "4"
+      "output": "4",
+      "explanation": "The subarrays `[3, 4]`, `[7]`, `[7, 2, -3, 1]`, and `[1, 4, 2]` each sum to `7`, giving 4."
     }
   ],
   "hints": [

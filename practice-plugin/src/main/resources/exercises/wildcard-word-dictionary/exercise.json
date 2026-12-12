@@ -5,19 +5,22 @@
     "Tries"
   ],
   "difficulty": "Medium",
-  "statement": "Implement a word dictionary whose lookups accept `.` as a wildcard.\n\nContract\n- `add(word)` stores a non-empty lowercase word (letters `a` to `z`). Adding a word twice changes nothing.\n- `matches(pattern)` takes a non-empty pattern of lowercase letters and `.` characters. It returns true if some stored word has the same length as the pattern and agrees with it at every position, where `.` agrees with any single letter.\n- A pattern must match a whole word: `\"ca\"` does not match the stored word `\"cat\"`.\n\nExamples\n- After adding `tree`, `trap`, and `tone`: `matches(\"tr.e\")` and `matches(\"t..e\")` are true, `matches(\"t.o\")` is false.\n- After adding `cat`: `matches(\"cat\")` is true, `matches(\"ca\")` and `matches(\"cats\")` are false.\n- An empty dictionary matches nothing, not even `.`.\n",
+  "statement": "Implement a word dictionary whose lookups accept `.` as a wildcard.\n\nContract\n- `add(word)` stores a non-empty lowercase word (letters `a` to `z`). Adding a word twice changes nothing.\n- `matches(pattern)` takes a non-empty pattern of lowercase letters and `.` characters. It returns true if some stored word has the same length as the pattern and agrees with it at every position, where `.` agrees with any single letter.\n- A pattern must match a whole word: `\"ca\"` does not match the stored word `\"cat\"`.\n",
   "examples": [
     {
       "input": "add tree, trap, tone; matches tr.e, t..e, t.o",
-      "output": "true, true, false"
+      "output": "true, true, false",
+      "explanation": "`tr.e` matches `tree` (and `trap` fails at the last letter); `t..e` matches the `4`-letter `tree`; `t.o` has length `3`, but no stored word has length `3`."
     },
     {
       "input": "add cat; matches cat, ca, cats",
-      "output": "true, false, false"
+      "output": "true, false, false",
+      "explanation": "`cat` matches itself. `ca` is shorter than any stored word and `cats` is longer, so neither matches the whole word."
     },
     {
       "input": "empty dictionary; matches a, .",
-      "output": "false, false"
+      "output": "false, false",
+      "explanation": "With no words stored, every pattern fails."
     }
   ],
   "hints": [

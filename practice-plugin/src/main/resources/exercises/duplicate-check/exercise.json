@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether any value occurs at least twice in an array.\n\nContract\n- `numbers` is non-null and may be empty. Values may be any `int`.\n- Return `true` when at least two different positions hold equal values, otherwise `false`.\n- Do not mutate `numbers`.\n\nExamples\n- `hasDuplicate(new int[]{4, 9, 1, 4})` returns `true`.\n- `hasDuplicate(new int[]{3, 8, 5})` returns `false`.\n- `hasDuplicate(new int[0])` returns `false`.\n",
+  "statement": "Decide whether any value occurs at least twice in an array.\n\nContract\n- `numbers` is non-null and may be empty. Values may be any `int`.\n- Return `true` when at least two different positions hold equal values, otherwise `false`.\n- Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [4, 9, 1, 4]",
-      "output": "true"
+      "output": "true",
+      "explanation": "`4` appears at indices `0` and `3`, so a value occurs twice."
     },
     {
       "input": "numbers = [3, 8, 5]",
-      "output": "false"
+      "output": "false",
+      "explanation": "`3`, `8`, and `5` are all different, so no value repeats."
     },
     {
       "input": "numbers = []",
-      "output": "false"
+      "output": "false",
+      "explanation": "An empty array has no positions, so no value can repeat."
     }
   ],
   "hints": [

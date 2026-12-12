@@ -6,19 +6,22 @@
     "Queues"
   ],
   "difficulty": "Easy",
-  "statement": "Design a fixed-capacity first-in, first-out (FIFO) circular queue (ring buffer) backed by a single array without shifting elements.\n\nContract\n- `new Solution(capacity)` creates an empty circular queue that can hold up to `capacity` integers.\n- `enqueue(value)` appends `value` to the rear in O(1) time and returns `true`, or returns `false` without changing the queue if it is already full.\n- `dequeue()` removes and returns the front element in O(1) time, or returns `null` when the queue is empty.\n- `peekFront()` returns the front element without removing it, or `null` when empty.\n- `peekRear()` returns the most recently enqueued element without removing it, or `null` when empty.\n- `size()`, `isEmpty()`, and `isFull()` report the current occupancy in O(1) time.\n- Throw `IllegalArgumentException` when `capacity <= 0`.\n\nExamples\n- With `capacity = 3`: `enqueue(10) -> true`, `enqueue(20) -> true`, `enqueue(30) -> true`, `enqueue(40) -> false`, `peekRear() -> 30`, `isFull() -> true`.\n- Continuing from the full queue `[10, 20, 30]`: `dequeue() -> 10`, `enqueue(40) -> true`, `peekFront() -> 20`, `peekRear() -> 40`.\n- On a new queue of `capacity = 2`: `isEmpty() -> true`, `peekFront() -> null`, `peekRear() -> null`, `dequeue() -> null`.\n",
+  "statement": "Design a fixed-capacity first-in, first-out (FIFO) circular queue (ring buffer) backed by a single array without shifting elements.\n\nContract\n- `new Solution(capacity)` creates an empty circular queue that can hold up to `capacity` integers.\n- `enqueue(value)` appends `value` to the rear in O(1) time and returns `true`, or returns `false` without changing the queue if it is already full.\n- `dequeue()` removes and returns the front element in O(1) time, or returns `null` when the queue is empty.\n- `peekFront()` returns the front element without removing it, or `null` when empty.\n- `peekRear()` returns the most recently enqueued element without removing it, or `null` when empty.\n- `size()`, `isEmpty()`, and `isFull()` report the current occupancy in O(1) time.\n- Throw `IllegalArgumentException` when `capacity <= 0`.\n",
   "examples": [
     {
       "input": "capacity = 3; enqueue(10), enqueue(20), enqueue(30), enqueue(40), peekRear(), isFull()",
-      "output": "true, true, true, false, 30, true"
+      "output": "true, true, true, false, 30, true",
+      "explanation": "The first three enqueues fill the capacity of 3; the fourth returns `false` because it is full. The rear is `30`, and `isFull()` is `true`."
     },
     {
       "input": "capacity = 3; enqueue(10, 20, 30), dequeue(), enqueue(40), peekFront(), peekRear()",
-      "output": "10, true, 20, 40"
+      "output": "10, true, 20, 40",
+      "explanation": "After filling with `10, 20, 30` (the three enqueues' results are omitted), `dequeue()` returns `10`; the freed slot lets `enqueue(40)` succeed, so the front is `20` and the rear is `40`."
     },
     {
       "input": "capacity = 2; isEmpty(), peekFront(), peekRear(), dequeue()",
-      "output": "true, null, null, null"
+      "output": "true, null, null, null",
+      "explanation": "An empty queue is empty, so `isEmpty()` is `true` and the front, rear and dequeue all return `null`."
     }
   ],
   "hints": [

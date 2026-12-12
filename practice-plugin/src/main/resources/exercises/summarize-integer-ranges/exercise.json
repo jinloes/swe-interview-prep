@@ -6,15 +6,17 @@
     "Intervals"
   ],
   "difficulty": "Easy",
-  "statement": "Turn a sorted list of distinct integers into compact range labels.\n\nContract\n- `numbers` is non-null, sorted in ascending order, and contains no duplicates. It may be empty and values may be negative.\n- Return one string for each maximal consecutive run. A single value is written as the value itself; a longer run is written as `start-end`.\n- Preserve the order of the runs and do not mutate `numbers`.\n\nExamples\n- `summarize(new int[]{0, 1, 2, 4, 5, 7})` returns `[\"0-2\", \"4-5\", \"7\"]`.\n- `summarize(new int[]{-3, -2, 0, 2, 3, 4})` returns `[\"-3--2\", \"0\", \"2-4\"]`.\n",
+  "statement": "Turn a sorted list of distinct integers into compact range labels.\n\nContract\n- `numbers` is non-null, sorted in ascending order, and contains no duplicates. It may be empty and values may be negative.\n- Return one string for each maximal consecutive run. A single value is written as the value itself; a longer run is written as `start-end`.\n- Preserve the order of the runs and do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [0, 1, 2, 4, 5, 7]",
-      "output": "[0-2, 4-5, 7]"
+      "output": "[0-2, 4-5, 7]",
+      "explanation": "The consecutive runs are `0..2`, `4..5` and the lone `7`, so the labels are `0-2`, `4-5` and `7`."
     },
     {
       "input": "numbers = [-3, -2, 0, 2, 3, 4]",
-      "output": "[-3--2, 0, 2-4]"
+      "output": "[-3--2, 0, 2-4]",
+      "explanation": "The runs are `-3..-2`, the lone `0`, and `2..4`; the first label is written `-3--2` because the start is `-3` and the end is `-2`."
     }
   ],
   "hints": [

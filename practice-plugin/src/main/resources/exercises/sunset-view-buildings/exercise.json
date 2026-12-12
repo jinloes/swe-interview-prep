@@ -6,15 +6,17 @@
     "Arrays"
   ],
   "difficulty": "Medium",
-  "statement": "Report which buildings can see the sunset over the west horizon.\n\nContract\n- `sunsetViews(heights)` receives non-null building heights listed from east to west.\n- A building can see the sunset if every building west of it is strictly shorter.\n- Equal heights block the view. Return visible building indices in increasing index order.\n- Do not mutate the input list.\n\nExamples\n- Heights `[3, 7, 8, 3, 6, 1]` return `[2, 4, 5]`.\n- Heights `[5, 5, 4]` return `[1, 2]` because the western `5` blocks the eastern `5`.\n",
+  "statement": "Report which buildings can see the sunset over the west horizon.\n\nContract\n- `sunsetViews(heights)` receives non-null building heights listed from east to west.\n- A building can see the sunset if every building west of it is strictly shorter.\n- Equal heights block the view. Return visible building indices in increasing index order.\n- Do not mutate the input list.\n",
   "examples": [
     {
       "input": "heights = [3, 7, 8, 3, 6, 1]",
-      "output": "[2, 4, 5]"
+      "output": "[2, 4, 5]",
+      "explanation": "West is toward higher indices. Index `2` (`8`) is taller than everything after it, index `4` (`6`) is taller than `1`, and index `5` (`1`) has nothing west of it. Index `0` (`3`), `1` (`7`) and `3` (`3`) each have a taller building to the west."
     },
     {
       "input": "heights = [5, 5, 4]",
-      "output": "[1, 2]"
+      "output": "[1, 2]",
+      "explanation": "Index `0` (`5`) is blocked by the equal height `5` at index `1`, since equal heights block the view. Index `1` sees past `4`, and index `2` is the westernmost building."
     }
   ],
   "hints": [

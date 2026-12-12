@@ -6,19 +6,22 @@
     "Strings"
   ],
   "difficulty": "Hard",
-  "statement": "Find every place where a string contains all required words back-to-back in any order.\n\nContract\n- `text` and `words` are non-null. Every word is non-null, non-empty, and all words have the same length.\n- Return the starting indices, in increasing order, where the substring of length `words.length * wordLength` can be split into words that match `words` with exactly the same multiplicities.\n- The words may appear in any order inside the window. Overlapping answers are allowed.\n- If `words` is empty, or the combined length is longer than `text`, return an empty list.\n\nExamples\n- In `barfoothefoobarman` with `[foo, bar]`, return `[0, 9]`.\n- In `wordgoodgoodgoodbestword` with `[word, good, best, good]`, return `[8]`.\n- In `aaaaaa` with `[aa, aa]`, return `[0, 1, 2]`.\n",
+  "statement": "Find every place where a string contains all required words back-to-back in any order.\n\nContract\n- `text` and `words` are non-null. Every word is non-null, non-empty, and all words have the same length.\n- Return the starting indices, in increasing order, where the substring of length `words.length * wordLength` can be split into words that match `words` with exactly the same multiplicities.\n- The words may appear in any order inside the window. Overlapping answers are allowed.\n- If `words` is empty, or the combined length is longer than `text`, return an empty list.\n",
   "examples": [
     {
       "input": "text = barfoothefoobarman, words = [foo, bar]",
-      "output": "[0, 9]"
+      "output": "[0, 9]",
+      "explanation": "Each window has length `2 * 3 = 6`. The substring at `0` is `barfoo` and at `9` is `foobar`, both made of `foo` and `bar` once each."
     },
     {
       "input": "text = wordgoodgoodgoodbestword, words = [word, good, best, good]",
-      "output": "[8]"
+      "output": "[8]",
+      "explanation": "The window length is `4 * 4 = 16`. Only the substring starting at `8`, `goodgoodbestword`, splits into `good`, `good`, `best`, `word`, matching the required multiplicities (two `good`)."
     },
     {
       "input": "text = aaaaaa, words = [aa, aa]",
-      "output": "[0, 1, 2]"
+      "output": "[0, 1, 2]",
+      "explanation": "Each window has length `4` and must be `aa` twice, i.e. `aaaa`. Windows starting at `0`, `1` and `2` all qualify and overlap."
     }
   ],
   "hints": [

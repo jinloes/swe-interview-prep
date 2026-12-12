@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Find the cells of a height map from which rain can run off into both of two oceans.\n\nContract\n- `heights` is a rectangular grid of integers (possibly empty). One ocean touches the west and north edges; the other touches the east and south edges.\n- Water moves between 4-directionally adjacent cells, from a cell to a neighbor whose height is equal or lower.\n- A cell drains into an ocean when water can flow from it, through any number of such moves, to a cell on that ocean's edges (a border cell drains into its own ocean immediately).\n- Return every cell that drains into both oceans as `{row, column}` pairs, in any order. An empty grid returns an empty list.\n\nExamples\n- `{{5}}` returns `[[0, 0]]`.\n- `{{1, 2, 3}}` returns all three cells, because a single row touches both north and south edges.\n- `{{1, 2, 2}, {3, 2, 3}, {2, 4, 5}}` returns every cell except `{0, 0}`.\n",
+  "statement": "Find the cells of a height map from which rain can run off into both of two oceans.\n\nContract\n- `heights` is a rectangular grid of integers (possibly empty). One ocean touches the west and north edges; the other touches the east and south edges.\n- Water moves between 4-directionally adjacent cells, from a cell to a neighbor whose height is equal or lower.\n- A cell drains into an ocean when water can flow from it, through any number of such moves, to a cell on that ocean's edges (a border cell drains into its own ocean immediately).\n- Return every cell that drains into both oceans as `{row, column}` pairs, in any order. An empty grid returns an empty list.\n",
   "examples": [
     {
       "input": "heights = [[5]]",
-      "output": "[[0, 0]]"
+      "output": "[[0, 0]]",
+      "explanation": "The single cell lies on every edge, so it touches both oceans at once and drains into both."
     },
     {
       "input": "heights = [[1, 2, 3]]",
-      "output": "[[0, 0], [0, 1], [0, 2]] (any order)"
+      "output": "[[0, 0], [0, 1], [0, 2]] (any order)",
+      "explanation": "In a single row, every cell is on the north and south edges, so each cell touches both oceans directly."
     },
     {
       "input": "heights = [[1, 2, 2], [3, 2, 3], [2, 4, 5]]",
-      "output": "all cells except [0, 0] (any order)"
+      "output": "all cells except [0, 0] (any order)",
+      "explanation": "Only `[0, 0]` (height `1`) fails: it reaches its own ocean but all its neighbors (`2` and `3`) are higher, so it cannot flow to the east or south edges. Every other cell can reach both the west/north and east/south edges."
     }
   ],
   "hints": [

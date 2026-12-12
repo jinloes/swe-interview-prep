@@ -5,19 +5,22 @@
     "Graphs"
   ],
   "difficulty": "Hard",
-  "statement": "Recover a letter ordering from a dictionary sorted in an unknown alphabet.\n\nContract\n- `words` is sorted in the lexicographic order of an unknown alphabet that uses only lowercase English letters. Each word is non-empty.\n- Return a string containing exactly the distinct letters that appear in `words`, each once, in an order consistent with the word list. If several orders are consistent, return any of them.\n- Words compare letter by letter; the first position where two words differ decides which comes first. A word that is a proper prefix of another must come first.\n- Return an empty string if no order is consistent, including when a word is followed by one of its own proper prefixes. An empty word list returns an empty string.\n\nExamples\n- `{\"zy\", \"zx\", \"yx\"}` returns `\"zyx\"`.\n- `{\"abc\", \"ab\"}` returns an empty string, because `ab` must precede `abc`.\n- `{\"dog\"}` returns the letters d, o, g in any order.\n",
+  "statement": "Recover a letter ordering from a dictionary sorted in an unknown alphabet.\n\nContract\n- `words` is sorted in the lexicographic order of an unknown alphabet that uses only lowercase English letters. Each word is non-empty.\n- Return a string containing exactly the distinct letters that appear in `words`, each once, in an order consistent with the word list. If several orders are consistent, return any of them.\n- Words compare letter by letter; the first position where two words differ decides which comes first. A word that is a proper prefix of another must come first.\n- Return an empty string if no order is consistent, including when a word is followed by one of its own proper prefixes. An empty word list returns an empty string.\n",
   "examples": [
     {
       "input": "words = [zy, zx, yx]",
-      "output": "zyx"
+      "output": "zyx",
+      "explanation": "Comparing `zy` and `zx` first differs at `y` vs `x`, so `y` comes before `x`; comparing `zx` and `yx` gives `z` before `y`. Together they force `z`, `y`, `x`."
     },
     {
       "input": "words = [abc, ab]",
-      "output": "(empty string)"
+      "output": "(empty string)",
+      "explanation": "`abc` is followed by its own proper prefix `ab`, but a prefix must come first, so no consistent order exists."
     },
     {
       "input": "words = [dog]",
-      "output": "any arrangement of d, o, g"
+      "output": "any arrangement of d, o, g",
+      "explanation": "A single word gives no ordering constraints, so its distinct letters `d`, `o`, `g` may appear in any order."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Math"
   ],
   "difficulty": "Medium",
-  "statement": "Move a random sample into the front of an array.\n\nContract\n- `values` is non-null and contains distinct integers; `0 <= k <= values.length`.\n- Use the supplied `Random`; do not create another source of randomness.\n- Mutate `values` so the first `k` positions contain a uniformly random k-element subset. The order of those sampled values may be random.\n- Preserve the multiset of all array values.\n\nExamples\n- Sampling `2` values from `[0, 1, 2, 3]` leaves two distinct original values in the first two positions.\n- Sampling `0` values leaves the sampled prefix empty.\n- Sampling all values leaves the whole array as a permutation of the input.\n",
+  "statement": "Move a random sample into the front of an array.\n\nContract\n- `values` is non-null and contains distinct integers; `0 <= k <= values.length`.\n- Use the supplied `Random`; do not create another source of randomness.\n- Mutate `values` so the first `k` positions contain a uniformly random k-element subset. The order of those sampled values may be random.\n- Preserve the multiset of all array values.\n",
   "examples": [
     {
       "input": "values = [0, 1, 2, 3], k = 2",
-      "output": "any two distinct original values in the first two positions"
+      "output": "any two distinct original values in the first two positions",
+      "explanation": "Two of the four distinct values are randomly moved to positions 0 and 1; which two depends on the supplied `Random`."
     },
     {
       "input": "values = [5, 6, 7], k = 0",
-      "output": "empty sampled prefix"
+      "output": "empty sampled prefix",
+      "explanation": "With `k = 0` no values need to be sampled, so the sampled prefix is empty (the array's values are unchanged)."
     },
     {
       "input": "values = [8, 9], k = 2",
-      "output": "both values in some order"
+      "output": "both values in some order",
+      "explanation": "With `k = 2` equal to the length, the whole array is sampled, so both values end up in the prefix in either order."
     }
   ],
   "hints": [

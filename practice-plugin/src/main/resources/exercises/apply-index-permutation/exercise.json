@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Medium",
-  "statement": "Reorder values according to an index permutation.\n\nContract\n- `values` and `permutation` are non-null arrays with the same length.\n- `permutation` contains every index from `0` to `values.length - 1` exactly once.\n- Mutate `values` so each original value at index `i` moves to index `permutation[i]`.\n- Do not mutate `permutation`.\n\nExamples\n- Applying `[2, 0, 1]` to `[10, 20, 30]` changes values to `[20, 30, 10]`.\n- Applying `[0, 1, 2]` leaves `[4, 5, 6]` unchanged.\n- Applying `[1, 0, 3, 2]` to `[7, 8, 9, 10]` changes values to `[8, 7, 10, 9]`.\n",
+  "statement": "Reorder values according to an index permutation.\n\nContract\n- `values` and `permutation` are non-null arrays with the same length.\n- `permutation` contains every index from `0` to `values.length - 1` exactly once.\n- Mutate `values` so each original value at index `i` moves to index `permutation[i]`.\n- Do not mutate `permutation`.\n",
   "examples": [
     {
       "input": "values = [10, 20, 30], permutation = [2, 0, 1]",
-      "output": "values becomes [20, 30, 10]"
+      "output": "values becomes [20, 30, 10]",
+      "explanation": "Each value at index `i` moves to `permutation[i]`: `10` goes to index 2, `20` to index 0 and `30` to index 1, giving `[20, 30, 10]`."
     },
     {
       "input": "values = [4, 5, 6], permutation = [0, 1, 2]",
-      "output": "values stays [4, 5, 6]"
+      "output": "values stays [4, 5, 6]",
+      "explanation": "The identity permutation sends every value to its own index, so nothing changes."
     },
     {
       "input": "values = [7, 8, 9, 10], permutation = [1, 0, 3, 2]",
-      "output": "values becomes [8, 7, 10, 9]"
+      "output": "values becomes [8, 7, 10, 9]",
+      "explanation": "The permutation swaps pairs: `7` goes to 1, `8` to 0, `9` to 3 and `10` to 2, giving `[8, 7, 10, 9]`."
     }
   ],
   "hints": [

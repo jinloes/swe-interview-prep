@@ -7,19 +7,22 @@
     "Math"
   ],
   "difficulty": "Easy",
-  "statement": "Add two non-negative integers that are written as decimal strings.\n\nContract\n- `first` and `second` are non-null, non-empty, and contain only the digits `0`\n  through `9`. Neither has a leading zero unless it is exactly `\"0\"`.\n- Either number may have thousands of digits, far more than a `long` holds.\n  Do not convert a whole input to a numeric type or use `BigInteger`.\n- Return the sum as a decimal string in the same form: digits only, with no\n  leading zeros unless the sum is `\"0\"`.\n\nExamples\n- `addStrings(\"456\", \"77\")` returns `\"533\"`.\n- `addStrings(\"1\", \"999\")` returns `\"1000\"`.\n- `addStrings(\"0\", \"0\")` returns `\"0\"`.\n",
+  "statement": "Add two non-negative integers that are written as decimal strings.\n\nContract\n- `first` and `second` are non-null, non-empty, and contain only the digits `0`\n  through `9`. Neither has a leading zero unless it is exactly `\"0\"`.\n- Either number may have thousands of digits, far more than a `long` holds.\n  Do not convert a whole input to a numeric type or use `BigInteger`.\n- Return the sum as a decimal string in the same form: digits only, with no\n  leading zeros unless the sum is `\"0\"`.\n",
   "examples": [
     {
       "input": "first = \"456\", second = \"77\"",
-      "output": "\"533\""
+      "output": "\"533\"",
+      "explanation": "`456 + 77 = 533`, computed digit by digit with carries: `6 + 7 = 13` carries `1`, `5 + 7 + 1 = 13` carries `1`, then `4 + 1 = 5`."
     },
     {
       "input": "first = \"1\", second = \"999\"",
-      "output": "\"1000\""
+      "output": "\"1000\"",
+      "explanation": "`1 + 999 = 1000`; the carry ripples through all three `9`s and adds a new leading digit."
     },
     {
       "input": "first = \"0\", second = \"0\"",
-      "output": "\"0\""
+      "output": "\"0\"",
+      "explanation": "`0 + 0 = 0`, which is written as the single digit `\"0\"`."
     }
   ],
   "hints": [

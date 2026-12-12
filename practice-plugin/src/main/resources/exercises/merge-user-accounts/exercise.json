@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "Given a list of user accounts where each entry is `[name, email1, email2, ...]`, merge any two accounts that share at least one email address (even transitively through another account).\n\nContract\n- Two accounts with the same `name` but no shared emails (directly or transitively) belong to different people and must remain separate.\n- Accounts that share an email always have the same `name`.\n- Return the merged accounts where each merged entry is `[name, sortedUniqueEmail1, sortedUniqueEmail2, ...]`, with emails sorted lexicographically.\n- Order the returned list of accounts lexicographically by `(name, firstEmail)` so the result is deterministic.\n\nExamples\n- `[[Ana, a@x, b@x], [Ana, b@x, c@x], [Ana, d@x]]` returns `[[Ana, a@x, b@x, c@x], [Ana, d@x]]`.\n- `[[Bob, x@y]]` returns `[[Bob, x@y]]`.\n- `[]` returns `[]`.\n",
+  "statement": "Given a list of user accounts where each entry is `[name, email1, email2, ...]`, merge any two accounts that share at least one email address (even transitively through another account).\n\nContract\n- Two accounts with the same `name` but no shared emails (directly or transitively) belong to different people and must remain separate.\n- Accounts that share an email always have the same `name`.\n- Return the merged accounts where each merged entry is `[name, sortedUniqueEmail1, sortedUniqueEmail2, ...]`, with emails sorted lexicographically.\n- Order the returned list of accounts lexicographically by `(name, firstEmail)` so the result is deterministic.\n",
   "examples": [
     {
       "input": "Ana:a@x,b@x | Ana:b@x,c@x | Ana:d@x",
-      "output": "[[Ana, a@x, b@x, c@x], [Ana, d@x]]"
+      "output": "[[Ana, a@x, b@x, c@x], [Ana, d@x]]",
+      "explanation": "The first two `Ana` accounts share `b@x`, so they merge into `a@x, b@x, c@x`. The third `Ana` account shares no email, so it stays separate."
     },
     {
       "input": "Bob:x@y",
-      "output": "[[Bob, x@y]]"
+      "output": "[[Bob, x@y]]",
+      "explanation": "A single account has nothing to merge, so it is returned as is."
     },
     {
       "input": "empty",
-      "output": "[]"
+      "output": "[]",
+      "explanation": "With no accounts the result is an empty list."
     }
   ],
   "hints": [

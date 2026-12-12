@@ -5,15 +5,17 @@
     "Dynamic Programming"
   ],
   "difficulty": "Hard",
-  "statement": "Find the best profit from at most two buy-sell trades.\n\nContract\n- `prices` is non-null and may contain fewer than two days. Prices are non-negative `int` values.\n- You may complete at most two transactions. A transaction is one buy followed later by one sell, and you may not hold more than one share at a time.\n- Return `0` when no profitable trade exists. Do not mutate `prices`.\n\nExamples\n- `maxProfit(new int[]{3, 3, 5, 0, 0, 3, 1, 4})` returns `6`.\n- `maxProfit(new int[]{7, 6, 4, 3, 1})` returns `0`.\n",
+  "statement": "Find the best profit from at most two buy-sell trades.\n\nContract\n- `prices` is non-null and may contain fewer than two days. Prices are non-negative `int` values.\n- You may complete at most two transactions. A transaction is one buy followed later by one sell, and you may not hold more than one share at a time.\n- Return `0` when no profitable trade exists. Do not mutate `prices`.\n",
   "examples": [
     {
       "input": "prices = [3, 3, 5, 0, 0, 3, 1, 4]",
-      "output": "6"
+      "output": "6",
+      "explanation": "Buying at `0` and selling at `3` earns `3`, and buying at `1` and selling at `4` earns another `3`, for a total of `6`. No pair of non-overlapping trades does better."
     },
     {
       "input": "prices = [7, 6, 4, 3, 1]",
-      "output": "0"
+      "output": "0",
+      "explanation": "Prices only fall, so every buy is followed by a lower or equal sell and no trade is profitable; the result is `0`."
     }
   ],
   "hints": [

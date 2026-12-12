@@ -6,19 +6,22 @@
     "Two Pointers"
   ],
   "difficulty": "Medium",
-  "statement": "Delete the k-th node counted from the end of a singly linked list and return the resulting head.\n\nContract\n- `head` points to the first node of a non-empty acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- `k` is 1-based and always valid: 1 removes the last node and the list length removes the head.\n- Return the head of the list after removal; this is null when the only node was removed.\n- Relink the existing nodes instead of allocating replacements, and do it in a single pass without first counting the length.\n\nExamples\n- Removing the 2nd node from the end of `1 -> 2 -> 3 -> 4 -> 5` gives `1 -> 2 -> 3 -> 5`.\n- Removing the 1st node from the end of `7` returns null.\n- Removing the 2nd node from the end of `1 -> 2` returns the node holding `2`.\n",
+  "statement": "Delete the k-th node counted from the end of a singly linked list and return the resulting head.\n\nContract\n- `head` points to the first node of a non-empty acyclic list. Each node has an integer `value` and a mutable `next` reference.\n- `k` is 1-based and always valid: 1 removes the last node and the list length removes the head.\n- Return the head of the list after removal; this is null when the only node was removed.\n- Relink the existing nodes instead of allocating replacements, and do it in a single pass without first counting the length.\n",
   "examples": [
     {
       "input": "head = 1 -> 2 -> 3 -> 4 -> 5, k = 2",
-      "output": "1 -> 2 -> 3 -> 5"
+      "output": "1 -> 2 -> 3 -> 5",
+      "explanation": "The list has `5` nodes, so the `2`nd from the end is the value `4`; removing it leaves `1, 2, 3, 5`."
     },
     {
       "input": "head = 7, k = 1",
-      "output": "null"
+      "output": "null",
+      "explanation": "`k = 1` removes the last node, which here is the only node, so the list becomes empty (`null`)."
     },
     {
       "input": "head = 1 -> 2, k = 2",
-      "output": "2"
+      "output": "2",
+      "explanation": "`k = 2` equals the length, so the head `1` is removed and the new head is `2`."
     }
   ],
   "hints": [

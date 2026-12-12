@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Medium",
-  "statement": "A picker walks along a row of trees and carries two baskets, each holding one type of fruit. Find the longest stretch of consecutive trees that can be picked.\n\nContract\n- `trees[i]` is the integer fruit type of tree `i`; types may be negative or zero. The array may be empty.\n- Return the length of the longest contiguous subarray containing at most 2 distinct values.\n- Return `0` for an empty array.\n- Do not mutate the input array.\n\nExamples\n- `longestTwoTypes(new int[]{1, 2, 1})` returns `3`.\n- `longestTwoTypes(new int[]{0, 1, 2, 2})` returns `3`.\n- `longestTwoTypes(new int[]{1, 2, 3, 2, 2})` returns `4`.\n",
+  "statement": "A picker walks along a row of trees and carries two baskets, each holding one type of fruit. Find the longest stretch of consecutive trees that can be picked.\n\nContract\n- `trees[i]` is the integer fruit type of tree `i`; types may be negative or zero. The array may be empty.\n- Return the length of the longest contiguous subarray containing at most 2 distinct values.\n- Return `0` for an empty array.\n- Do not mutate the input array.\n",
   "examples": [
     {
       "input": "trees = [1, 2, 1]",
-      "output": "3"
+      "output": "3",
+      "explanation": "Only types `1` and `2` appear, so all `3` trees can be picked."
     },
     {
       "input": "trees = [0, 1, 2, 2]",
-      "output": "3"
+      "output": "3",
+      "explanation": "The longest stretch with at most `2` types is `[1, 2, 2]`, length `3`; including `0` would make a third type."
     },
     {
       "input": "trees = [1, 2, 3, 2, 2]",
-      "output": "4"
+      "output": "4",
+      "explanation": "The longest stretch with at most `2` types is `[2, 3, 2, 2]`, length `4`; `1` at the start would be a third type."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Queues"
   ],
   "difficulty": "Medium",
-  "statement": "Find the widest level of a binary tree, counting the empty slots between its end nodes.\n\nContract\n- `root` may be null; an empty tree has width 0.\n- The width of a level is the number of positions from its leftmost non-null node to its rightmost non-null node, inclusive, as if the tree were laid out as a complete binary tree.\n- Empty positions between those two nodes count toward the width, but positions outside them do not.\n- Return the maximum width over all levels as a `long`. The answer fits in a signed 64-bit value; deep skewed trees must not overflow your position numbers.\n\nExamples\n`maxWidth(tree(1, 2, 3, 4, null, null, 5))` => `4`\n`maxWidth(tree(1, 2))` => `1`\n`maxWidth(null)` => `0`\n",
+  "statement": "Find the widest level of a binary tree, counting the empty slots between its end nodes.\n\nContract\n- `root` may be null; an empty tree has width 0.\n- The width of a level is the number of positions from its leftmost non-null node to its rightmost non-null node, inclusive, as if the tree were laid out as a complete binary tree.\n- Empty positions between those two nodes count toward the width, but positions outside them do not.\n- Return the maximum width over all levels as a `long`. The answer fits in a signed 64-bit value; deep skewed trees must not overflow your position numbers.\n",
   "examples": [
     {
-      "input": "`maxWidth(tree(1, 2, 3, 4, null, null, 5))`",
-      "output": "`4`"
+      "input": "maxWidth(tree(1, 2, 3, 4, null, null, 5))",
+      "output": "4",
+      "explanation": "At depth 2 the nodes are `4` (leftmost slot) and `5` (rightmost slot); counting the two empty slots between them gives width 4."
     },
     {
-      "input": "`maxWidth(tree(1, 2))`",
-      "output": "`1`"
+      "input": "maxWidth(tree(1, 2))",
+      "output": "1",
+      "explanation": "Every level has exactly one node, so the widest level has width 1."
     },
     {
-      "input": "`maxWidth(null)`",
-      "output": "`0`"
+      "input": "maxWidth(null)",
+      "output": "0",
+      "explanation": "An empty tree has width `0`."
     }
   ],
   "hints": [

@@ -6,19 +6,22 @@
     "Hash Maps"
   ],
   "difficulty": "Easy",
-  "statement": "Decide whether two words are anagrams of each other.\n\nContract\n- `first` and `second` are non-null and contain only the lowercase letters `a`\n  through `z`. Either may be empty.\n- Return true exactly when the two words use the same letters the same number of\n  times. Order does not matter, so a word is an anagram of itself.\n- Words of different lengths are never anagrams.\n- Do not mutate the inputs.\n\nExamples\n- `isAnagram(\"listen\", \"silent\")` returns `true`.\n- `isAnagram(\"rat\", \"car\")` returns `false`.\n- `isAnagram(\"aacc\", \"ccac\")` returns `false`.\n",
+  "statement": "Decide whether two words are anagrams of each other.\n\nContract\n- `first` and `second` are non-null and contain only the lowercase letters `a`\n  through `z`. Either may be empty.\n- Return true exactly when the two words use the same letters the same number of\n  times. Order does not matter, so a word is an anagram of itself.\n- Words of different lengths are never anagrams.\n- Do not mutate the inputs.\n",
   "examples": [
     {
       "input": "first = \"listen\", second = \"silent\"",
-      "output": "true"
+      "output": "true",
+      "explanation": "Both words use the letters `l`, `i`, `s`, `t`, `e`, `n` once each, only in a different order."
     },
     {
       "input": "first = \"rat\", second = \"car\"",
-      "output": "false"
+      "output": "false",
+      "explanation": "`rat` and `car` share `r` and `a`, but `t` and `c` differ, so the letter counts do not match."
     },
     {
       "input": "first = \"aacc\", second = \"ccac\"",
-      "output": "false"
+      "output": "false",
+      "explanation": "Both have length 4, but `aacc` has two `a`s and `ccac` has only one, so the counts differ."
     }
   ],
   "hints": [

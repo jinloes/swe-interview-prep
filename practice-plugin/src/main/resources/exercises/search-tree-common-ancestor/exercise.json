@@ -5,19 +5,22 @@
     "Binary Trees"
   ],
   "difficulty": "Medium",
-  "statement": "Find the lowest common ancestor of two values in a binary search tree.\n\nContract\n- `root` is a non-null binary search tree with distinct values; both `p` and `q` are values that occur in it.\n- The lowest common ancestor is the deepest node that has both values in its subtree. A node counts as an ancestor of itself, so the answer may be the node holding `p` or `q`. `p` and `q` may be equal and may be given in either order.\n- Return the node itself (not a copy) using `Solution.TreeNode` (fields `value`, `left`, `right`). Do not modify the tree.\n\nExamples\n- In `[20, 10, 30, 5, 15, 25, 35]`, the ancestor of `5` and `15` is the node `10`.\n- In the same tree, the ancestor of `5` and `35` is the root `20`.\n- In the same tree, the ancestor of `10` and `15` is the node `10`, an ancestor of itself.\n",
+  "statement": "Find the lowest common ancestor of two values in a binary search tree.\n\nContract\n- `root` is a non-null binary search tree with distinct values; both `p` and `q` are values that occur in it.\n- The lowest common ancestor is the deepest node that has both values in its subtree. A node counts as an ancestor of itself, so the answer may be the node holding `p` or `q`. `p` and `q` may be equal and may be given in either order.\n- Return the node itself (not a copy) using `Solution.TreeNode` (fields `value`, `left`, `right`). Do not modify the tree.\n",
   "examples": [
     {
       "input": "root = [20, 10, 30, 5, 15, 25, 35], p = 5, q = 15",
-      "output": "node 10"
+      "output": "node 10",
+      "explanation": "`5` is in the left subtree of `10` and `15` is in the right, so `10` is the lowest node above both."
     },
     {
       "input": "root = [20, 10, 30, 5, 15, 25, 35], p = 5, q = 35",
-      "output": "node 20"
+      "output": "node 20",
+      "explanation": "`5` is below the left child and `35` is below the right child, so they split at the root `20`."
     },
     {
       "input": "root = [20, 10, 30, 5, 15, 25, 35], p = 10, q = 15",
-      "output": "node 10"
+      "output": "node 10",
+      "explanation": "A node counts as its own ancestor: `15` is inside `10`'s subtree, so the answer is `10` itself."
     }
   ],
   "hints": [

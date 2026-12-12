@@ -5,19 +5,22 @@
     "Dynamic Programming"
   ],
   "difficulty": "Hard",
-  "statement": "Count how many different ways the characters of a pattern can be picked, in order, from a source string.\n\nContract\n- Both strings are non-null and may be empty; characters compare exactly (case-sensitive).\n- A selection is a set of positions in `source`, increasing from left to right, whose characters spell `pattern`. Two selections that use different positions count separately even when they spell the same text.\n- An empty `pattern` has exactly one selection (choose nothing); a pattern longer than `source` has none.\n- The answer fits in a `long`.\n\nExamples\n- `countSubsequences(\"bagbag\", \"bag\")` returns `4`: the `b`, `a`, `g` can be chosen from positions {0,1,2}, {0,1,5}, {0,4,5} or {3,4,5}.\n- `countSubsequences(\"xyz\", \"xzy\")` returns `0`: `y` comes before `z` in the source.\n- `countSubsequences(\"aaaa\", \"aa\")` returns `6`: any two of the four positions.\n",
+  "statement": "Count how many different ways the characters of a pattern can be picked, in order, from a source string.\n\nContract\n- Both strings are non-null and may be empty; characters compare exactly (case-sensitive).\n- A selection is a set of positions in `source`, increasing from left to right, whose characters spell `pattern`. Two selections that use different positions count separately even when they spell the same text.\n- An empty `pattern` has exactly one selection (choose nothing); a pattern longer than `source` has none.\n- The answer fits in a `long`.\n",
   "examples": [
     {
       "input": "source = \"bagbag\", pattern = \"bag\"",
-      "output": "4"
+      "output": "4",
+      "explanation": "`bag` can be picked using positions (0,1,2), (0,1,5), (0,4,5) or (3,4,5), giving 4 different selections."
     },
     {
       "input": "source = \"xyz\", pattern = \"xzy\"",
-      "output": "0"
+      "output": "0",
+      "explanation": "In `source` the `y` comes before the `z`, but `pattern` needs `z` before `y`, so no ordered selection exists."
     },
     {
       "input": "source = \"aaaa\", pattern = \"aa\"",
-      "output": "6"
+      "output": "6",
+      "explanation": "Any 2 of the 4 `a` positions form `aa`, and different positions count separately: 4 choose 2 = 6."
     }
   ],
   "hints": [

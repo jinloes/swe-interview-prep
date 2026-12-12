@@ -6,15 +6,17 @@
     "Greedy"
   ],
   "difficulty": "Medium",
-  "statement": "Find the longest subsequence whose comparisons alternate direction.\n\nContract\n- `numbers` is non-null and may be empty. Values may repeat.\n- Return the maximum length of a subsequence where successive differences strictly alternate between positive and negative.\n- Equal neighbouring chosen values do not create either direction and should not extend the zigzag. Do not mutate `numbers`.\n\nExamples\n- `longestZigZag(new int[]{1, 7, 4, 9, 2, 5})` returns `6`.\n- `longestZigZag(new int[]{1, 1, 1})` returns `1`.\n",
+  "statement": "Find the longest subsequence whose comparisons alternate direction.\n\nContract\n- `numbers` is non-null and may be empty. Values may repeat.\n- Return the maximum length of a subsequence where successive differences strictly alternate between positive and negative.\n- Equal neighbouring chosen values do not create either direction and should not extend the zigzag. Do not mutate `numbers`.\n",
   "examples": [
     {
       "input": "numbers = [1, 7, 4, 9, 2, 5]",
-      "output": "6"
+      "output": "6",
+      "explanation": "The differences are +6, −3, +5, −7, +3, which alternate in sign, so the whole array of 6 elements is a zigzag."
     },
     {
       "input": "numbers = [1, 1, 1]",
-      "output": "1"
+      "output": "1",
+      "explanation": "All values are equal, so no difference is positive or negative and only a single element can be kept."
     }
   ],
   "hints": [

@@ -25,7 +25,13 @@ const problem: PageState = {
       difficulty: 'Easy',
       passed: true,
       statement: 'Return the indexes of two values in `nums` that add up to `target`.',
-      examples: [{ input: 'nums = [2, 7, 11, 15], target = 9', output: '[0, 1]' }],
+      examples: [
+        {
+          input: 'nums = [2, 7, 11, 15], target = 9',
+          output: '[0, 1]',
+          explanation: 'Values at indices `0` and `1` are `2` and `7`, and `2 + 7 = 9`.',
+        },
+      ],
       inputSyntax: '<nums> | <target>',
       sampleInput: '[2, 7, 11, 15] 9',
       intendedTime: 'O(n)',

@@ -7,19 +7,22 @@
     "Bit Manipulation"
   ],
   "difficulty": "Medium",
-  "statement": "Decide whether a list of positive integers can be split into exactly `k` groups that all have the same sum, using every number once.\n\nContract\n- `numbers` has between 1 and 16 elements, each between 1 and 10000; throw `IllegalArgumentException` for null, an empty array, a longer array, or an element outside that range.\n- `k` must be at least 1; throw `IllegalArgumentException` otherwise.\n- Every number belongs to exactly one group, and each of the `k` groups must be non-empty.\n- Return `true` when such a split exists with all group sums equal, otherwise `false`. When `k` exceeds the number of elements the answer is `false`.\n- The input array is not modified.\n\nExamples\n- `canPartition([4, 3, 2, 3, 5, 2, 1], 4)` returns `true` (groups `{5}`, `{1, 4}`, `{2, 3}`, `{2, 3}`).\n- `canPartition([1, 2, 3, 4], 3)` returns `false`.\n- `canPartition([7], 1)` returns `true`.\n",
+  "statement": "Decide whether a list of positive integers can be split into exactly `k` groups that all have the same sum, using every number once.\n\nContract\n- `numbers` has between 1 and 16 elements, each between 1 and 10000; throw `IllegalArgumentException` for null, an empty array, a longer array, or an element outside that range.\n- `k` must be at least 1; throw `IllegalArgumentException` otherwise.\n- Every number belongs to exactly one group, and each of the `k` groups must be non-empty.\n- Return `true` when such a split exists with all group sums equal, otherwise `false`. When `k` exceeds the number of elements the answer is `false`.\n- The input array is not modified.\n",
   "examples": [
     {
       "input": "numbers = [4, 3, 2, 3, 5, 2, 1], k = 4",
-      "output": "true"
+      "output": "true",
+      "explanation": "The total is `20`, so each of 4 groups must sum to `5`: `{5}`, `{1,4}`, `{2,3}`, `{2,3}` works."
     },
     {
       "input": "numbers = [1, 2, 3, 4], k = 3",
-      "output": "false"
+      "output": "false",
+      "explanation": "The total is `10`, which can't be divided evenly into 3 groups."
     },
     {
       "input": "numbers = [7], k = 1",
-      "output": "true"
+      "output": "true",
+      "explanation": "One group containing the single number `7` trivially satisfies `k = 1`."
     }
   ],
   "hints": [

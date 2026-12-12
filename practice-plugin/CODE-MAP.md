@@ -193,14 +193,17 @@ also run after test failures with `--continue`.
    - stable `id`, title, `topics` (non-empty array of unique topics, primary first,
      plus any applicable secondary patterns such as `["Arrays", "Two Pointers"]`),
      and difficulty;
-   - an original statement with `Contract` and `Examples`;
-   - structured visible examples;
+   - an original statement with a `Contract` section (do not duplicate an
+     `Examples` section inside `statement`);
+   - structured visible examples (`input`, `output`, and concise `explanation`
+     explaining why the input produces the output, without wrapping `input` or
+     `output` in Markdown backticks);
    - exactly three progressive hints;
    - exact `inputSyntax` and a matching `sampleInput`;
    - intended time and space labels compatible with `ComplexityAnalysis`.
 3. Add the five shipped Java files (plus an optional `diagram.svg` when a
-   visual illustration clarifies the problem—see `.github/instructions/practice-plugin-content.instructions.md`
-   or the `author-practice-exercise` skill in `.github/skills/author-practice-exercise/SKILL.md`):
+   visual illustration clarifies the problem—see `AGENTS.md`
+   or the `author-practice-exercise` skill in `.agents/skills/author-practice-exercise/SKILL.md`):
    - `Solution.java`: learner API and throwing starter only;
    - `ExamplesTest.java`: one plain `@Test` per visible example;
    - `CorrectnessTest.java`: deterministic additional coverage;
@@ -257,7 +260,7 @@ also run after test failures with `--continue`.
 5. Optional recency ratings for a track live in `src/main/resources/recency/<trackId>.json`
    (and can be overridden locally at `~/.practice-plugin/recency/<trackId>.json`
    without rebuilding the plugin). Use the repo-local `refresh-track-recency`
-   skill (`.github/skills/refresh-track-recency/SKILL.md`) to refresh a track's
+   skill (`.agents/skills/refresh-track-recency/SKILL.md`) to refresh a track's
    approximate Green/Yellow/Red (`high`/`medium`/`low`) recency meter.
 
 ### Exercise Assertions
@@ -385,7 +388,7 @@ expected base, marked by the plugin, and inactive.
 | Runtime, storage, lifecycle, security, or data flow | `ARCHITECTURE.md` |
 | Build commands, dependencies, conventions, or extension steps | `CODE-MAP.md` |
 | User workflow or supported feature set | `README.md` |
-| Contributor/agent invariant | `AGENTS.md` (and `../.github/instructions/practice-plugin-content.instructions.md` for catalog content rules) |
+| Contributor/agent invariant | `AGENTS.md` |
 
 Documentation-only changes do not require tests unless a test explicitly
 validates that documentation.

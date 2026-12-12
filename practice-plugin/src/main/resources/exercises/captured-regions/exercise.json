@@ -6,19 +6,22 @@
     "Matrices"
   ],
   "difficulty": "Medium",
-  "statement": "Flip every group of `'O'` cells that is completely surrounded by `'X'` cells, modifying the board in place.\n\nContract\n- `board` is a rectangular array of `'X'` and `'O'`; it may have no rows.\n- Cells are connected through shared edges only (up, down, left, right). A group of `'O'` cells is safe when any of its cells lies on the outer border of the board; otherwise it is enclosed.\n- Change every `'O'` in an enclosed group to `'X'`. Safe groups and all `'X'` cells stay as they are.\n- The method returns nothing: the result must be written into `board` itself.\n\nExamples\n- Rows `XXXX`, `XOOX`, `XXOX`, `XOXX` become `XXXX`, `XXXX`, `XXXX`, `XOXX`: the bottom `O` is on the border, so only the three inner cells flip.\n- Rows `OOO`, `OXO`, `OOO` are unchanged because the ring of `O` cells touches the border.\n- Rows `XXXXX`, `XOXOX`, `XXOXX` become `XXXXX`, `XXXXX`, `XXOXX`.\n",
+  "statement": "Flip every group of `'O'` cells that is completely surrounded by `'X'` cells, modifying the board in place.\n\nContract\n- `board` is a rectangular array of `'X'` and `'O'`; it may have no rows.\n- Cells are connected through shared edges only (up, down, left, right). A group of `'O'` cells is safe when any of its cells lies on the outer border of the board; otherwise it is enclosed.\n- Change every `'O'` in an enclosed group to `'X'`. Safe groups and all `'X'` cells stay as they are.\n- The method returns nothing: the result must be written into `board` itself.\n",
   "examples": [
     {
       "input": "board = [\"XXXX\",\"XOOX\",\"XXOX\",\"XOXX\"]",
-      "output": "[\"XXXX\",\"XXXX\",\"XXXX\",\"XOXX\"]"
+      "output": "[\"XXXX\",\"XXXX\",\"XXXX\",\"XOXX\"]",
+      "explanation": "The `O`s at `(1,1)`, `(1,2)` and `(2,2)` are connected and not on the border, so they flip to `X`. The `O` at `(3,1)` is on the border and stays."
     },
     {
       "input": "board = [\"OOO\",\"OXO\",\"OOO\"]",
-      "output": "[\"OOO\",\"OXO\",\"OOO\"]"
+      "output": "[\"OOO\",\"OXO\",\"OOO\"]",
+      "explanation": "Every `O` forms a ring on the border, so all are safe and the board does not change."
     },
     {
       "input": "board = [\"XXXXX\",\"XOXOX\",\"XXOXX\"]",
-      "output": "[\"XXXXX\",\"XXXXX\",\"XXOXX\"]"
+      "output": "[\"XXXXX\",\"XXXXX\",\"XXOXX\"]",
+      "explanation": "The `O`s at `(1,1)` and `(1,3)` are enclosed and flip. The `O` at `(2,2)` is on the bottom border, so it is safe and stays."
     }
   ],
   "hints": [

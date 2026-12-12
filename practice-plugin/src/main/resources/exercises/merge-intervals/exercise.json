@@ -5,19 +5,22 @@
     "Intervals"
   ],
   "difficulty": "Medium",
-  "statement": "Combine every group of overlapping intervals into one.\n\nContract\n- `intervals` is non-null, unsorted, and may be empty. Each interval is `{start, end}` with\n  `start <= end`; values may be any `int`, including negatives and `Integer.MIN_VALUE`/`MAX_VALUE`.\n- Intervals are closed: `{1, 4}` and `{4, 5}` share the point `4`, so they merge into `{1, 5}`.\n- Return a new `int[][]` sorted by start whose intervals are pairwise disjoint and cover exactly\n  the same points as the input.\n- Do not mutate `intervals` or the arrays inside it.\n\nExamples\n- `merge({{8, 10}, {1, 3}, {2, 6}})` returns `{{1, 6}, {8, 10}}`.\n- `merge({{1, 4}, {4, 5}})` returns `{{1, 5}}`.\n- `merge({{5, 6}})` returns `{{5, 6}}`.\n",
+  "statement": "Combine every group of overlapping intervals into one.\n\nContract\n- `intervals` is non-null, unsorted, and may be empty. Each interval is `{start, end}` with\n  `start <= end`; values may be any `int`, including negatives and `Integer.MIN_VALUE`/`MAX_VALUE`.\n- Intervals are closed: `{1, 4}` and `{4, 5}` share the point `4`, so they merge into `{1, 5}`.\n- Return a new `int[][]` sorted by start whose intervals are pairwise disjoint and cover exactly\n  the same points as the input.\n- Do not mutate `intervals` or the arrays inside it.\n",
   "examples": [
     {
       "input": "intervals = [[8, 10], [1, 3], [2, 6]]",
-      "output": "[[1, 6], [8, 10]]"
+      "output": "[[1, 6], [8, 10]]",
+      "explanation": "`[1, 3]` and `[2, 6]` overlap and merge to `[1, 6]`; `[8, 10]` is separate. Input order does not matter."
     },
     {
       "input": "intervals = [[1, 4], [4, 5]]",
-      "output": "[[1, 5]]"
+      "output": "[[1, 5]]",
+      "explanation": "Closed intervals share the point `4`, so they merge into `[1, 5]`."
     },
     {
       "input": "intervals = [[5, 6]]",
-      "output": "[[5, 6]]"
+      "output": "[[5, 6]]",
+      "explanation": "A single interval has nothing to merge with."
     }
   ],
   "hints": [
