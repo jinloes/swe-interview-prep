@@ -16,7 +16,7 @@ public final class ComplexityAiAnalyzer {
     public static final int MAX_STATEMENT_CHARS = 8_000;
     public static final int MAX_SOURCE_CHARS = 20_000;
     public static final int MAX_LABEL_CHARS = 64;
-    public static final int MAX_SUMMARY_CHARS = 600;
+    public static final int MAX_SUMMARY_CHARS = 1_200;
     private static final String TRUNCATED_SUFFIX = "\n... [truncated]";
 
     public record Result(
@@ -47,9 +47,18 @@ public final class ComplexityAiAnalyzer {
                 stack, NOT cumulative GC allocation churn; e.g., a HashSet bounded by a fixed alphabet
                 or character set is O(1) space).
                 Do NOT use LaTeX syntax; write Big-O in plain text like O(n), O(n log n), or O(1).
+                Write the "summary" in plain, intuitive, ELI5 language that the learner can repeat
+                out loud in an interview:
+                - Define every variable used in the Big-O formula in everyday terms (e.g., m x n = grid cells, L = word length).
+                - Explain WHY each piece of the Time and Space formulas happens by tying it directly to what the code does (loops, branching choices per step, allocations inside loops, recursion depth).
+                - Format "summary" as short plain-text lines separated by \\n (no markdown bullets/bold, no LaTeX):
+                  Time: <plain-English walkthrough of each term>
+                  Space: <plain-English walkthrough of peak memory / call stack>
+                  Target: <only include this line if time or space differs from the target — 1 simple sentence on what change reaches the target>
+                Keep the entire summary under 900 characters.
                 Reply with ONLY a single valid JSON object (no markdown fences, no extra prose) with
                 these exact fields:
-                {"time":"O(...)","space":"O(...)","timeMatchesTarget":true,"spaceMatchesTarget":true,"summary":"1-2 concise sentences explaining both time and space bounds from the actual code."}
+                {"time":"O(...)","space":"O(...)","timeMatchesTarget":true,"spaceMatchesTarget":true,"summary":"Time: ...\\nSpace: ..."}
 
                 ## Exercise
                 Title: %s

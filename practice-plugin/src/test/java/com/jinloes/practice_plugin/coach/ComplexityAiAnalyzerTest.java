@@ -20,7 +20,9 @@ class ComplexityAiAnalyzerTest {
                 .contains("Target time: " + exercise.intendedTime())
                 .contains("Target space: " + exercise.intendedSpace())
                 .contains("<learner_code>\nclass Solution { int f() { return 1; } }\n</learner_code>")
-                .contains("NOT cumulative GC allocation churn");
+                .contains("NOT cumulative GC allocation churn")
+                .contains("ELI5 language")
+                .contains("Define every variable");
     }
 
     @Test

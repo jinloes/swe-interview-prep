@@ -55,7 +55,9 @@ final class HtmlPageView implements PageView {
                         .append(MarkdownHtml.inline(ai.space()))
                         .append("</p>");
                 if (!ai.summary().isBlank()) {
-                    out.append("<p>").append(MarkdownHtml.inline(ai.summary())).append("</p>");
+                    out.append("<p>")
+                            .append(MarkdownHtml.inline(ai.summary()).replace("\n", "<br>"))
+                            .append("</p>");
                 }
             } else if ("loading".equals(ai.status())) {
                 out.append("<p>Analyzing Big-O complexity with AI...</p>");

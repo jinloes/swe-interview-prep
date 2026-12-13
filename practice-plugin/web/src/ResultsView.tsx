@@ -236,7 +236,11 @@ function AiComplexitySection({ ai }: { ai: AiComplexity }) {
       {(ai.summary || ai.model) && (
         <Paper withBorder p="sm" radius="sm">
           <Stack gap={4}>
-            {ai.summary && <Text size="sm">{ai.summary}</Text>}
+            {ai.summary && (
+              <Text size="sm" style={{ whiteSpace: 'pre-line' }}>
+                {ai.summary}
+              </Text>
+            )}
             {ai.model && (
               <Text size="xs" c="dimmed">
                 Derived by AI ({ai.model}) from your current solution.
