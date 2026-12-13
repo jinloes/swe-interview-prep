@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -22,6 +23,7 @@ import {
   IconSparkles,
 } from '@tabler/icons-react';
 import { send } from './bridge';
+import { StatusRegion } from './StatusRegion';
 import type { AiComplexity, Results } from './types';
 
 type ScalingSample = {
@@ -63,15 +65,89 @@ type ParsedOutput = {
   unstructured: string;
 };
 
+function formatResultsReady(results: Results, summaryLine: string): string {
+  const combined = `${results.banner} ${summaryLine}`;
+  const failedFraction = combined.match(/(\d+)\s*(?:of|\/)\s*(\d+)\s*(?:[\w-]+\s+)*failed/i);
+  if (failedFraction) {
+    return `Results ready: ${failedFraction[1]} of ${failedFraction[2]} failed`;
+  }
+  const passedFraction = combined.match(/(\d+)\s*(?:of|\/)\s*(\d+)\s*(?:[\w-]+\s+)*passed/i);
+  if (passedFraction) {
+    return `Results ready: ${passedFraction[1]} of ${passedFraction[2]} passed`;
+  }
+  if (results.tone === 'passed') {
+    const bareFraction = combined.match(/(\d+)\s*(?:of|\/)\s*(\d+)/i);
+    if (bareFraction) {
+      return `Results ready: ${bareFraction[1]} of ${bareFraction[2]} passed`;
+    }
+  }
+  if (summaryLine) {
+    return `Results ready: ${summaryLine}`;
+  }
+  return results.banner ? `Results ready: ${results.banner}` : 'Results ready';
+}
+
 export function ResultsView({ results }: { results: Results }) {
   const parsed = parseOutput(results.output);
   const accentColor = toneColor(results.tone);
   const isEmpty = !results.banner && !results.output.trim();
   const isNotChecked = results.tone === 'idle' && !results.output.trim();
+  const isRunning =
+    results.tone === 'running' ||
+    (results.tone === 'stale' && results.banner.startsWith('Running...'));
+  const aiStatus = results.aiComplexity?.status ?? 'none';
+
+  const attemptKey = results.attemptId ?? '';
+  const [statusMessage, setStatusMessage] = useState(() => {
+    if (isRunning) {
+      return 'Running examples…';
+    }
+    if (aiStatus === 'loading') {
+      return 'Analyzing complexity…';
+    }
+    return '';
+  });
+  const prevAttemptIdRef = useRef(attemptKey);
+  const prevRunningRef = useRef(isRunning);
+  const prevAiStatusRef = useRef(aiStatus);
+
+  useEffect(() => {
+    if (attemptKey !== prevAttemptIdRef.current) {
+      prevAttemptIdRef.current = attemptKey;
+      prevRunningRef.current = isRunning;
+      prevAiStatusRef.current = aiStatus;
+      setStatusMessage(
+        isRunning ? 'Running examples…' : aiStatus === 'loading' ? 'Analyzing complexity…' : '',
+      );
+      return;
+    }
+    if (isRunning) {
+      setStatusMessage('Running examples…');
+    } else if (results.tone === 'idle') {
+      setStatusMessage('');
+    } else if (prevRunningRef.current) {
+      setStatusMessage(formatResultsReady(results, parsed.summaryLine));
+    } else if (aiStatus === 'loading') {
+      setStatusMessage('Analyzing complexity…');
+    } else if (prevAiStatusRef.current === 'loading') {
+      if (aiStatus === 'ready') {
+        setStatusMessage('Complexity analysis ready');
+      } else if (aiStatus === 'error') {
+        setStatusMessage('Complexity analysis unavailable');
+      } else {
+        setStatusMessage('');
+      }
+    } else if (aiStatus === 'none' && prevAiStatusRef.current !== 'none') {
+      setStatusMessage('');
+    }
+    prevRunningRef.current = isRunning;
+    prevAiStatusRef.current = aiStatus;
+  }, [attemptKey, isRunning, results.tone, results.banner, parsed.summaryLine, aiStatus]);
 
   if (isEmpty) {
     return (
       <Stack gap="sm" align="flex-start" maw={720}>
+        <StatusRegion message={statusMessage} />
         <Text size="sm" c="dimmed">
           Select an exercise to view check results.
         </Text>
@@ -83,6 +159,7 @@ export function ResultsView({ results }: { results: Results }) {
 
   return (
     <Stack gap="md" maw={760}>
+      <StatusRegion message={statusMessage} />
       <Paper
         withBorder
         p="md"
@@ -152,7 +229,9 @@ export function ResultsView({ results }: { results: Results }) {
         </Paper>
       )}
 
-      {results.aiComplexity && <AiComplexitySection ai={results.aiComplexity} />}
+      {results.aiComplexity && (
+        <AiComplexitySection ai={results.aiComplexity} stale={results.stale} />
+      )}
 
       {parsed.scaling && <ScalingSection scaling={parsed.scaling} />}
 
@@ -178,7 +257,7 @@ export function ResultsView({ results }: { results: Results }) {
   );
 }
 
-function AiComplexitySection({ ai }: { ai: AiComplexity }) {
+function AiComplexitySection({ ai, stale }: { ai: AiComplexity; stale: boolean }) {
   if (ai.status === 'loading') {
     return (
       <Paper withBorder p="sm" radius="sm" style={{ contain: 'layout paint' }}>
@@ -198,13 +277,24 @@ function AiComplexitySection({ ai }: { ai: AiComplexity }) {
           <Text size="xs" c="dimmed">
             AI Big-O analysis unavailable: {ai.error || 'Request failed.'}
           </Text>
-          <Button
-            size="compact-xs"
-            variant="subtle"
-            onClick={() => send({ type: 'coachSettings' })}
-          >
-            AI Coach Settings
-          </Button>
+          <Group gap="xs">
+            {!stale && (
+              <Button
+                size="compact-xs"
+                variant="light"
+                onClick={() => send({ type: 'aiRetry' })}
+              >
+                Retry
+              </Button>
+            )}
+            <Button
+              size="compact-xs"
+              variant="subtle"
+              onClick={() => send({ type: 'coachSettings' })}
+            >
+              AI Coach Settings
+            </Button>
+          </Group>
         </Group>
       </Paper>
     );

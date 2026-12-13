@@ -13,20 +13,88 @@ import {
 } from '@mantine/core';
 import { send } from './bridge';
 import { Markdown } from './common';
+import { StatusRegion } from './StatusRegion';
 import type { Coach } from './types';
 
 const MAX_FOLLOW_UP_CHARS = 2000;
 
 export function CoachView({ coach }: { coach: Coach }) {
   const [draft, setDraft] = useState('');
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(() => (coach.running ? 'Coach is responding…' : ''));
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const keepButtonRef = useRef<HTMLButtonElement | null>(null);
+  const clearButtonRef = useRef<HTMLButtonElement | null>(null);
+  const assistantTurns = coach.turns.filter((turn) => turn.role === 'assistant');
+  const assistantTurnCount = assistantTurns.length;
+  const lastAssistantTurn = assistantTurns.length > 0 ? assistantTurns[assistantTurns.length - 1] : null;
+  const lastAssistantKey = lastAssistantTurn
+    ? `${lastAssistantTurn.createdAt}\0${lastAssistantTurn.markdown}`
+    : null;
+  const prevRunningRef = useRef(coach.running);
+  const runningStartAssistantRef = useRef<{ count: number; lastKey: string | null } | null>(
+    coach.running ? { count: assistantTurnCount, lastKey: lastAssistantKey } : null,
+  );
+  const restoreClearFocusRef = useRef(false);
   const hasChecked = coach.hasChecked ?? coach.unlocked;
   const canAsk = coach.unlocked && !coach.running;
   const canAskPostCheck = canAsk && hasChecked;
+  const canClear = coach.unlocked && (coach.turns.length > 0 || coach.running);
   const trimmedDraft = draft.trim();
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+    setConfirmClear(false);
+    setStatusMessage(coach.running ? 'Coach is responding…' : '');
+    prevRunningRef.current = coach.running;
+    runningStartAssistantRef.current = coach.running
+      ? { count: assistantTurnCount, lastKey: lastAssistantKey }
+      : null;
+  }, [coach.exerciseId, coach.attemptId]);
+
+  useEffect(() => {
+    if (!canClear) {
+      setConfirmClear(false);
+    }
+  }, [canClear]);
+
+  useEffect(() => {
+    if (coach.running) {
+      if (!prevRunningRef.current) {
+        runningStartAssistantRef.current = { count: assistantTurnCount, lastKey: lastAssistantKey };
+        setConfirmClear(false);
+      }
+      setStatusMessage('Coach is responding…');
+    } else if (prevRunningRef.current) {
+      const start = runningStartAssistantRef.current;
+      runningStartAssistantRef.current = null;
+      const hasNewReply =
+        !coach.error &&
+        start !== null &&
+        (assistantTurnCount > start.count ||
+          (lastAssistantKey !== null && lastAssistantKey !== start.lastKey));
+      setStatusMessage(hasNewReply ? 'Coach replied' : '');
+    }
+    prevRunningRef.current = coach.running;
+  }, [coach.running, coach.error, assistantTurnCount, lastAssistantKey]);
+
+  useEffect(() => {
+    if (confirmClear) {
+      keepButtonRef.current?.focus();
+    } else if (restoreClearFocusRef.current) {
+      restoreClearFocusRef.current = false;
+      clearButtonRef.current?.focus();
+    }
+  }, [confirmClear]);
+
+  useEffect(() => {
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    messagesEndRef.current?.scrollIntoView?.({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'end',
+    });
   }, [coach.turns.length, coach.running, coach.error]);
 
   function submitFollowUp() {
@@ -65,14 +133,46 @@ export function CoachView({ coach }: { coach: Coach }) {
               >
                 Settings
               </Button>
-              <Button
-                size="xs"
-                variant="default"
-                disabled={!coach.unlocked || (coach.turns.length === 0 && !coach.running)}
-                onClick={() => send({ type: 'coachClear' })}
-              >
-                Clear chat
-              </Button>
+              {confirmClear && canClear ? (
+                <Group gap="xs" wrap="wrap" align="center">
+                  <Text size="xs" c="dimmed">
+                    Clear this conversation?
+                  </Text>
+                  <Button
+                    size="xs"
+                    variant="light"
+                    color="red"
+                    disabled={!canClear}
+                    onClick={() => {
+                      setConfirmClear(false);
+                      send({ type: 'coachClear' });
+                    }}
+                  >
+                    Clear Chat
+                  </Button>
+                  <Button
+                    ref={keepButtonRef}
+                    size="xs"
+                    variant="default"
+                    onClick={() => {
+                      restoreClearFocusRef.current = true;
+                      setConfirmClear(false);
+                    }}
+                  >
+                    Keep
+                  </Button>
+                </Group>
+              ) : (
+                <Button
+                  ref={clearButtonRef}
+                  size="xs"
+                  variant="default"
+                  disabled={!canClear}
+                  onClick={() => setConfirmClear(true)}
+                >
+                  Clear chat
+                </Button>
+              )}
             </Group>
           </Group>
 
@@ -204,6 +304,7 @@ export function CoachView({ coach }: { coach: Coach }) {
         <Stack gap="xs">
           <Textarea
             aria-label="Follow-up question"
+            description="⌘/Ctrl+Enter to send"
             placeholder={
               coach.unlocked
                 ? hasChecked
@@ -237,6 +338,7 @@ export function CoachView({ coach }: { coach: Coach }) {
           </Group>
         </Stack>
       </div>
+      <StatusRegion message={statusMessage} />
     </div>
   );
 }

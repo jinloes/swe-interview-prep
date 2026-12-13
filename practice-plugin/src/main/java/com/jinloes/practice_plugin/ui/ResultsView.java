@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 final class ResultsView {
     private final PageView view;
 
+    private String attemptId = "";
     private String tone = "idle";
     private String banner = "";
     private String checkedAt = "";
@@ -97,6 +98,7 @@ final class ResultsView {
     void clear() {
         displayedResult = false;
         stale = false;
+        attemptId = "";
         tone = "idle";
         banner = "";
         checkedAt = "";
@@ -109,6 +111,12 @@ final class ResultsView {
 
     /** Shows the saved result of the attempt's last full check. */
     void showEntry(ManagedPracticeProgress.Entry entry) {
+        showEntry(attemptId, entry);
+    }
+
+    /** Shows the saved result of the named attempt's last full check. */
+    void showEntry(String attemptId, ManagedPracticeProgress.Entry entry) {
+        this.attemptId = nonBlank(attemptId);
         displayedResult = !entry.checkedFingerprint.isEmpty();
         stale = false;
         staleReason = "";
@@ -313,6 +321,7 @@ final class ResultsView {
 
     private void render() {
         view.show(new PracticePage.Results(
-                tone, banner, checkedAt, lastPassedAt, stale, staleReason, askCoachEnabled, output, aiComplexity));
+                attemptId, tone, banner, checkedAt, lastPassedAt, stale, staleReason, askCoachEnabled, output,
+                aiComplexity));
     }
 }

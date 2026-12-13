@@ -24,22 +24,27 @@ Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
 
 - `index.html` / `src/main.tsx` / `src/App.tsx` (`ProblemView.tsx`,
   `FeedbackView.tsx`, `GuideView.tsx`, `InterviewTimer.tsx`,
-  `ReadinessPanel.tsx`) — the tool window with readiness summary, collapsible
-  per-dimension rubric readiness panel, `Surprise me` random problem picker,
-  search/track/difficulty/status (`Needs retry`) filters, 12 concept guides with
+  `ReadinessPanel.tsx`) — the tool window with a 16px root font floor,
+  readiness summary, collapsible per-dimension rubric readiness panel,
+  `Surprise me` random problem picker, search/track/difficulty/status
+  (`Needs retry`) filters with one-step `Reset filters`, 12 concept guides with
   contextual problem links, ambiguous-prompt scoping mode, wall-clock 45-minute
-  timer, level-calibrated 5-point pre-review checklist, attempt rename/delete,
-  review-over-review score deltas, and interactive follow-up probe input.
+  timer with polite live-region announcements, level-calibrated 5-point
+  pre-review checklist, attempt rename/delete, visible disabled-control
+  explanations, review-over-review score deltas, live review status
+  announcements, and interactive follow-up probe input.
   `src/types.ts` mirrors `PageState` and `PageEvent`; change them together.
 - `editor.html` / `src/editor/main.tsx` / `src/editor/saveTracker.ts` /
   `src/editor/stencils.ts` — the Excalidraw editor with preloaded offline
-  system-design stencils and its `designLoad`, `designFlush(seq)`,
+  system-design stencils, live autosave status indicator (`Saving…` / `All
+  changes saved`), and its `designLoad`, `designFlush(seq)`,
   `designSaveResult(seq, error)`, and `designTheme` bridge.
 
 The Gradle `webUi` task runs `npm run build` with Gradle-managed Node into
 `build/web/`, which `processResources` copies to `/web` in the jar, and
 `webTest` runs the Vitest frontend unit suite (`App.test.tsx`,
-`InterviewTimer.test.tsx`, `ReadinessPanel.test.tsx`, `saveTracker.test.ts`). Any new file type the build emits must have its
+`InterviewTimer.test.tsx`, `ReadinessPanel.test.tsx`, `saveTracker.test.ts`,
+`editor/main.test.tsx`). Any new file type the build emits must have its
 extension added to `WebAssets`, and file names must match its safe-path pattern.
 For page-only work, run `npm run dev` in `web/`; `src/sample.ts` provides sample
 state.

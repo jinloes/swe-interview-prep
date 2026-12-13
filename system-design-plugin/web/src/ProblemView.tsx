@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -14,6 +14,7 @@ import {
   TextInput,
   Title,
   Typography,
+  VisuallyHidden,
 } from '@mantine/core';
 import { send } from './bridge';
 import { FeedbackView } from './FeedbackView';
@@ -97,6 +98,49 @@ export function ProblemView({
   const [renaming, setRenaming] = useState(false);
   const [draftLabel, setDraftLabel] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [reviewStatus, setReviewStatus] = useState(() =>
+    state.running ? 'Interviewer is reviewing your design…' : '',
+  );
+  const prevRunningRef = useRef(state.running);
+  const runningStartReviewRef = useRef<{
+    attempt: string;
+    count: number;
+    latestCreatedAt: string;
+  } | null>(
+    state.running
+      ? {
+          attempt,
+          count: state.reviews.length,
+          latestCreatedAt: state.reviews[0]?.createdAt ?? '',
+        }
+      : null,
+  );
+  const feedbackReasonId = useId();
+  const latestReviewCreatedAt = state.reviews[0]?.createdAt ?? '';
+
+  useEffect(() => {
+    if (state.running) {
+      if (!prevRunningRef.current) {
+        runningStartReviewRef.current = {
+          attempt,
+          count: state.reviews.length,
+          latestCreatedAt: latestReviewCreatedAt,
+        };
+      }
+      setReviewStatus('Interviewer is reviewing your design…');
+    } else if (prevRunningRef.current) {
+      const start = runningStartReviewRef.current;
+      runningStartReviewRef.current = null;
+      const hasNewReview = Boolean(
+        start &&
+          attempt === start.attempt &&
+          state.reviews.length > 0 &&
+          (state.reviews.length !== start.count || latestReviewCreatedAt !== start.latestCreatedAt),
+      );
+      setReviewStatus(hasNewReview ? 'Feedback ready' : '');
+    }
+    prevRunningRef.current = state.running;
+  }, [state.running, attempt, state.reviews.length, latestReviewCreatedAt]);
 
   if (trackedAttempt !== attempt) {
     setTrackedAttempt(attempt);
@@ -107,6 +151,7 @@ export function ProblemView({
       setRenaming(false);
       setDraftLabel('');
       setConfirmDelete(false);
+      setReviewStatus('');
     }
   }
 
@@ -335,24 +380,45 @@ export function ProblemView({
         )}
       </Stack>
 
-      <Group gap="xs">
-        {state.running ? (
-          <>
-            <Loader size="xs" />
-            <Text size="sm">The interviewer is reviewing your design…</Text>
-            <Button size="xs" variant="default" onClick={() => send({ type: 'cancelFeedback' })}>
-              Cancel
+      <Stack gap={4}>
+        <Group gap="xs">
+          {state.running ? (
+            <>
+              <Loader size="xs" />
+              <Text size="sm">The interviewer is reviewing your design…</Text>
+              <Button size="xs" variant="default" onClick={() => send({ type: 'cancelFeedback' })}>
+                Cancel
+              </Button>
+            </>
+          ) : (
+            <Button
+              size="xs"
+              disabled={attempt === ''}
+              aria-describedby={attempt === '' ? feedbackReasonId : undefined}
+              onClick={() => send({ type: 'requestFeedback', id: attempt })}
+            >
+              {`Get feedback (${state.targetLevel})`}
             </Button>
-          </>
-        ) : (
-          <Button size="xs" disabled={attempt === ''} onClick={() => send({ type: 'requestFeedback', id: attempt })}>
-            {`Get feedback (${state.targetLevel})`}
+          )}
+          <Button size="xs" variant="subtle" onClick={() => send({ type: 'openSettings' })}>
+            Interviewer settings
           </Button>
+        </Group>
+        {!state.running && attempt === '' && (
+          <Text size="xs" c="dimmed" id={feedbackReasonId}>
+            Create an attempt to get feedback
+          </Text>
         )}
-        <Button size="xs" variant="subtle" onClick={() => send({ type: 'openSettings' })}>
-          Interviewer settings
-        </Button>
-      </Group>
+        <VisuallyHidden
+          component="div"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          aria-label="Review status"
+        >
+          {reviewStatus}
+        </VisuallyHidden>
+      </Stack>
 
       {state.error !== '' && (
         <Alert color="red" title="Something went wrong" style={{ whiteSpace: 'pre-wrap' }}>

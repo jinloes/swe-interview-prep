@@ -240,6 +240,7 @@ final class PageJson {
     private static JsonObject resultsPage(PracticePage.Results source) {
         JsonObject page = kind("results");
         JsonObject results = new JsonObject();
+        results.addProperty("attemptId", source.attemptId());
         results.addProperty("tone", source.tone());
         results.addProperty("banner", source.banner());
         results.addProperty("checkedAt", source.checkedAt());

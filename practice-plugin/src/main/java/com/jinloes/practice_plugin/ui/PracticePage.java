@@ -127,6 +127,7 @@ sealed interface PracticePage {
 
     /** The Results tab state: verdict, timestamps, staleness, raw output, AI Big-O, and AI Coach unlock state. */
     record Results(
+            String attemptId,
             String tone,
             String banner,
             String checkedAt,
@@ -137,6 +138,7 @@ sealed interface PracticePage {
             String output,
             AiComplexity aiComplexity) implements PracticePage {
         public Results {
+            attemptId = Objects.requireNonNullElse(attemptId, "");
             tone = Objects.requireNonNullElse(tone, "idle");
             banner = Objects.requireNonNullElse(banner, "");
             checkedAt = Objects.requireNonNullElse(checkedAt, "");
@@ -153,8 +155,21 @@ sealed interface PracticePage {
                 boolean stale,
                 String staleReason,
                 boolean askCoachEnabled,
+                String output,
+                AiComplexity aiComplexity) {
+            this("", tone, banner, checkedAt, lastPassedAt, stale, staleReason, askCoachEnabled, output, aiComplexity);
+        }
+
+        Results(
+                String tone,
+                String banner,
+                String checkedAt,
+                String lastPassedAt,
+                boolean stale,
+                String staleReason,
+                boolean askCoachEnabled,
                 String output) {
-            this(tone, banner, checkedAt, lastPassedAt, stale, staleReason, askCoachEnabled, output, null);
+            this("", tone, banner, checkedAt, lastPassedAt, stale, staleReason, askCoachEnabled, output, null);
         }
 
         @Override

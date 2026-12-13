@@ -5,6 +5,13 @@ export type SaveState = {
   error: string;
 };
 
+export function saveStatusLabel(state: SaveState): string {
+  if (state.error !== '') {
+    return '';
+  }
+  return state.dirty ? 'Saving…' : 'All changes saved';
+}
+
 /**
  * Tracks in-flight Excalidraw scene saves by monotonic sequence number so overlapping debounced/flushed
  * saves and rejected payloads never clear a newer error banner or mark an unsaved scene clean.
@@ -99,7 +106,7 @@ export class SaveTracker {
     }
   }
 
-  private state(): SaveState {
+  state(): SaveState {
     return { dirty: this.dirty, error: this.error };
   }
 }

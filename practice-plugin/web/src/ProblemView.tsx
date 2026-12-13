@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Accordion, Badge, Button, Code, Group, NavLink, Paper, Stack, Text, ThemeIcon, Title, Tooltip } from '@mantine/core';
 import { IconCheck, IconCircle, IconCircleCheckFilled } from '@tabler/icons-react';
 import { send } from './bridge';
 import { DifficultyBadge, Markdown, Memberships, SectionLabel } from './common';
+import { StatusRegion } from './StatusRegion';
 import type { Problem } from './types';
 
 export function ProblemView({ problem }: { problem: Problem | null }) {
   const [copied, setCopied] = useState(false);
   const [easierTopic, setEasierTopic] = useState<string>('All');
   const copyTimer = useRef<number | null>(null);
+  const runExamplesReasonId = useId();
+  const runSampleReasonId = useId();
 
   useEffect(() => () => {
     if (copyTimer.current !== null) {
@@ -67,23 +70,27 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
             ? `Interview-accepted: ${problem.acceptedTime} time, ${problem.acceptedSpace} space · Optimal: ${problem.intendedTime} time, ${problem.intendedSpace} space`
             : `Target: ${problem.intendedTime} time, ${problem.intendedSpace} space`}
         </Text>
-        <Group gap="xs" mt={4}>
-          <Button size="sm" onClick={() => send({ type: 'startOrOpen' })}>
-            {problem.hasAttempt ? 'Open Solution.java' : 'Start Attempt'}
-          </Button>
-          <Tooltip label={runDisabledReason} disabled={problem.canRunExamples}>
-            <span style={{ display: 'inline-block' }}>
-              <Button
-                size="sm"
-                variant="default"
-                disabled={!problem.canRunExamples}
-                onClick={() => send({ type: 'runExamples' })}
-              >
-                Run Examples
-              </Button>
-            </span>
-          </Tooltip>
-        </Group>
+        <Stack gap={4} mt={4}>
+          <Group gap="xs">
+            <Button size="sm" onClick={() => send({ type: 'startOrOpen' })}>
+              {problem.hasAttempt ? 'Open Solution.java' : 'Start Attempt'}
+            </Button>
+            <Button
+              size="sm"
+              variant="default"
+              disabled={!problem.canRunExamples}
+              aria-describedby={!problem.canRunExamples ? runExamplesReasonId : undefined}
+              onClick={() => send({ type: 'runExamples' })}
+            >
+              Run Examples
+            </Button>
+          </Group>
+          {!problem.canRunExamples && (
+            <Text size="xs" c="dimmed" id={runExamplesReasonId}>
+              {runDisabledReason}
+            </Text>
+          )}
+        </Stack>
       </Stack>
 
       <Markdown content={problem.statement} />
@@ -153,28 +160,32 @@ export function ProblemView({ problem }: { problem: Problem | null }) {
                 >
                   Copy sample input
                 </Button>
-                <Tooltip label={runDisabledReason} disabled={problem.canRunExamples}>
-                  <span style={{ display: 'inline-block' }}>
-                    <Button
-                      size="sm"
-                      variant="light"
-                      disabled={!problem.canRunExamples}
-                      onClick={() => send({ type: 'runSample' })}
-                    >
-                      Run sample
-                    </Button>
-                  </span>
-                </Tooltip>
+                <Button
+                  size="sm"
+                  variant="light"
+                  disabled={!problem.canRunExamples}
+                  aria-describedby={!problem.canRunExamples ? runSampleReasonId : undefined}
+                  onClick={() => send({ type: 'runSample' })}
+                >
+                  Run sample
+                </Button>
                 {copied && (
                   <Text size="sm" c="teal">
                     Copied
                   </Text>
                 )}
               </Group>
+              {!problem.canRunExamples && (
+                <Text size="xs" c="dimmed" id={runSampleReasonId}>
+                  {runDisabledReason}
+                </Text>
+              )}
             </Stack>
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>
+
+      <StatusRegion message={copied ? 'Copied to clipboard' : ''} />
 
       {easierAll.length > 0 && (
         <Stack gap={4}>

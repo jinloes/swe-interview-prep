@@ -45,6 +45,8 @@ class PageEventTest {
                 .isEqualTo(new PageEvent(PageEvent.Type.COACH_CLEAR, ""));
         assertThat(PageEvent.parse("{\"type\":\"coachSettings\"}"))
                 .isEqualTo(new PageEvent(PageEvent.Type.COACH_SETTINGS, ""));
+        assertThat(PageEvent.parse("{\"type\":\"aiRetry\"}"))
+                .isEqualTo(new PageEvent(PageEvent.Type.AI_RETRY, ""));
     }
 
     @Test

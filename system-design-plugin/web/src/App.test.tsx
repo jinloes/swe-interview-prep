@@ -1,7 +1,7 @@
 import { act, render as renderDom, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { App } from './App';
+import { App, rootFontSizePx } from './App';
 import { render as renderBridge } from './bridge';
 import { formatClock, phaseForElapsedSeconds } from './InterviewTimer';
 import { selfCheckItemsForLevel } from './ProblemView';
@@ -431,5 +431,143 @@ describe('App and InterviewTimer', () => {
     const afterSort = screen.getAllByRole('listitem').map((el) => el.textContent);
     expect(afterSort[0]).toContain('Social News Feed');
     expect(afterSort[1]).toContain('Link Shortening Service');
+  });
+
+  it('floors root font size at 16px while scaling larger IDE fonts', () => {
+    expect(rootFontSizePx(12)).toBe(16);
+    expect(rootFontSizePx(13)).toBe(16);
+    expect(rootFontSizePx(18)).toBe(20);
+
+    renderDom(<App />);
+    act(() => renderBridge(makeState()));
+    expect(document.documentElement.style.fontSize).toBe('16px');
+
+    act(() =>
+      renderBridge(
+        makeState({
+          theme: {
+            ...makeState().theme,
+            fontSize: 18,
+          },
+        }),
+      ),
+    );
+    expect(document.documentElement.style.fontSize).toBe('20px');
+  });
+
+  it('explains disabled sort and feedback controls, resets empty filter states, and announces review status', async () => {
+    const user = userEvent.setup();
+    renderDom(<App />);
+    const base = makeState();
+    act(() =>
+      renderBridge(
+        makeState({
+          selected: {
+            ...base.selected!,
+            attempts: [],
+            selectedAttempt: '',
+          },
+          reviews: [],
+          feedback: null,
+        }),
+      ),
+    );
+
+    const sortInput = screen.getByRole('combobox', { name: 'Sort order' });
+    expect(sortInput).toBeDisabled();
+    expect(sortInput).toHaveAccessibleDescription('Select a company track to sort by recency');
+    const sortDescription = screen.getByText('Select a company track to sort by recency');
+    expect(sortDescription).toBeVisible();
+    expect(sortInput.compareDocumentPosition(sortDescription) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(sortDescription).toHaveStyle({ fontSize: 'var(--mantine-font-size-xs)' });
+
+    const feedbackButton = screen.getByRole('button', { name: 'Get feedback (Senior)' });
+    expect(feedbackButton).toBeDisabled();
+    expect(feedbackButton).toHaveAccessibleDescription('Create an attempt to get feedback');
+
+    // Filtering to zero results exposes Reset filters, which restores the list and focuses search.
+    const searchInput = screen.getByLabelText('Search problems');
+    await user.type(searchInput, 'no-such-problem-xyz');
+    expect(screen.getByText('No problems match the current filters.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reset filters' }));
+    expect(searchInput).toHaveValue('');
+    expect(searchInput).toHaveFocus();
+    expect(screen.getByText('Social News Feed')).toBeInTheDocument();
+
+    // Review cancellation clears status without falsely announcing Feedback ready.
+    const startedState = makeState({ running: true });
+    act(() => renderBridge(startedState));
+    expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent(
+      'Interviewer is reviewing your design…',
+    );
+    act(() => renderBridge({ ...startedState, running: false }));
+    expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent('');
+
+    // Completed review with a newly persisted review announces Feedback ready.
+    act(() => renderBridge(makeState({ running: true })));
+    expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent(
+      'Interviewer is reviewing your design…',
+    );
+    const completedReview = {
+      ...makeState().reviews[0],
+      createdAt: '2026-01-15T10:35:00Z',
+    };
+    act(() =>
+      renderBridge(
+        makeState({
+          running: false,
+          reviews: [completedReview, ...makeState().reviews],
+          feedback: completedReview,
+        }),
+      ),
+    );
+    expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent('Feedback ready');
+
+    // Completed review still announces Feedback ready even when an unrelated error banner is retained.
+    act(() =>
+      renderBridge(
+        makeState({
+          running: true,
+          error: 'Could not export diagram.',
+          reviews: [completedReview, ...makeState().reviews],
+          feedback: completedReview,
+        }),
+      ),
+    );
+    const secondCompletedReview = {
+      ...makeState().reviews[0],
+      createdAt: '2026-01-15T10:40:00Z',
+    };
+    act(() =>
+      renderBridge(
+        makeState({
+          running: false,
+          error: 'Could not export diagram.',
+          reviews: [secondCompletedReview, completedReview, ...makeState().reviews],
+          feedback: secondCompletedReview,
+        }),
+      ),
+    );
+    expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent('Feedback ready');
+
+    // Switching to another unreviewed attempt clears stale Feedback ready status text.
+    act(() =>
+      renderBridge(
+        makeState({
+          selected: {
+            ...base.selected!,
+            attempts: [
+              { id: 'url-shortener-a1', label: 'Attempt 1', customLabel: '' },
+              { id: 'url-shortener-a2', label: 'Attempt 2', customLabel: '' },
+            ],
+            selectedAttempt: 'url-shortener-a2',
+          },
+          running: false,
+          reviews: [],
+          feedback: null,
+        }),
+      ),
+    );
+    expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent('');
   });
 });

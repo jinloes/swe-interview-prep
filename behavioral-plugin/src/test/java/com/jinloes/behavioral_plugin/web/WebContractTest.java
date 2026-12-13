@@ -7,8 +7,13 @@ import com.jinloes.behavioral_plugin.catalog.QuestionCatalog.Question;
 import com.jinloes.behavioral_plugin.interview.InterviewFeedback;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -90,5 +95,67 @@ class WebContractTest {
         assertThat(PageEvent.parse("not json")).isEmpty();
         assertThat(PageEvent.parse("")).isEmpty();
         assertThat(PageEvent.parse(null)).isEmpty();
+    }
+
+    @Test
+    void webAssetsExposeAccessibleControlsThemeTokensAndSafeFlows() throws IOException {
+        String html = readResource("/web/index.html");
+        String css = readResource("/web/styles.css");
+        String js = readResource("/web/app.js");
+
+        assertThat(html).contains("id=\"status\"", "role=\"status\"", "aria-live=\"polite\"", "Loading…");
+
+        assertThat(css)
+                .contains(":focus-visible")
+                .contains(".q-item:focus-visible")
+                .contains("outline-offset: -2px")
+                .contains("[data-theme=\"light\"]")
+                .contains("[data-theme=\"dark\"]")
+                .contains("--verdict-fg")
+                .contains("background: var(--bg)")
+                .doesNotContain("#22c55e")
+                .doesNotContain("#eab308")
+                .doesNotContain("#ef4444");
+
+        String rootBlock = cssRuleBlock(css, ":root");
+        assertThat(rootBlock).containsPattern("--bg\\s*:\\s*transparent\\s*;");
+
+        String verdictBlock = cssRuleBlock(css, "\\.badge-verdict");
+        assertThat(verdictBlock)
+                .contains("var(--bg)")
+                .containsPattern("(?<![\\w-])color\\s*:\\s*var\\(--verdict-fg\\)\\s*;")
+                .doesNotContainPattern("(?<![\\w-])color\\s*:\\s*var\\(--accent\\)");
+        assertThat(cssRuleBlock(css, "\\.badge-high")).contains("var(--bg)");
+        assertThat(cssRuleBlock(css, "\\.badge-medium")).contains("var(--bg)");
+        assertThat(cssRuleBlock(css, "\\.badge-low")).contains("var(--bg)");
+
+        assertThat(js)
+                .contains("Delete this story draft and its feedback?")
+                .contains("Delete Story")
+                .contains("Keep Story")
+                .contains("Search questions")
+                .contains("Story draft")
+                .contains("Follow-up answer")
+                .contains("Select a company track to sort by recency")
+                .contains("Reset filters")
+                .contains("Reset Timer")
+                .contains("Time's up")
+                .contains("data-focus-key")
+                .contains("restoreFocusState")
+                .contains("pendingFollowUp")
+                .contains("role: 'alert'");
+    }
+
+    private static String cssRuleBlock(String css, String selectorRegex) {
+        Matcher matcher = Pattern.compile(selectorRegex + "\\s*\\{([^}]*)\\}").matcher(css);
+        assertThat(matcher.find()).as("CSS rule block for %s", selectorRegex).isTrue();
+        return matcher.group(1);
+    }
+
+    private static String readResource(String path) throws IOException {
+        try (InputStream stream = WebContractTest.class.getResourceAsStream(path)) {
+            assertThat(stream).as("resource %s", path).isNotNull();
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 }

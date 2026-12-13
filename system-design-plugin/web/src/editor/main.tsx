@@ -12,7 +12,7 @@ import {
 } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import type { EditorMessage } from '../types';
-import { SaveTracker } from './saveTracker';
+import { saveStatusLabel, SaveTracker, type SaveState } from './saveTracker';
 import { systemDesignStencils } from './stencils';
 
 declare global {
@@ -54,10 +54,10 @@ function content(scene: string): string {
   return JSON.stringify([parsed.elements ?? [], parsed.files ?? {}]);
 }
 
-function Editor() {
+export function Editor() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [dark, setDark] = useState(false);
-  const [error, setError] = useState('');
+  const [saveState, setSaveState] = useState<SaveState>({ dirty: false, error: '' });
   const api = useRef<ExcalidrawImperativeAPI | null>(null);
   const tracker = useRef(new SaveTracker());
   const timer = useRef<number | undefined>(undefined);
@@ -72,6 +72,7 @@ function Editor() {
     const bytes = serialize(excalidraw);
     const current = signature(excalidraw);
     const command = tracker.current.prepareSave(bytes, current);
+    setSaveState(tracker.current.state());
     if (!command) {
       return;
     }
@@ -90,7 +91,7 @@ function Editor() {
       const data = restore(parsed as Parameters<typeof restore>[0], null, null);
       const normalized = content(serializeAsJSON(data.elements, data.appState, data.files, 'local'));
       const next = tracker.current.reset(scene, normalized, loadError);
-      setError(next.error);
+      setSaveState(next);
       setDark(isDark);
       setLoaded((previous) => ({ key: (previous?.key ?? 0) + 1, data }));
     };
@@ -100,7 +101,7 @@ function Editor() {
     };
     window.designSaveResult = (seq, message) => {
       const next = tracker.current.handleResult(seq, message);
-      setError(next.error);
+      setSaveState(next);
     };
     window.designTheme = setDark;
     // The plugin injects designSend after the page loads, which is usually after this effect runs.
@@ -129,6 +130,7 @@ function Editor() {
     if (!tracker.current.recordChange(current, () => content(serialize(excalidraw)))) {
       return;
     }
+    setSaveState(tracker.current.state());
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(save, SAVE_DELAY_MS);
   }, [save]);
@@ -136,13 +138,22 @@ function Editor() {
   if (!loaded) {
     return null;
   }
+  const statusLabel = saveStatusLabel(saveState);
   return (
-    <div className="editor">
-      {error !== '' && (
+    <div className="editor" data-theme={dark ? 'dark' : 'light'}>
+      {saveState.error !== '' && (
         <div className="save-error" role="alert">
-          {error}
+          {saveState.error}
         </div>
       )}
+      <div
+        className={saveState.error === '' ? 'save-status' : 'save-status save-status--hidden'}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {statusLabel}
+      </div>
       <div className="canvas">
         <Excalidraw
           key={loaded.key}
@@ -178,4 +189,7 @@ function Editor() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<Editor />);
+const rootElement = document.getElementById('root');
+if (rootElement) {
+  createRoot(rootElement).render(<Editor />);
+}

@@ -25,7 +25,8 @@ record PageEvent(Type type, String id) {
         COACH_FOLLOW_UP,
         COACH_CANCEL,
         COACH_CLEAR,
-        COACH_SETTINGS
+        COACH_SETTINGS,
+        AI_RETRY
     }
 
     /** Parses the page's JSON message; throws {@link IllegalArgumentException} when it is malformed. */
@@ -51,6 +52,7 @@ record PageEvent(Type type, String id) {
                 case "coachCancel" -> new PageEvent(Type.COACH_CANCEL, "");
                 case "coachClear" -> new PageEvent(Type.COACH_CLEAR, "");
                 case "coachSettings" -> new PageEvent(Type.COACH_SETTINGS, "");
+                case "aiRetry" -> new PageEvent(Type.AI_RETRY, "");
                 default -> throw new IllegalArgumentException("Unknown page event: " + json);
             };
         } catch (JsonParseException | IllegalStateException | UnsupportedOperationException

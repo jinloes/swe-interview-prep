@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconBulb, IconLock } from '@tabler/icons-react';
 import { send } from './bridge';
@@ -5,6 +6,8 @@ import { Markdown } from './common';
 import type { Hints } from './types';
 
 export function HintsView({ hints }: { hints: Hints }) {
+  const revealReasonId = useId();
+
   if (!hints.exerciseTitle) {
     return (
       <Stack gap="sm" align="flex-start">
@@ -16,6 +19,11 @@ export function HintsView({ hints }: { hints: Hints }) {
   }
 
   const allRevealed = hints.revealedCount >= hints.totalCount;
+  const revealDisabledReason = !hints.hasAttempt
+    ? 'Start or resume an attempt to reveal hints'
+    : allRevealed
+      ? 'All hints for this exercise have been revealed'
+      : undefined;
   const buttonLabel = !hints.hasAttempt
     ? 'Reveal Hint'
     : allRevealed
@@ -59,24 +67,25 @@ export function HintsView({ hints }: { hints: Hints }) {
         </Stack>
       )}
 
-      <Group>
-        <Button
-          size="xs"
-          variant={allRevealed ? 'default' : 'light'}
-          leftSection={<IconBulb size={14} />}
-          disabled={!hints.hasAttempt || allRevealed}
-          title={
-            !hints.hasAttempt
-              ? 'Start or resume an attempt to reveal hints'
-              : allRevealed
-                ? 'All hints for this exercise have been revealed'
-                : undefined
-          }
-          onClick={() => send({ type: 'revealHint' })}
-        >
-          {buttonLabel}
-        </Button>
-      </Group>
+      <Stack gap={4} align="flex-start">
+        <Group>
+          <Button
+            size="xs"
+            variant={allRevealed ? 'default' : 'light'}
+            leftSection={<IconBulb size={14} />}
+            disabled={!hints.hasAttempt || allRevealed}
+            aria-describedby={revealDisabledReason ? revealReasonId : undefined}
+            onClick={() => send({ type: 'revealHint' })}
+          >
+            {buttonLabel}
+          </Button>
+        </Group>
+        {revealDisabledReason && (
+          <Text size="xs" c="dimmed" id={revealReasonId}>
+            {revealDisabledReason}
+          </Text>
+        )}
+      </Stack>
     </Stack>
   );
 }

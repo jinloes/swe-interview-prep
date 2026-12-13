@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Badge,
   Box,
@@ -23,6 +23,20 @@ import type { ProblemItem, RecencyLevel, Theme, TrackItem, TrackRecency } from '
 
 type Tab = 'practice' | 'guides';
 type SortOrder = 'default' | 'recent';
+
+const DEFAULT_QUERY = '';
+const DEFAULT_TRACK = 'all';
+const DEFAULT_DIFFICULTY = 'all';
+const DEFAULT_STATUS = 'all';
+const DEFAULT_SORT: SortOrder = 'default';
+
+/**
+ * Floors the root font size at 16px so Mantine's rem scale stays readable against compact IDE label fonts
+ * (typically 12-13px) while still growing when the user configures a larger IDE font.
+ */
+export function rootFontSizePx(fontSize: number): number {
+  return Math.max(16, Math.round(fontSize + 2));
+}
 
 const PASSING_VERDICTS = new Set(['Strong hire', 'Hire']);
 const RETRY_VERDICTS = new Set(['Lean no hire', 'No hire', '']);
@@ -55,11 +69,12 @@ export function App() {
   const [tab, setTab] = useState<Tab>('practice');
   const [selectedGuideId, setSelectedGuideId] = useState<string>('');
   const [listCollapsed, setListCollapsed] = useState(false);
-  const [query, setQuery] = useState('');
-  const [trackFilter, setTrackFilter] = useState('all');
-  const [difficultyFilter, setDifficultyFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('default');
+  const [query, setQuery] = useState(DEFAULT_QUERY);
+  const [trackFilter, setTrackFilter] = useState(DEFAULT_TRACK);
+  const [difficultyFilter, setDifficultyFilter] = useState(DEFAULT_DIFFICULTY);
+  const [statusFilter, setStatusFilter] = useState(DEFAULT_STATUS);
+  const [sortOrder, setSortOrder] = useState<SortOrder>(DEFAULT_SORT);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const theme = state?.theme;
   const mantine = useMemo(() => (theme ? mantineTheme(theme) : undefined), [theme]);
@@ -67,7 +82,7 @@ export function App() {
 
   useEffect(() => {
     if (theme) {
-      document.documentElement.style.fontSize = `${theme.fontSize}px`;
+      document.documentElement.style.fontSize = `${rootFontSizePx(theme.fontSize)}px`;
     }
   }, [theme]);
 
@@ -112,6 +127,22 @@ export function App() {
     }
     return matched;
   }, [problems, query, trackFilter, difficultyFilter, statusFilter, effectiveSort, activeRecency]);
+
+  const hasActiveFilters =
+    query.trim() !== DEFAULT_QUERY ||
+    trackFilter !== DEFAULT_TRACK ||
+    difficultyFilter !== DEFAULT_DIFFICULTY ||
+    statusFilter !== DEFAULT_STATUS ||
+    sortOrder !== DEFAULT_SORT;
+
+  const resetFilters = () => {
+    setQuery(DEFAULT_QUERY);
+    setTrackFilter(DEFAULT_TRACK);
+    setDifficultyFilter(DEFAULT_DIFFICULTY);
+    setStatusFilter(DEFAULT_STATUS);
+    setSortOrder(DEFAULT_SORT);
+    searchInputRef.current?.focus();
+  };
 
   if (!state || !theme) {
     return null;
@@ -211,13 +242,14 @@ export function App() {
               {showProblemList && (
                 <Stack gap="xs">
                   <TextInput
+                    ref={searchInputRef}
                     aria-label="Search problems"
                     size="xs"
                     placeholder="Search problems by topic or keyword…"
                     value={query}
                     onChange={(event) => setQuery(event.currentTarget.value)}
                   />
-                  <Group gap="xs" grow>
+                  <Group gap="xs" grow align="flex-start">
                     <Select
                       aria-label="Track filter"
                       size="xs"
@@ -260,6 +292,9 @@ export function App() {
                       size="xs"
                       allowDeselect={false}
                       disabled={!activeRecency}
+                      description={!activeRecency ? 'Select a company track to sort by recency' : undefined}
+                      inputWrapperOrder={['label', 'input', 'description', 'error']}
+                      descriptionProps={{ fz: 'xs' }}
                       value={effectiveSort}
                       onChange={(value) => value && setSortOrder(value as SortOrder)}
                       data={[
@@ -280,7 +315,12 @@ export function App() {
                       )}
                     </Stack>
                   )}
-                  <ProblemList problems={filteredProblems} recency={activeRecency} />
+                  <ProblemList
+                    problems={filteredProblems}
+                    recency={activeRecency}
+                    canResetFilters={hasActiveFilters}
+                    onResetFilters={resetFilters}
+                  />
                 </Stack>
               )}
 
@@ -299,13 +339,30 @@ export function App() {
   );
 }
 
-function ProblemList({ problems, recency }: { problems: ProblemItem[]; recency: TrackRecency | null }) {
+function ProblemList({
+  problems,
+  recency,
+  canResetFilters,
+  onResetFilters,
+}: {
+  problems: ProblemItem[];
+  recency: TrackRecency | null;
+  canResetFilters: boolean;
+  onResetFilters: () => void;
+}) {
   if (problems.length === 0) {
     return (
       <Paper withBorder p="sm">
-        <Text size="sm" c="dimmed">
-          No problems match the current filters.
-        </Text>
+        <Group justify="space-between" align="center" gap="xs" wrap="wrap">
+          <Text size="sm" c="dimmed">
+            No problems match the current filters.
+          </Text>
+          {canResetFilters && (
+            <Button size="xs" variant="light" onClick={onResetFilters}>
+              Reset filters
+            </Button>
+          )}
+        </Group>
       </Paper>
     );
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SaveTracker } from './saveTracker';
+import { saveStatusLabel, SaveTracker } from './saveTracker';
 
 describe('SaveTracker', () => {
   it('keeps a conflicting local scene dirty and retries those same bytes on flush', () => {
@@ -53,5 +53,18 @@ describe('SaveTracker', () => {
     const retry = tracker.prepareSave('raw-0', 'sig-1');
     expect(retry).toEqual({ seq: 2, bytes: 'raw-0' });
     expect(tracker.handleResult(2, '')).toEqual({ dirty: false, error: '' });
+  });
+
+  it('derives save status labels and exposes current tracker state', () => {
+    expect(saveStatusLabel({ dirty: false, error: '' })).toBe('All changes saved');
+    expect(saveStatusLabel({ dirty: true, error: '' })).toBe('Saving…');
+    expect(saveStatusLabel({ dirty: true, error: 'Disk full' })).toBe('');
+    expect(saveStatusLabel({ dirty: false, error: 'Invalid JSON' })).toBe('');
+
+    const tracker = new SaveTracker();
+    tracker.reset('raw-0', 'norm-0', '');
+    expect(tracker.state()).toEqual({ dirty: false, error: '' });
+    tracker.recordChange('sig-1', () => 'norm-1');
+    expect(tracker.state()).toEqual({ dirty: true, error: '' });
   });
 });

@@ -124,7 +124,10 @@ downloading the pinned SDK).
    an optional **Automatically analyze Big-O complexity after a passing check**
    toggle from **AI Coach Settings**. When enabled, a passing check triggers a
    tool-free AI time/space derivation (cached by solution fingerprint) displayed
-   on the **Results** tab alongside the empirical runtime and allocation probe.
+   on the **Results** tab alongside the empirical runtime and allocation probe,
+   with an inline **Retry** button if a transient error occurs. Clearing the AI
+   Coach conversation requires confirming **Clear Chat** inline so a misclick
+   does not discard history.
 
 The catalog is defined in `src/main/resources/exercises/index.txt` (which lists
 every exercise ID in display order) and spans Easy, Medium, and Hard problems

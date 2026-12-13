@@ -494,9 +494,20 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Trace an example' }));
     await user.click(screen.getByRole('button', { name: 'Translate my approach' }));
     await user.click(screen.getByRole('button', { name: 'Compare with optimal' }));
+
+    // Clear chat requires inline confirmation before sending coachClear.
     await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+    expect(screen.getByText('Clear this conversation?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Keep' })).toHaveFocus();
+    expect(sent).not.toContainEqual({ type: 'coachClear' });
+    await user.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByText('Clear this conversation?')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+    await user.click(screen.getByRole('button', { name: 'Clear Chat' }));
 
     const textarea = screen.getByLabelText('Follow-up question');
+    expect(textarea).toHaveAccessibleDescription(/Ctrl\+Enter/);
     await user.type(textarea, '  How do I pick the loop order?  ');
     await user.click(screen.getByRole('button', { name: 'Ask' }));
 
@@ -813,8 +824,42 @@ describe('App', () => {
       });
     });
     expect(screen.getByText('AI Big-O analysis unavailable: Copilot CLI not found')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(sent).toContainEqual({ type: 'aiRetry' });
     await user.click(screen.getByRole('button', { name: 'AI Coach Settings' }));
     expect(sent).toContainEqual({ type: 'coachSettings' });
+
+    // Stale results suppress AI Retry so edited code cannot re-run against an old passing fingerprint.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: true,
+            staleReason: 'Solution edited since check.',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'error',
+              time: '',
+              space: '',
+              timeMatchesTarget: false,
+              spaceMatchesTarget: false,
+              summary: '',
+              model: '',
+              error: 'Copilot CLI not found',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'AI Coach Settings' })).toBeInTheDocument();
 
     act(() => {
       pushState({
@@ -847,6 +892,914 @@ describe('App', () => {
     expect(screen.getByText('true')).toBeInTheDocument();
     expect(screen.getByText('at Solution.isPalindrome(Solution.java:13)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ask AI Coach' })).toBeDisabled();
+  });
+
+  it('exposes visible disabled reasons via aria-describedby on problem and hints views', async () => {
+    const user = userEvent.setup();
+    renderDom(<App />);
+
+    act(() => {
+      pushState(problemState('pair-sum', false, false, false));
+    });
+    const runExamples = screen.getByRole('button', { name: 'Run Examples' });
+    expect(runExamples).toBeDisabled();
+    expect(runExamples).not.toHaveAttribute('title');
+    expect(runExamples).toHaveAttribute('aria-describedby');
+    const runExamplesReasonEl = document.getElementById(runExamples.getAttribute('aria-describedby')!);
+    expect(runExamplesReasonEl).toBeVisible();
+    expect(runExamplesReasonEl).toHaveTextContent('Start an attempt to run examples');
+    expect(runExamples).toHaveAccessibleDescription('Start an attempt to run examples');
+
+    await user.click(screen.getByRole('button', { name: 'Custom input format' }));
+    const runSample = screen.getByRole('button', { name: 'Run sample' });
+    expect(runSample).toBeDisabled();
+    expect(runSample).not.toHaveAttribute('title');
+    expect(runSample).toHaveAttribute('aria-describedby');
+    const runSampleReasonEl = document.getElementById(runSample.getAttribute('aria-describedby')!);
+    expect(runSampleReasonEl).toBeVisible();
+    expect(runSampleReasonEl).toHaveTextContent('Start an attempt to run examples');
+    expect(runSample).toHaveAccessibleDescription('Start an attempt to run examples');
+
+    // Active run in progress displays visible active-run reason linked via aria-describedby.
+    act(() => {
+      pushState(problemState('pair-sum', false, true, false));
+    });
+    const activeRunExamples = screen.getByRole('button', { name: 'Run Examples' });
+    expect(activeRunExamples).toBeDisabled();
+    expect(activeRunExamples).not.toHaveAttribute('title');
+    const activeReasonEl = document.getElementById(activeRunExamples.getAttribute('aria-describedby')!);
+    expect(activeReasonEl).toBeVisible();
+    expect(activeReasonEl).toHaveTextContent('Wait for the active run to finish');
+    expect(activeRunExamples).toHaveAccessibleDescription('Wait for the active run to finish');
+    const activeRunSample = screen.getByRole('button', { name: 'Run sample' });
+    expect(activeRunSample).toBeDisabled();
+    expect(activeRunSample).toHaveAccessibleDescription('Wait for the active run to finish');
+
+    act(() => {
+      pushState(problemState('pair-sum', false, true, true));
+    });
+    expect(screen.queryByText('Start an attempt to run examples')).not.toBeInTheDocument();
+    expect(screen.queryByText('Wait for the active run to finish')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Run Examples' })).not.toHaveAttribute('aria-describedby');
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'hints',
+          hints: {
+            exerciseTitle: 'Pair Sum',
+            hasAttempt: false,
+            revealedCount: 0,
+            totalCount: 2,
+            revealedHints: [],
+          },
+        },
+      });
+    });
+    const revealNoAttempt = screen.getByRole('button', { name: 'Reveal Hint' });
+    expect(revealNoAttempt).toBeDisabled();
+    expect(revealNoAttempt).not.toHaveAttribute('title');
+    expect(revealNoAttempt).toHaveAttribute('aria-describedby');
+    const revealNoAttemptReasonEl = document.getElementById(revealNoAttempt.getAttribute('aria-describedby')!);
+    expect(revealNoAttemptReasonEl).toBeVisible();
+    expect(revealNoAttemptReasonEl).toHaveTextContent('Start or resume an attempt to reveal hints');
+    expect(revealNoAttempt).toHaveAccessibleDescription('Start or resume an attempt to reveal hints');
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'hints',
+          hints: {
+            exerciseTitle: 'Pair Sum',
+            hasAttempt: true,
+            revealedCount: 2,
+            totalCount: 2,
+            revealedHints: ['One', 'Two'],
+          },
+        },
+      });
+    });
+    const revealAllDone = screen.getByRole('button', { name: 'All 2 Hints Revealed' });
+    expect(revealAllDone).toBeDisabled();
+    expect(revealAllDone).not.toHaveAttribute('title');
+    expect(revealAllDone).toHaveAttribute('aria-describedby');
+    const revealAllDoneReasonEl = document.getElementById(revealAllDone.getAttribute('aria-describedby')!);
+    expect(revealAllDoneReasonEl).toBeVisible();
+    expect(revealAllDoneReasonEl).toHaveTextContent('All hints for this exercise have been revealed');
+    expect(revealAllDone).toHaveAccessibleDescription('All hints for this exercise have been revealed');
+  });
+
+  it('announces async status transitions and respects prefers-reduced-motion in coach scrolling', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+
+    renderDom(<App />);
+
+    // Copy announcement in ProblemView keeps the same persistent polite live region mounted.
+    act(() => {
+      pushState(problemState('pair-sum'));
+    });
+    const copyStatusNode = screen.getByRole('status');
+    expect(copyStatusNode).toHaveAttribute('aria-live', 'polite');
+    expect(copyStatusNode).toHaveTextContent('');
+    await user.click(screen.getByRole('button', { name: 'Custom input format' }));
+    await user.click(screen.getByRole('button', { name: 'Copy sample input' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Copied to clipboard');
+    expect(screen.getByRole('status')).toBe(copyStatusNode);
+
+    // Run and AI complexity announcements in ResultsView
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'running',
+            banner: 'Running examples…',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: false,
+            output: '',
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Running examples…');
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed (3/4)',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: '3 of 4 passed',
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Results ready: 3 of 4 passed');
+
+    // Running -> stale-running keeps announcing Running until final completion arrives.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'running',
+            banner: 'Running...',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: false,
+            output: '',
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Running examples…');
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'stale',
+            banner: 'Running... (stale)',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: true,
+            staleReason: 'Unsaved edits.',
+            askCoachEnabled: false,
+            output: '',
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Running examples…');
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed (4/4)',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: '4 of 4 passed',
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Results ready: 4 of 4 passed');
+
+    // Failed case counts announce failure rather than passed, and clearing mid-run clears status.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'running',
+            banner: 'Running examples…',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: false,
+            output: '',
+          },
+        },
+      });
+    });
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'failed',
+            banner: 'Failed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: '2 of 4 cases failed',
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Results ready: 2 of 4 failed');
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'running',
+            banner: 'Running examples…',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: false,
+            output: '',
+          },
+        },
+      });
+    });
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'idle',
+            banner: '',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: false,
+            output: '',
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('');
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'loading',
+              time: '',
+              space: '',
+              timeMatchesTarget: false,
+              spaceMatchesTarget: false,
+              summary: '',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Analyzing complexity…');
+
+    // Cancelled/cleared AI complexity analysis clears stale Analyzing message.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: null,
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('');
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'loading',
+              time: '',
+              space: '',
+              timeMatchesTarget: false,
+              spaceMatchesTarget: false,
+              summary: '',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'ready',
+              time: 'O(n)',
+              space: 'O(1)',
+              timeMatchesTarget: true,
+              spaceMatchesTarget: true,
+              summary: 'Linear scan.',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Complexity analysis ready');
+
+    // Switching from a completed result to an idle exercise clears stale status text.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'idle',
+            banner: '',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: false,
+            output: '',
+            aiComplexity: null,
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('');
+
+    // AI error status clears when AI complexity state is cleared.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'loading',
+              time: '',
+              space: '',
+              timeMatchesTarget: false,
+              spaceMatchesTarget: false,
+              summary: '',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'error',
+              time: '',
+              space: '',
+              timeMatchesTarget: false,
+              spaceMatchesTarget: false,
+              summary: '',
+              model: '',
+              error: 'Request timed out',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Complexity analysis unavailable');
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: null,
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('');
+
+    // Switching attempts while running or loading AI analysis does not falsely announce the other attempt's old result.
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            attemptId: 'att-1',
+            tone: 'running',
+            banner: 'Running...',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: false,
+            output: '',
+            aiComplexity: null,
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Running examples…');
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            attemptId: 'att-2',
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '2026-11-24T21:34:55Z',
+            lastPassedAt: '2026-11-24T21:34:55Z',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'All 4 passed',
+            aiComplexity: {
+              status: 'ready',
+              time: 'O(n)',
+              space: 'O(1)',
+              timeMatchesTarget: true,
+              spaceMatchesTarget: true,
+              summary: 'Cached.',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('');
+
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            attemptId: 'att-3',
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '',
+            lastPassedAt: '',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'loading',
+              time: '',
+              space: '',
+              timeMatchesTarget: false,
+              spaceMatchesTarget: false,
+              summary: '',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Analyzing complexity…');
+    act(() => {
+      pushState({
+        theme: THEME,
+        page: {
+          kind: 'results',
+          results: {
+            attemptId: 'att-2',
+            tone: 'passed',
+            banner: 'Passed',
+            checkedAt: '2026-11-24T21:34:55Z',
+            lastPassedAt: '2026-11-24T21:34:55Z',
+            stale: false,
+            staleReason: '',
+            askCoachEnabled: true,
+            output: 'Passed',
+            aiComplexity: {
+              status: 'ready',
+              time: 'O(n)',
+              space: 'O(1)',
+              timeMatchesTarget: true,
+              spaceMatchesTarget: true,
+              summary: 'Cached.',
+              model: 'gpt-5',
+              error: '',
+            },
+          },
+        },
+      });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('');
+
+    // Coach live status and reduced-motion scrollIntoView behavior (both matches:true and matches:false).
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    let reduceMotionMatches = true;
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+      matches: reduceMotionMatches && query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: true,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: [],
+            },
+          },
+        });
+      });
+      expect(screen.getByRole('status')).toHaveTextContent('Coach is responding…');
+      expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'end' });
+
+      // Clearing or cancelling a running chat without a new reply clears status rather than announcing Coach replied.
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: false,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: [],
+            },
+          },
+        });
+      });
+      expect(screen.getByRole('status')).toHaveTextContent('');
+
+      // With reduced-motion disabled, scrollIntoView uses smooth and a new assistant turn announces Coach replied.
+      reduceMotionMatches = false;
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: true,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: [],
+            },
+          },
+        });
+      });
+      expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth', block: 'end' });
+
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: false,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: [{ role: 'assistant', markdown: 'Use a map.', createdAt: '2026-01-01T00:00:00Z' }],
+            },
+          },
+        });
+      });
+      expect(screen.getByRole('status')).toHaveTextContent('Coach replied');
+
+      // At the 20-turn cap (10 assistant turns), evicting oldest pair still announces Coach replied.
+      const cappedBefore = Array.from({ length: 10 }, (_, idx) => [
+        { role: 'user' as const, markdown: `Q${idx}`, createdAt: `2026-01-01T00:0${idx}:00Z` },
+        { role: 'assistant' as const, markdown: `A${idx}`, createdAt: `2026-01-01T00:0${idx}:05Z` },
+      ]).flat();
+      const cappedAfter = [
+        ...cappedBefore.slice(2),
+        { role: 'user' as const, markdown: 'Q10', createdAt: '2026-01-01T00:10:00Z' },
+        { role: 'assistant' as const, markdown: 'A10', createdAt: '2026-01-01T00:10:05Z' },
+      ];
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: true,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: cappedBefore,
+            },
+          },
+        });
+      });
+      expect(screen.getByRole('status')).toHaveTextContent('Coach is responding…');
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: false,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: cappedAfter,
+            },
+          },
+        });
+      });
+      expect(screen.getByRole('status')).toHaveTextContent('Coach replied');
+
+      // Clear confirmation resets when a new coach request starts running even while turns remain present.
+      await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+      expect(screen.getByText('Clear this conversation?')).toBeInTheDocument();
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: true,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: cappedAfter,
+            },
+          },
+        });
+      });
+      expect(screen.queryByText('Clear this conversation?')).not.toBeInTheDocument();
+
+      // Clear confirmation dismisses if the coach becomes locked or an empty running request ends.
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: false,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: cappedAfter,
+            },
+          },
+        });
+      });
+      await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+      expect(screen.getByText('Clear this conversation?')).toBeInTheDocument();
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: false,
+              lockReason: 'Run Check first.',
+              running: false,
+              checkSummary: 'Not checked',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: cappedAfter,
+            },
+          },
+        });
+      });
+      expect(screen.queryByText('Clear this conversation?')).not.toBeInTheDocument();
+
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: true,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: [],
+            },
+          },
+        });
+      });
+      await user.click(screen.getByRole('button', { name: 'Clear chat' }));
+      expect(screen.getByText('Clear this conversation?')).toBeInTheDocument();
+      act(() => {
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              lockReason: '',
+              running: false,
+              checkSummary: 'Passed',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: [],
+            },
+          },
+        });
+      });
+      expect(screen.queryByText('Clear this conversation?')).not.toBeInTheDocument();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
   });
 
   it('switches dev sample pages on hashchange using valid catalog IDs', () => {

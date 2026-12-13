@@ -33,6 +33,16 @@ final class AiComplexityController {
         String read(ManagedPracticeWorkspace.Attempt attempt) throws IOException;
     }
 
+    @FunctionalInterface
+    interface FreshnessChecker {
+        boolean isFresh(ManagedPracticeWorkspace.Attempt attempt, String checkedFingerprint) throws IOException;
+    }
+
+    @FunctionalInterface
+    interface UnsavedChecker {
+        boolean hasUnsavedChanges(ManagedPracticeWorkspace.Attempt attempt);
+    }
+
     private final Project project;
     private final ManagedPracticeProgress progress;
     private final ResultsView results;
@@ -40,10 +50,13 @@ final class AiComplexityController {
     private final BooleanSupplier alive;
     private final ComplexityExecutor executor;
     private final SourceReader sourceReader;
+    private final UnsavedChecker unsavedChecker;
+    private final FreshnessChecker freshnessChecker;
     private final Consumer<Runnable> background;
     private final Consumer<Runnable> uiThread;
 
     private final AtomicInteger generation = new AtomicInteger();
+    private final AtomicInteger cachedGeneration = new AtomicInteger();
     private String activeAttemptId;
     private String activeModelLabel = "";
     private AtomicBoolean activeCancel;
@@ -51,12 +64,15 @@ final class AiComplexityController {
     AiComplexityController(
             Project project,
             ManagedPracticeProgress progress,
+            ManagedPracticeWorkspace workspace,
             ResultsView results,
             Supplier<ManagedPracticeWorkspace.Attempt> selectedAttempt,
             BooleanSupplier alive) {
         this(project, progress, results, selectedAttempt, alive,
                 new CopilotCoach()::runAutoComplexity,
                 AttemptFiles::readCurrentSource,
+                AttemptFiles::hasUnsavedChanges,
+                (attempt, checkedFingerprint) -> checkedFingerprint.equals(workspace.fingerprint(attempt)),
                 task -> ApplicationManager.getApplication().executeOnPooledThread(task),
                 action -> {
                     var app = ApplicationManager.getApplication();
@@ -78,6 +94,22 @@ final class AiComplexityController {
             SourceReader sourceReader,
             Consumer<Runnable> background,
             Consumer<Runnable> uiThread) {
+        this(project, progress, results, selectedAttempt, alive, executor, sourceReader,
+                ignored -> false, (ignoredAttempt, ignoredFingerprint) -> true, background, uiThread);
+    }
+
+    AiComplexityController(
+            Project project,
+            ManagedPracticeProgress progress,
+            ResultsView results,
+            Supplier<ManagedPracticeWorkspace.Attempt> selectedAttempt,
+            BooleanSupplier alive,
+            ComplexityExecutor executor,
+            SourceReader sourceReader,
+            UnsavedChecker unsavedChecker,
+            FreshnessChecker freshnessChecker,
+            Consumer<Runnable> background,
+            Consumer<Runnable> uiThread) {
         this.project = project;
         this.progress = progress;
         this.results = results;
@@ -85,6 +117,8 @@ final class AiComplexityController {
         this.alive = alive;
         this.executor = executor;
         this.sourceReader = sourceReader;
+        this.unsavedChecker = unsavedChecker;
+        this.freshnessChecker = freshnessChecker;
         this.background = background;
         this.uiThread = uiThread;
     }
@@ -113,8 +147,15 @@ final class AiComplexityController {
     }
 
     void onAttemptEdited(ManagedPracticeWorkspace.Attempt attempt) {
-        if (attempt != null && attempt.id().equals(activeAttemptId)) {
+        if (attempt == null) {
+            return;
+        }
+        if (attempt.id().equals(activeAttemptId)) {
             cancelActive();
+        } else if (isSelected(attempt.id())) {
+            cachedGeneration.incrementAndGet();
+        }
+        if (isSelected(attempt.id())) {
             results.setAiComplexity(null);
         }
     }
@@ -130,13 +171,65 @@ final class AiComplexityController {
         }
         ManagedPracticeProgress.Entry entry = progress.entry(attempt.id(), exercise.id());
         if (!"PASSED".equals(entry.status) || entry.checkedFingerprint.isEmpty()) {
+            if (isSelected(attempt.id())) {
+                cachedGeneration.incrementAndGet();
+            }
+            return;
+        }
+        if (unsavedChecker.hasUnsavedChanges(attempt)) {
+            if (attempt.id().equals(activeAttemptId)) {
+                cancelActive();
+            } else if (isSelected(attempt.id())) {
+                cachedGeneration.incrementAndGet();
+            }
+            if (isSelected(attempt.id())) {
+                results.setAiComplexity(null);
+            }
             return;
         }
         PracticePage.AiComplexity cached = ResultsView.cachedAiComplexity(entry);
         if (cached != null) {
-            if (isSelected(attempt.id())) {
-                results.setAiComplexity(cached);
-            }
+            cancelActive();
+            String attemptId = attempt.id();
+            String exerciseId = exercise.id();
+            String fingerprint = entry.checkedFingerprint;
+            int cachedGen = cachedGeneration.incrementAndGet();
+            background.accept(() -> {
+                boolean fresh;
+                try {
+                    fresh = freshnessChecker.isFresh(attempt, fingerprint);
+                } catch (IOException ignored) {
+                    fresh = false;
+                }
+                boolean finalFresh = fresh;
+                uiThread.accept(() -> {
+                    if (!alive.getAsBoolean() || (project != null && project.isDisposed())
+                            || cachedGen != cachedGeneration.get()) {
+                        return;
+                    }
+                    ManagedPracticeProgress.Entry currentEntry = progress.entry(attemptId, exerciseId);
+                    if (!"PASSED".equals(currentEntry.status)
+                            || !fingerprint.equals(currentEntry.checkedFingerprint)) {
+                        return;
+                    }
+                    boolean freshNow;
+                    try {
+                        freshNow = finalFresh && !unsavedChecker.hasUnsavedChanges(attempt)
+                                && freshnessChecker.isFresh(attempt, fingerprint);
+                    } catch (IOException ignored) {
+                        freshNow = false;
+                    }
+                    if (!freshNow) {
+                        if (isSelected(attemptId)) {
+                            results.setAiComplexity(null);
+                        }
+                        return;
+                    }
+                    if (isSelected(attemptId)) {
+                        results.setAiComplexity(cached);
+                    }
+                });
+            });
             return;
         }
 
@@ -145,6 +238,7 @@ final class AiComplexityController {
             sourceCode = sourceReader.read(attempt);
         } catch (IOException exception) {
             if (isSelected(attempt.id())) {
+                cachedGeneration.incrementAndGet();
                 results.setAiComplexity(PracticePage.AiComplexity.error(
                         "Could not read solution file: " + exception.getMessage()));
             }
@@ -173,31 +267,45 @@ final class AiComplexityController {
         }
 
         background.accept(() -> {
+            boolean stale = false;
             ComplexityAiAnalyzer.Result parsed = null;
             String failure = null;
             try {
-                String raw = executor.run(prompt, settings, cancelFlag::get);
-                parsed = ComplexityAiAnalyzer.parse(raw);
+                if (!freshnessChecker.isFresh(attempt, fingerprint)) {
+                    stale = true;
+                } else {
+                    String raw = executor.run(prompt, settings, cancelFlag::get);
+                    if (!freshnessChecker.isFresh(attempt, fingerprint)) {
+                        stale = true;
+                    } else {
+                        parsed = ComplexityAiAnalyzer.parse(raw);
+                    }
+                }
+            } catch (IOException exception) {
+                failure = "Could not verify solution freshness: " + exception.getMessage();
             } catch (CopilotCoach.CoachException exception) {
                 failure = exception.getMessage();
             } catch (RuntimeException exception) {
                 failure = exception.getMessage() == null || exception.getMessage().isBlank()
                         ? exception.getClass().getSimpleName() : exception.getMessage();
             }
+            boolean finalStale = stale;
             ComplexityAiAnalyzer.Result finalParsed = parsed;
             String finalFailure = failure;
-            uiThread.accept(() -> finish(attemptId, exerciseId, fingerprint, modelLabel, requestGen,
-                    cancelFlag, finalParsed, finalFailure));
+            uiThread.accept(() -> finish(attempt, attemptId, exerciseId, fingerprint, modelLabel, requestGen,
+                    cancelFlag, finalStale, finalParsed, finalFailure));
         });
     }
 
     private void finish(
+            ManagedPracticeWorkspace.Attempt attempt,
             String attemptId,
             String exerciseId,
             String fingerprint,
             String modelLabel,
             int requestGen,
             AtomicBoolean cancelFlag,
+            boolean stale,
             ComplexityAiAnalyzer.Result parsed,
             String failure) {
         if (!alive.getAsBoolean() || (project != null && project.isDisposed())) {
@@ -210,6 +318,30 @@ final class AiComplexityController {
         activeModelLabel = "";
         activeCancel = null;
 
+        if (stale || unsavedChecker.hasUnsavedChanges(attempt)) {
+            if (isSelected(attemptId)) {
+                results.setAiComplexity(null);
+            }
+            return;
+        }
+        if (failure == null) {
+            boolean freshNow;
+            try {
+                freshNow = freshnessChecker.isFresh(attempt, fingerprint);
+            } catch (IOException exception) {
+                if (isSelected(attemptId)) {
+                    results.setAiComplexity(PracticePage.AiComplexity.error(
+                            "Could not verify solution freshness: " + exception.getMessage()));
+                }
+                return;
+            }
+            if (!freshNow) {
+                if (isSelected(attemptId)) {
+                    results.setAiComplexity(null);
+                }
+                return;
+            }
+        }
         ManagedPracticeProgress.Entry entry = progress.entry(attemptId, exerciseId);
         if (!fingerprint.equals(entry.checkedFingerprint) || !"PASSED".equals(entry.status)) {
             return;
@@ -237,6 +369,7 @@ final class AiComplexityController {
             activeCancel.set(true);
         }
         generation.incrementAndGet();
+        cachedGeneration.incrementAndGet();
         activeAttemptId = null;
         activeModelLabel = "";
         activeCancel = null;

@@ -1,11 +1,30 @@
 :root {
-  --bg: #2b2d30;
-  --fg: #dfe1e5;
-  --muted: #868a91;
-  --border: #393b40;
+  --bg: transparent;
+  --fg: CanvasText;
+  --muted: CanvasText;
+  --border: color-mix(in srgb, currentColor 24%, transparent);
   --accent: #548af7;
+  --primary-fg: #111827;
+  --ok: #116329;
+  --warn: #734800;
+  --danger: #a81818;
+  --verdict-fg: #1d4ed8;
   --font: system-ui, sans-serif;
-  --font-size: 13px;
+  --font-size: 16px;
+}
+
+[data-theme="light"] {
+  --ok: #116329;
+  --warn: #734800;
+  --danger: #a81818;
+  --verdict-fg: #1d4ed8;
+}
+
+[data-theme="dark"] {
+  --ok: #4ade80;
+  --warn: #facc15;
+  --danger: #ffb4b4;
+  --verdict-fg: #93c5fd;
 }
 
 * { box-sizing: border-box; }
@@ -17,6 +36,17 @@ body {
   font-family: var(--font);
   font-size: var(--font-size);
   line-height: 1.45;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -35,13 +65,26 @@ input, select, textarea, button {
   border-radius: 4px;
   padding: 4px 8px;
 }
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.q-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.q-item:focus-visible {
+  outline-offset: -2px;
+}
 select, input, textarea { width: 100%; }
 textarea { min-height: 72px; resize: vertical; }
 button { cursor: pointer; width: auto; }
-button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--primary-fg); border-color: var(--accent); }
+button.danger { color: var(--danger); border-color: var(--danger); }
 button:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
-.muted { color: var(--muted); font-size: 0.9em; }
-.error { color: #ef4444; border-color: #ef4444; }
+.muted { color: var(--muted); font-size: 1em; }
+.error { color: var(--danger); border-color: var(--danger); }
+.timer-expired { color: var(--danger); font-weight: 600; }
 .q-list { max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
 .q-item {
   width: 100%;
@@ -56,19 +99,36 @@ button:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
   gap: 8px;
 }
 .q-item:last-child { border-bottom: none; }
-.q-item.active { background: rgba(84, 138, 247, 0.16); }
+.q-item.active { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .q-title { font-weight: 600; }
 .badges { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 .badge {
-  font-size: 0.78em;
+  font-size: 0.85em;
   padding: 1px 6px;
   border-radius: 999px;
   border: 1px solid var(--border);
   white-space: nowrap;
 }
-.badge-high { background: rgba(34, 197, 94, 0.18); color: #22c55e; border-color: rgba(34, 197, 94, 0.4); }
-.badge-medium { background: rgba(234, 179, 8, 0.18); color: #eab308; border-color: rgba(234, 179, 8, 0.4); }
-.badge-low { background: rgba(239, 68, 68, 0.18); color: #ef4444; border-color: rgba(239, 68, 68, 0.4); }
-.badge-verdict { background: rgba(84, 138, 247, 0.16); color: var(--accent); border-color: rgba(84, 138, 247, 0.4); }
-h2, h3 { margin: 0 0 4px 0; font-size: 1.05em; }
+.badge-high {
+  background: color-mix(in srgb, var(--ok) 14%, var(--bg));
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+}
+.badge-medium {
+  background: color-mix(in srgb, var(--warn) 14%, var(--bg));
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+.badge-low {
+  background: color-mix(in srgb, var(--danger) 14%, var(--bg));
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+}
+.badge-verdict {
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  color: var(--verdict-fg);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+h2 { margin: 0 0 4px 0; font-size: 1.15em; }
+h3 { margin: 0 0 4px 0; font-size: 1.05em; }
 ul { margin: 4px 0; padding-left: 18px; }

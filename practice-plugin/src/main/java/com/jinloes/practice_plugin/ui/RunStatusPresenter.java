@@ -45,7 +45,7 @@ final class RunStatusPresenter {
     void showAttempt(ManagedPracticeWorkspace.Attempt attempt,
                      ManagedPracticeProgress.Entry entry) {
         status.setText("Attempt " + attempt.id() + ": " + ResultsView.label(entry.status));
-        results.showEntry(entry);
+        results.showEntry(attempt.id(), entry);
         if (!entry.checkedFingerprint.isEmpty()) {
             tasks.run("Checking result freshness", () -> workspace.fingerprint(attempt), hash -> {
                 if (attempt.equals(attemptBar.selected())

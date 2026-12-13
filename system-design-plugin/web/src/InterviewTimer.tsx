@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Badge, Button, Group, Paper, Text } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
+import { Badge, Button, Group, Paper, Text, VisuallyHidden } from '@mantine/core';
 
 const TOTAL_SECONDS = 45 * 60;
 
@@ -34,6 +34,8 @@ export function InterviewTimer() {
   const [accumulatedMs, setAccumulatedMs] = useState(0);
   const [startedAtMs, setStartedAtMs] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [announcement, setAnnouncement] = useState('');
+  const lastPhaseRef = useRef<string | null>(null);
   const active = startedAtMs !== null;
 
   useEffect(() => {
@@ -55,6 +57,22 @@ export function InterviewTimer() {
   const elapsed = Math.floor(totalElapsedMs / 1000);
   const remaining = TOTAL_SECONDS - elapsed;
   const phase = phaseForElapsedSeconds(elapsed);
+  const timeUp = remaining <= 0;
+
+  useEffect(() => {
+    if (!active && elapsed === 0) {
+      lastPhaseRef.current = null;
+      return;
+    }
+    const nextKey = timeUp ? 'time-up' : phase.label;
+    if (lastPhaseRef.current === nextKey) {
+      return;
+    }
+    if (lastPhaseRef.current !== null || timeUp) {
+      setAnnouncement(timeUp ? "Time's up — wrap up summary" : phase.label);
+    }
+    lastPhaseRef.current = nextKey;
+  }, [active, elapsed, phase.label, timeUp]);
 
   const toggleTimer = () => {
     const now = Date.now();
@@ -71,10 +89,15 @@ export function InterviewTimer() {
   const resetTimer = () => {
     setAccumulatedMs(0);
     setStartedAtMs(null);
+    setAnnouncement('');
+    lastPhaseRef.current = null;
   };
 
   return (
     <Paper withBorder p="xs">
+      <VisuallyHidden component="div" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </VisuallyHidden>
       <Group justify="space-between" gap="xs" wrap="wrap">
         <Group gap="xs">
           <Text size="xs" fw={700} ff="monospace" aria-label="Remaining interview time">
@@ -96,7 +119,7 @@ export function InterviewTimer() {
           </Button>
           {(elapsed > 0 || accumulatedMs > 0) && (
             <Button size="compact-xs" variant="subtle" onClick={resetTimer}>
-              Reset
+              Reset timer
             </Button>
           )}
         </Group>

@@ -57,6 +57,33 @@ html.editor-page #root {
   font: 13px system-ui, sans-serif;
 }
 
+.save-status {
+  padding: 4px 12px;
+  text-align: right;
+  font: 12px system-ui, sans-serif;
+  color: #525866;
+  background: #f5f6f8;
+  border-bottom: 1px solid #e2e5ec;
+}
+
+.editor[data-theme='dark'] .save-status {
+  color: #a6abb5;
+  background: #1e1f22;
+  border-bottom-color: #393b40;
+}
+
+.save-status--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* External help, social, and remote library links have no place in an offline IDE editor; local bundled stencils stay available. */
 .excalidraw .help-icon,
 .excalidraw .library-menu-browse-button,

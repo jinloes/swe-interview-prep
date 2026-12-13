@@ -120,6 +120,7 @@ export type AiComplexity = {
 };
 
 export type Results = {
+  attemptId?: string;
   tone: 'passed' | 'failed' | 'error' | 'running' | 'stale' | 'info' | 'idle' | string;
   banner: string;
   checkedAt: string;
@@ -160,7 +161,8 @@ export type PageEvent = {
     | 'coachFollowUp'
     | 'coachCancel'
     | 'coachClear'
-    | 'coachSettings';
+    | 'coachSettings'
+    | 'aiRetry';
   id?: string;
   text?: string;
 };

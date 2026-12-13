@@ -73,7 +73,9 @@ locally, and `EXCALIDRAW_ASSET_PATH` points at the origin. Excalidraw's help,
 social, and remote library-browsing links are hidden while the local stencil
 drawer remains available.
 
-The tool window page renders from `PageState.View`. `DesignSession` in `web`
+The tool window page renders from `PageState.View` and applies a `16px` root
+font-size floor (`max(16, round(fontSize + 2))`) so Mantine's `rem` scale stays
+readable against compact IDE label fonts. `DesignSession` in `web`
 coordinates problem/attempt selection, chronological attempt ordering (preferring
 `DesignProgress` creation timestamps over filesystem `creationTime`), lazy
 backfill of missing dimension scores across all attempts of the opened problem,

@@ -161,7 +161,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
                 project, progress, coach, exercises::getSelectedValue, attemptBar::selected,
                 () -> passed, runner::isRunning, () -> !disposed);
         aiComplexity = new AiComplexityController(
-                project, progress, results, attemptBar::selected, () -> !disposed);
+                project, progress, workspace, results, attemptBar::selected, () -> !disposed);
         runStatus = new RunStatusPresenter(project, progress, workspace, attemptBar, results, status, tasks);
         toolbar = PracticeActions.runToolbar(this, this);
         footerPanel = PracticeViews.footer(attemptBar.component(), toolbar.getComponent(), status, false);
@@ -261,6 +261,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
                 case COACH_CANCEL -> coachController.cancel();
                 case COACH_CLEAR -> coachController.clear();
                 case COACH_SETTINGS -> editCoachSettings();
+                case AI_RETRY -> aiComplexity.analyzeIfEligible(attemptBar.selected(), exercises.getSelectedValue());
             }
         });
     }

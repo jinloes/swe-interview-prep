@@ -36,7 +36,8 @@ describe('InterviewTimer', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     expect(screen.getByLabelText('Remaining interview time')).toHaveTextContent('35:00');
-    expect(screen.getByText(/3\. API & interface/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/3\. API & interface/);
+    expect(screen.getAllByText(/3\. API & interface/).length).toBeGreaterThanOrEqual(2);
 
     // Pause after another 2 minutes via Date.now()
     act(() => {
@@ -62,9 +63,29 @@ describe('InterviewTimer', () => {
     expect(screen.getByLabelText('Remaining interview time')).toHaveTextContent('+01:00');
     expect(screen.getByText(/Time up/)).toBeInTheDocument();
 
-    // Reset restores 45:00 paused state.
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    // Reset restores 45:00 paused state and clears the live announcement.
+    expect(screen.getByRole('status')).toHaveTextContent("Time's up");
+    fireEvent.click(screen.getByRole('button', { name: 'Reset timer' }));
     expect(screen.getByLabelText('Remaining interview time')).toHaveTextContent('45:00');
     expect(screen.getByRole('button', { name: 'Start 45m timer' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
+
+  it('announces phase transitions and time-up through a polite status region', () => {
+    renderTimer();
+    fireEvent.click(screen.getByRole('button', { name: 'Start 45m timer' }));
+
+    act(() => {
+      vi.setSystemTime(new Date('2026-03-01T12:06:00Z'));
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent(/2\. Core entities/);
+
+    act(() => {
+      vi.setSystemTime(new Date('2026-03-01T12:45:00Z'));
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent("Time's up");
+    expect(screen.getByText(/Time up — wrap up summary/)).toBeInTheDocument();
   });
 });

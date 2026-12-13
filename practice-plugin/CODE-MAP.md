@@ -112,9 +112,14 @@ cd web && npm ci && npm test && npm run dev
   `PageJsonTest`.
 - New page actions need a `PageEvent.Type` (`selectExercise`, `selectGuide`,
   `selectTrack`, `clearFilters`, `startOrOpen`, `runExamples`, `runSample`,
-  `coachDiagnose`, `coachTranslate`, `coachCompare`, `coachFollowUp`,
-  `coachCancel`, `coachClear`, `coachSettings`), a
+  `revealHint`, `openCoach`, `coachGuide`, `coachDiagnose`, `coachTrace`,
+  `coachTranslate`, `coachCompare`, `coachFollowUp`, `coachCancel`,
+  `coachClear`, `coachSettings`, `aiRetry`), a
   handler in `PracticePanel.onPageEvent`, and a `PageEventTest` case.
+- Interactive React views (`ProblemView`, `HintsView`, `ResultsView`,
+  `CoachView`) use `StatusRegion` (`role="status" aria-live="polite"`) for
+  asynchronous transitions and visible `aria-describedby` reason text when
+  primary actions are disabled.
 - Pages must work offline: Vite inlines all JS and CSS into one `index.html`,
   so do not add runtime CDN or font URLs.
 - `HtmlPageView` is the fallback when JCEF is unavailable and in unit tests.
