@@ -32,7 +32,8 @@
   "inputSyntax": "Input: the list values in order, for example: [4, 2, 1, 3]",
   "sampleInput": "[4, 2, 1, 3]",
   "intendedTime": "O(n log n)",
-  "intendedSpace": "O(1)",
+  "intendedSpace": "O(log n)",
+  "intendedAllocation": "O(1)",
   "similar": [
     "merge-sorted-lists",
     "linked-list-middle"

@@ -50,9 +50,29 @@ public final class ExerciseCatalog {
             String sampleInput,
             String intendedTime,
             String intendedSpace,
+            String intendedAllocation,
             int exampleCount,
             int fullCount
     ) {
+        public Exercise(
+                String id,
+                String title,
+                List<String> topics,
+                String difficulty,
+                String statement,
+                List<Example> examples,
+                List<String> hints,
+                String inputSyntax,
+                String sampleInput,
+                String intendedTime,
+                String intendedSpace,
+                int exampleCount,
+                int fullCount
+        ) {
+            this(id, title, topics, difficulty, statement, examples, hints, inputSyntax, sampleInput,
+                    intendedTime, intendedSpace, intendedSpace, exampleCount, fullCount);
+        }
+
         public Exercise {
             id = Objects.requireNonNull(id, "id");
             title = Objects.requireNonNull(title, "title");
@@ -70,8 +90,9 @@ public final class ExerciseCatalog {
             sampleInput = Objects.requireNonNull(sampleInput, "sampleInput");
             intendedTime = Objects.requireNonNull(intendedTime, "intendedTime");
             intendedSpace = Objects.requireNonNull(intendedSpace, "intendedSpace");
+            intendedAllocation = Objects.requireNonNull(intendedAllocation, "intendedAllocation");
             if (inputSyntax.isBlank() || sampleInput.isBlank()
-                    || intendedTime.isBlank() || intendedSpace.isBlank()) {
+                    || intendedTime.isBlank() || intendedSpace.isBlank() || intendedAllocation.isBlank()) {
                 throw new IllegalArgumentException(
                         "Exercise input syntax, sample, and intended complexity must not be blank");
             }
@@ -212,30 +233,43 @@ public final class ExerciseCatalog {
         }
         int exampleCount = countTests(examplesTest, id + "/ExamplesTest.java");
         int fullCount = exampleCount + countTests(correctnessTest, id + "/CorrectnessTest.java");
+        String title = text(manifest, id, "title");
+        List<String> topics = array(manifest, id, "topics").asList().stream()
+                .map(element -> string(element, id, "topics"))
+                .toList();
+        String difficulty = text(manifest, id, "difficulty");
+        String statement = text(manifest, id, "statement");
+        List<Example> examples = array(manifest, id, "examples").asList().stream()
+                .map(element -> {
+                    JsonObject example = object(element, id, "examples");
+                    return new Example(
+                            text(example, id, "input"),
+                            text(example, id, "output"),
+                            text(example, id, "explanation"));
+                })
+                .toList();
+        List<String> hints = array(manifest, id, "hints").asList().stream()
+                .map(element -> string(element, id, "hints"))
+                .toList();
+        String sampleInput = text(manifest, id, "sampleInput");
+        String intendedTime = text(manifest, id, "intendedTime");
+        String intendedSpace = text(manifest, id, "intendedSpace");
+        String intendedAllocation = manifest.has("intendedAllocation")
+                ? text(manifest, id, "intendedAllocation")
+                : intendedSpace;
         return new Exercise(
                 id,
-                text(manifest, id, "title"),
-                array(manifest, id, "topics").asList().stream()
-                        .map(element -> string(element, id, "topics"))
-                        .toList(),
-                text(manifest, id, "difficulty"),
-                text(manifest, id, "statement"),
-                array(manifest, id, "examples").asList().stream()
-                        .map(element -> {
-                            JsonObject example = object(element, id, "examples");
-                            return new Example(
-                                    text(example, id, "input"),
-                                    text(example, id, "output"),
-                                    text(example, id, "explanation"));
-                        })
-                        .toList(),
-                array(manifest, id, "hints").asList().stream()
-                        .map(element -> string(element, id, "hints"))
-                        .toList(),
+                title,
+                topics,
+                difficulty,
+                statement,
+                examples,
+                hints,
                 inputSyntax,
-                text(manifest, id, "sampleInput"),
-                text(manifest, id, "intendedTime"),
-                text(manifest, id, "intendedSpace"),
+                sampleInput,
+                intendedTime,
+                intendedSpace,
+                intendedAllocation,
                 exampleCount,
                 fullCount);
     }

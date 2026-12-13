@@ -283,7 +283,7 @@ final class FullCheck {
         return withMeasuredComplexity(
                 result,
                 exercise.intendedTime(),
-                exercise.intendedSpace(),
+                exercise.intendedAllocation(),
                 accepted.map(com.jinloes.practice_plugin.catalog.ExerciseApproaches.Approach::time).orElse(null),
                 accepted.map(com.jinloes.practice_plugin.catalog.ExerciseApproaches.Approach::space).orElse(null),
                 workspace.resultDirectory());

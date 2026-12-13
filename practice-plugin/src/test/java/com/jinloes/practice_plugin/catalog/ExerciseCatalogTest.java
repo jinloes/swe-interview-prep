@@ -28,6 +28,8 @@ class ExerciseCatalogTest {
             List.of("Solution.java", "ExamplesTest.java", "CorrectnessTest.java");
     private static final Set<String> VALID_COMPLEXITY_LABELS =
             Set.of("O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n^2)", "worse than O(n^2)");
+    private static final Set<String> VALID_SPACE_LABELS =
+            Set.of("O(1)", "O(log n)", "O(h)", "O(n)", "O(n log n)", "O(n^2)", "worse than O(n^2)");
     private static final java.util.regex.Pattern SIZES_PATTERN =
             java.util.regex.Pattern.compile("SIZES\\s*=\\s*\\{([^}]+)}");
 
@@ -81,7 +83,10 @@ class ExerciseCatalogTest {
                     .as("%s intendedTime must match a ComplexityAnalysis label", exercise.id())
                     .isIn(VALID_COMPLEXITY_LABELS);
             assertThat(exercise.intendedSpace())
-                    .as("%s intendedSpace must match a ComplexityAnalysis label", exercise.id())
+                    .as("%s intendedSpace must be a recognized space complexity label", exercise.id())
+                    .isIn(VALID_SPACE_LABELS);
+            assertThat(exercise.intendedAllocation())
+                    .as("%s intendedAllocation must match a ComplexityAnalysis label", exercise.id())
                     .isIn(VALID_COMPLEXITY_LABELS);
             assertThat(countDoublingPairs(ExerciseCatalog.resource(exercise, "Workload.java")))
                     .as("%s/Workload.java SIZES must contain at least 2 consecutive doubling pairs", exercise.id())
@@ -186,10 +191,10 @@ class ExerciseCatalogTest {
                         .matches(measured -> measured.equals(ComplexityReport.INCONCLUSIVE)
                                 || measured.contains(exercise.intendedTime()));
                 assertThat(report.spaceClass())
-                        .as("%s reference solution allocated as %s, intended %s", exercise.id(),
-                                report.spaceClass(), exercise.intendedSpace())
+                        .as("%s reference solution allocated as %s, intended allocation %s", exercise.id(),
+                                report.spaceClass(), exercise.intendedAllocation())
                         .matches(measured -> measured.equals(ComplexityReport.INCONCLUSIVE)
-                                || measured.contains(exercise.intendedSpace()));
+                                || measured.contains(exercise.intendedAllocation()));
             } finally {
                 CatalogSandbox.deleteTree(root);
             }

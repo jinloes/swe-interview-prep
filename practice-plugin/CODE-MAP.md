@@ -200,7 +200,11 @@ also run after test failures with `--continue`.
      `output` in Markdown backticks);
    - exactly three progressive hints;
    - exact `inputSyntax` and a matching `sampleInput`;
-   - intended time and space labels compatible with `ComplexityAnalysis`.
+   - `intendedTime` (compatible with `ComplexityAnalysis`), `intendedSpace`
+     (true asymptotic auxiliary space including recursion stack, e.g. `O(h)` for
+     recursive tree traversals), and optional `intendedAllocation` (compatible
+     with `ComplexityAnalysis`; defaults to `intendedSpace` when omitted) when
+     measured heap allocation differs from call-stack space.
 3. Add the five shipped Java files (plus an optional `diagram.svg` when a
    visual illustration clarifies the problem—see `AGENTS.md`
    or the `author-practice-exercise` skill in `.agents/skills/author-practice-exercise/SKILL.md`):

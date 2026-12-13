@@ -31,6 +31,7 @@ TRACK_NOTE_SECTIONS = ("About this list", "What to expect", "How to prepare")
 GUIDE_LESSON_SECTIONS = ("How it works", "When to reach for it", "Common patterns", "Pitfalls")
 STUDY_LIST_IDS = {"blind-75", "grind-75", "neetcode-150", "coding-patterns", "ai-recommended-dsa"}
 VALID_COMPLEXITY_LABELS = {"O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n^2)", "worse than O(n^2)"}
+VALID_SPACE_LABELS = VALID_COMPLEXITY_LABELS | {"O(h)"}
 SIZES_RE = re.compile(r"SIZES\s*=\s*\{([^}]+)\}")
 UNIT_RE = re.compile(r'UNIT\s*=\s*"([^"]+)"')
 UNITS_BODY_RE = re.compile(r"units\s*\([^)]*\)\s*\{([^}]+)\}", re.S)
@@ -226,10 +227,17 @@ def validate_exercises(root: Path, errors: list[str]) -> dict[str, dict]:
         if correctness_test_count <= 0:
             errors.append(f"{ex_id}: CorrectnessTest must have at least 1 @Test method")
 
-        for field in ("intendedTime", "intendedSpace"):
-            val = data.get(field)
-            if val not in VALID_COMPLEXITY_LABELS:
-                errors.append(f"{ex_id}: {field} {val!r} is not compatible with ComplexityAnalysis")
+        intended_time = data.get("intendedTime")
+        if intended_time not in VALID_COMPLEXITY_LABELS:
+            errors.append(f"{ex_id}: intendedTime {intended_time!r} is not compatible with ComplexityAnalysis")
+        intended_space = data.get("intendedSpace")
+        if intended_space not in VALID_SPACE_LABELS:
+            errors.append(f"{ex_id}: intendedSpace {intended_space!r} is not a recognized space label")
+        intended_allocation = data.get("intendedAllocation", intended_space)
+        if intended_allocation not in VALID_COMPLEXITY_LABELS:
+            errors.append(
+                f"{ex_id}: intendedAllocation {intended_allocation!r} is not compatible with ComplexityAnalysis"
+            )
 
         workload_path = d / "Workload.java"
         if workload_path.is_file():

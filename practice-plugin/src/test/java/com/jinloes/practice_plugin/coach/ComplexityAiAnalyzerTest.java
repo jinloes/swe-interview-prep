@@ -21,6 +21,7 @@ class ComplexityAiAnalyzerTest {
                 .contains("Target space: " + exercise.intendedSpace())
                 .contains("<learner_code>\nclass Solution { int f() { return 1; } }\n</learner_code>")
                 .contains("NOT cumulative GC allocation churn")
+                .contains("When Target space is O(h) for tree height h")
                 .contains("ELI5 language")
                 .contains("Define every variable");
     }

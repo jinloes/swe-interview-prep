@@ -27,5 +27,6 @@
   "inputSyntax": "Input: a level-order tree, then target=<sum>, for example: [5, 3, -1, 2, 1, null, 4] target=8",
   "sampleInput": "[5, 3, -1, 2, 1, null, 4] target=8",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(h)",
+  "intendedAllocation": "O(1)"
 }

@@ -31,5 +31,6 @@
   "inputSyntax": "Input: tree in level order with null for gaps, for example: 1 2 3 4 5",
   "sampleInput": "1 2 3 4 5",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(h)",
+  "intendedAllocation": "O(1)"
 }

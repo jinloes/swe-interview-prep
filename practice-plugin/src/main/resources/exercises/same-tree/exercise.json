@@ -31,5 +31,6 @@
   "inputSyntax": "Input: two level-order trees separated by a semicolon, for example: [1, 2, 3]; [1, 2, 3]",
   "sampleInput": "[1, 2, 3]; [1, 2, 3]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(h)",
+  "intendedAllocation": "O(1)"
 }

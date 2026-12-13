@@ -31,5 +31,6 @@
   "inputSyntax": "Input: two target values followed by the tree in level order with null for missing children, for example: 5 1 [3, 5, 1, 6, 2, 0, 8]",
   "sampleInput": "5 1 [3, 5, 1, 6, 2, 0, 8]",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(h)",
+  "intendedAllocation": "O(1)"
 }

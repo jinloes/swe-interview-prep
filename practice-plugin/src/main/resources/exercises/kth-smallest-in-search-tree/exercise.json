@@ -31,5 +31,6 @@
   "inputSyntax": "Input: the tree in level order followed by k, for example: [5, 3, 8, 2, 4, 7, 9] 3",
   "sampleInput": "[5, 3, 8, 2, 4, 7, 9] 3",
   "intendedTime": "O(n)",
-  "intendedSpace": "O(1)"
+  "intendedSpace": "O(h)",
+  "intendedAllocation": "O(1)"
 }

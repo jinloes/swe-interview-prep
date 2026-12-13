@@ -45,7 +45,8 @@ public final class ComplexityAiAnalyzer {
                 Derive the true asymptotic worst-case TIME complexity and auxiliary SPACE complexity
                 of the solution in <learner_code> (counting peak live auxiliary memory plus recursion
                 stack, NOT cumulative GC allocation churn; e.g., a HashSet bounded by a fixed alphabet
-                or character set is O(1) space).
+                or character set is O(1) space). When Target space is O(h) for tree height h, treat
+                O(h) and worst-case O(n) recursion stack as matching the target.
                 Do NOT use LaTeX syntax; write Big-O in plain text like O(n), O(n log n), or O(1).
                 Write the "summary" in plain, intuitive, ELI5 language that the learner can repeat
                 out loud in an interview:

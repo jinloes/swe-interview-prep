@@ -7,7 +7,7 @@ final class Workload {
     private Workload() {}
 
     static Object prepare(int size) {
-        Solution.TreeNode root = balanced(0, size - 1);
+        Solution.TreeNode root = build(0, size - 1);
         Solution.TreeNode leftmost = root;
         while (leftmost.left != null) leftmost = leftmost.left;
         Solution.TreeNode rightmost = root;
@@ -15,10 +15,12 @@ final class Workload {
         return new Object[]{root, leftmost, rightmost};
     }
 
-    private static Solution.TreeNode balanced(int low, int high) {
+    /** Mixed-depth deterministic tree so leaves do not all share one depth and hit JIT recursion-inlining parity cliffs. */
+    private static Solution.TreeNode build(int low, int high) {
         if (low > high) return null;
-        int mid = (low + high) >>> 1;
-        return new Solution.TreeNode(mid, balanced(low, mid - 1), balanced(mid + 1, high));
+        int span = high - low + 1;
+        int mid = low + (int) (((long) (low * 31 + high * 17 + 7) * 2654435761L >>> 8) % span);
+        return new Solution.TreeNode(mid, build(low, mid - 1), build(mid + 1, high));
     }
 
     static void run(Object st) {
@@ -26,7 +28,7 @@ final class Workload {
         Solution.TreeNode root = (Solution.TreeNode) d[0];
         Solution.TreeNode a = (Solution.TreeNode) d[1];
         Solution.TreeNode b = (Solution.TreeNode) d[2];
-        for (int rep = 0; rep < 8; rep++) {
+        for (int rep = 0; rep < 16; rep++) {
             if (Solution.lowestCommonAncestor(root, a, b) == null) {
                 throw new IllegalStateException();
             }

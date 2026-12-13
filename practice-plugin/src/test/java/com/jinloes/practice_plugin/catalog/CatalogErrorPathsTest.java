@@ -44,6 +44,9 @@ class CatalogErrorPathsTest {
                 () -> exerciseWith("Input: x", "x", " ", "O(1)", List.of(example()), 1, 1));
         assertInvalidExercise("intended space",
                 () -> exerciseWith("Input: x", "x", "O(1)", " ", List.of(example()), 1, 1));
+        assertInvalidExercise("intended allocation",
+                () -> new Exercise("demo", "Demo", List.of("Topic"), "Easy", "Statement", List.of(example()),
+                        List.of("hint"), "Input: x", "x", "O(n)", "O(h)", " ", 1, 1));
         assertInvalidExercise("negative examples",
                 () -> exerciseWith("Input: x", "x", "O(1)", "O(1)", List.of(), -1, 0));
         assertInvalidExercise("full count before examples",
@@ -84,6 +87,16 @@ class CatalogErrorPathsTest {
         assertThatThrownBy(() -> ExerciseCatalog.read("/broken.txt", path -> throwingInput()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Could not read exercise resource");
+
+        Exercise withAllocation = ExerciseCatalog.loadExercise(
+                "demo",
+                manifest("demo", examples(), hints())
+                        .replace("\"intendedSpace\":\"O(1)\"", "\"intendedSpace\":\"O(h)\",\"intendedAllocation\":\"O(1)\""),
+                "Usage: Input: x",
+                "@Test void example() {}",
+                "@Test void full() {}");
+        assertThat(withAllocation.intendedSpace()).isEqualTo("O(h)");
+        assertThat(withAllocation.intendedAllocation()).isEqualTo("O(1)");
 
         assertInvalidManifest("not json", "Malformed exercise manifest");
         assertInvalidManifest(manifest("other", examples(), hints()), "does not match");
