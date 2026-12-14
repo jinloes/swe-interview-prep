@@ -9,6 +9,7 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.ui.jcef.JBCefBrowser;
 import com.intellij.ui.jcef.JBCefBrowserBase;
 import com.intellij.ui.jcef.JBCefJSQuery;
+import com.intellij.util.Alarm;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
 import org.cef.handler.CefLoadHandlerAdapter;
@@ -16,6 +17,8 @@ import org.cef.handler.CefLoadHandlerAdapter;
 import javax.swing.JComponent;
 import java.awt.Component;
 import java.awt.GraphicsConfiguration;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseWheelListener;
 import java.util.function.Consumer;
@@ -27,8 +30,10 @@ import java.util.function.Consumer;
  */
 final class BrowserPage implements Disposable {
     private static final Logger LOG = Logger.getInstance(BrowserPage.class);
+    private static final int DISPLAY_RESYNC_DELAY_MILLIS = 200;
 
     private final JBCefBrowser browser;
+    private final Alarm displayResync;
     private volatile boolean loaded;
     private volatile boolean disposed;
     private double lastScale = Double.NaN;
@@ -37,6 +42,7 @@ final class BrowserPage implements Disposable {
         browser = JBCefBrowser.createBuilder().build();
         Disposer.register(parent, this);
         Disposer.register(this, browser);
+        this.displayResync = new Alarm(Alarm.ThreadToUse.SWING_THREAD, this);
         JBCefJSQuery query = JBCefJSQuery.create((JBCefBrowserBase) browser);
         Disposer.register(browser, query);
         query.addHandler(message -> {
@@ -94,6 +100,15 @@ final class BrowserPage implements Disposable {
         }
         JComponent root = browser.getComponent();
         root.addPropertyChangeListener("graphicsConfiguration", event -> syncScreenScale(false));
+        if (uiComponent != null && uiComponent != root) {
+            uiComponent.addPropertyChangeListener("graphicsConfiguration", event -> syncScreenScale(false));
+        }
+        root.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent event) {
+                syncScreenScale(false);
+            }
+        });
         root.addHierarchyListener(event -> {
             if ((event.getChangeFlags() & (HierarchyEvent.SHOWING_CHANGED | HierarchyEvent.DISPLAYABILITY_CHANGED)) != 0
                     && root.isShowing()) {
@@ -132,6 +147,8 @@ final class BrowserPage implements Disposable {
         }
         resyncDisplay();
         ApplicationManager.getApplication().invokeLater(this::resyncDisplay);
+        displayResync.cancelAllRequests();
+        displayResync.addRequest(this::resyncDisplay, DISPLAY_RESYNC_DELAY_MILLIS);
     }
 
     private void resyncDisplay() {
@@ -141,12 +158,19 @@ final class BrowserPage implements Disposable {
         browser.setZoomLevel(1.0);
         JComponent comp = browser.getComponent();
         CefBrowser cef = browser.getCefBrowser();
+        Component ui = cef.getUIComponent();
+        int width = ui != null && ui.getWidth() > 0 ? ui.getWidth() : comp.getWidth();
+        int height = ui != null && ui.getHeight() > 0 ? ui.getHeight() : comp.getHeight();
         cef.notifyScreenInfoChanged();
-        cef.wasResized(0, 0);
+        if (width > 0 && height > 0) {
+            cef.wasResized(width, height);
+        }
         comp.revalidate();
         comp.repaint();
         if (loaded) {
-            cef.executeJavaScript("window.dispatchEvent(new Event('resize'));", cef.getURL(), 0);
+            cef.executeJavaScript(
+                    "document.documentElement.style.zoom='';window.dispatchEvent(new Event('resize'));",
+                    cef.getURL(), 0);
         }
     }
 

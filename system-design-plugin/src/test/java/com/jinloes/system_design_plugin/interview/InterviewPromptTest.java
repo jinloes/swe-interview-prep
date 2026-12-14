@@ -25,6 +25,8 @@ class InterviewPromptTest {
                 .contains("unanswered")
                 .contains("Communication")
                 .contains("decision-driven rather than mandatory upfront math")
+                .contains("reference pool of high-signal topics")
+                .contains("roughly 2 key areas")
                 .contains("paraphrase")
                 .contains("at most 3 foundational")
                 .contains("Reply with JSON only");

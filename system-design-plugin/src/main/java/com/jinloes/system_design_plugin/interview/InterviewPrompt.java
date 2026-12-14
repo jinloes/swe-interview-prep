@@ -103,6 +103,10 @@ public final class InterviewPrompt {
                     """);
         }
         prompt.append("""
+                - Treat the strong-answer list above as a reference pool of high-signal topics, not an exhaustive \
+                45-minute checklist: a Mid-Level `Hire` needs a working end-to-end baseline with solid fundamentals, \
+                a Senior `Hire` needs a complete baseline plus concrete hands-on depth in about 2 key bottlenecks, \
+                and only Staff+ requires multi-domain depth and proactive operational/architectural foresight.
                 - In `missedExpectations`, paraphrase missed concepts as concise topic-level gaps in your own words \
                 rather than copying items from the strong-answer list verbatim. If the submission is empty or barely \
                 started, list at most 3 foundational starting gaps instead of revealing the full checklist.
@@ -122,18 +126,24 @@ public final class InterviewPrompt {
     private static String levelCalibration(String level) {
         return switch (level) {
             case "Mid-Level" -> """
-                    Evaluate against a Mid-Level (L4) bar: expect clear functional requirements, sensible core \
-                    entities and APIs, a complete working end-to-end architecture, and awareness of obvious \
-                    bottlenecks. Reward solid fundamentals even if advanced distributed internals are lighter.""";
+                    Evaluate against a Mid-Level (L4) bar (broad fundamentals, limited depth): expect clear \
+                    functional requirements, sensible core entities and APIs, a complete working end-to-end \
+                    architecture, and solid grasp of core building blocks. Do not expect deep distributed-systems \
+                    internals or proactive bottleneck hunting—reward a clean, working baseline as `Hire`.""";
             case "Staff+" -> """
-                    Evaluate against a Staff+ (L6) bar: expect decisive problem framing, pragmatic simplicity \
-                    (penalize resume-driven over-engineering when simpler primitives work), explicit failure \
-                    blast-radius and tenant/regional isolation, operational/cost/migration awareness, and rigorous \
-                    defense of tradeoffs.""";
+                    Evaluate against a Staff+ (L6) bar (deep multi-domain expertise, high proactiveness): assume \
+                    fundamentals are given; expect decisive problem framing, pragmatic simplicity (penalize \
+                    resume-driven over-engineering when simpler primitives work), concrete depth across multiple \
+                    domains, proactive identification of failure blast-radius, tenant/regional isolation, \
+                    operational/cost/migration tradeoffs, and rigorous defense of alternatives.""";
             default -> """
-                    Evaluate against a Senior (L5) bar: expect brisk navigation through requirements, APIs, and the \
-                    baseline architecture so substantial depth goes into scaling bottlenecks, sharding/caching/\
-                    consistency tradeoffs, failure modes, and quantitative reasoning where scale demands it.""";
+                    Evaluate against a Senior (L5) bar (assumed fundamentals, ~2 concrete deep dives, moderate \
+                    proactiveness): do not penalize skipping basic explanations of standard components (load \
+                    balancers, API gateways, standard DB replication) unless the candidate contradicts them. \
+                    Expect a complete baseline architecture, proactive recognition of what makes the problem \
+                    uniquely hard plus some design limitations, and specific, hands-on depth in roughly 2 key \
+                    areas (for example, concrete partition/sort keys, caching/invalidation mechanics, or fan-out \
+                    tradeoffs)—not exhaustive coverage of every possible deep dive.""";
         };
     }
 

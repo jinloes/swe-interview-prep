@@ -77,7 +77,8 @@ public final class CoachPrompt {
                     give a realistic, concrete interview assumption calibrated to the `%s` bar.
                     - Do NOT spoil or prescribe the architecture, database choices, caching layers, or internal \
                     system components—keep your answer focused on requirements, constraints, and product behavior.
-                    - Format your response concisely using short `##` headings, `-` bullet lists, and `` `inline code` ``.
+                    - Format your response concisely using short `##` headings, `-` bullet lists, and `` `inline code` ``. \
+                    Write math in plain text or inline code (e.g., `50M × 7/30 ≈ 11.7M`); never use LaTeX `$...$` markup.
 
                     """.formatted(normalizedLevel));
         } else {
@@ -97,8 +98,12 @@ public final class CoachPrompt {
                     WebSockets, token bucket vs sliding window, quorum reads/writes) and explain *when* to reach \
                     for each and what it trades off.
                     - Calibrate depth to the `%s` bar, and highlight what distinguishes a strong `%s` answer.
+                    - Treat the Excalidraw whiteboard (components, connections, and free-standing text) as the \
+                    primary artifact; do not tell the learner to duplicate whiteboard text into `notes.md` when \
+                    `notes.md` is blank.
                     - Format your response cleanly using short `##` headings, `-` bullet lists, and `` `inline code` `` \
-                    so it is fast to scan in an IDE side panel.
+                    so it is fast to scan in an IDE side panel. Write math in plain text or inline code (e.g., \
+                    `62^6 ≈ 56.8B`, `sqrt(56.8B) ≈ 240K`); never use LaTeX `$...$` or `\\text{...}` markup.
 
                     """.formatted(normalizedLevel, normalizedLevel));
         }

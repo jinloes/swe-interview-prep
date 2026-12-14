@@ -18,6 +18,9 @@ import java.util.regex.Pattern;
 public final class MarkdownHtml {
 
     private static final Pattern CODE = Pattern.compile("`([^`]+)`");
+    private static final Pattern INLINE_MATH = Pattern.compile("\\$([^$\\n]*[\\\\^_][^$\\n]*)\\$");
+    private static final Pattern LATEX_TEXT = Pattern.compile("\\\\(?:text|mathrm)\\{([^}]*)}");
+    private static final Pattern LATEX_SQRT = Pattern.compile("\\\\sqrt\\{([^}]*)}");
     private static final Pattern BOLD = Pattern.compile("\\*\\*([^*\\n]+)\\*\\*");
     private static final Pattern ITALIC = Pattern.compile("\\*([^*\\n]+)\\*");
     private static final Pattern ORDERED_ITEM = Pattern.compile("^\\d+\\.\\s+(.*)$");
@@ -89,12 +92,42 @@ public final class MarkdownHtml {
         }
         codeMatcher.appendTail(withoutCode);
 
-        String formatted = replaceAll(BOLD, withoutCode.toString(), "<strong>", "</strong>");
+        String formatted = formatInlineMath(withoutCode.toString(), codeSpans);
+        formatted = replaceAll(BOLD, formatted, "<strong>", "</strong>");
         formatted = replaceAll(ITALIC, formatted, "<em>", "</em>");
         for (int i = 0; i < codeSpans.size(); i++) {
             formatted = formatted.replace(PLACEHOLDER_PREFIX + i + PLACEHOLDER_SUFFIX, codeSpans.get(i));
         }
         return formatted;
+    }
+
+    private static String formatInlineMath(String input, List<String> codeSpans) {
+        Matcher matcher = INLINE_MATH.matcher(input);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            String rendered = cleanLatex(matcher.group(1));
+            String token = PLACEHOLDER_PREFIX + codeSpans.size() + PLACEHOLDER_SUFFIX;
+            codeSpans.add("<code>" + rendered + "</code>");
+            matcher.appendReplacement(out, Matcher.quoteReplacement(token));
+        }
+        matcher.appendTail(out);
+        return out.toString();
+    }
+
+    private static String cleanLatex(String latex) {
+        String text = LATEX_TEXT.matcher(latex).replaceAll("$1");
+        text = LATEX_SQRT.matcher(text).replaceAll("√($1)");
+        return text
+                .replace("\\approx", "≈")
+                .replace("\\sim", "~")
+                .replace("\\times", "×")
+                .replace("\\cdot", "·")
+                .replace("\\le", "≤")
+                .replace("\\ge", "≥")
+                .replace("\\ne", "≠")
+                .replace("\\rightarrow", "→")
+                .replace("\\to", "→")
+                .strip();
     }
 
     private static String replaceAll(Pattern pattern, String input, String openTag, String closeTag) {

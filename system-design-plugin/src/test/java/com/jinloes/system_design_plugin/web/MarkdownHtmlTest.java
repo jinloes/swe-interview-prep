@@ -125,4 +125,11 @@ class MarkdownHtmlTest {
                         + "<pre><code>SELECT * FROM flags WHERE id &lt; 10;</code></pre>"
                         + "<pre><code>unclosed &lt;fence&gt;</code></pre>");
     }
+
+    @Test
+    void rendersInlineLatexMathCleanlyWithoutBreakingCurrency() {
+        assertThat(MarkdownHtml.toHtml(
+                "Costs $5 to $10, with $62^6 \\approx 56.8\\text{B}$ and $\\sqrt{56.8\\text{B}} \\approx 240\\text{K}$ and $\\sim 2.3\\text{M} \\times 500\\text{B}$."))
+                .isEqualTo("<p>Costs $5 to $10, with <code>62^6 ≈ 56.8B</code> and <code>√(56.8B) ≈ 240K</code> and <code>~ 2.3M × 500B</code>.</p>");
+    }
 }

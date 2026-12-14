@@ -27,6 +27,8 @@ class CoachPromptTest {
 
         assertThat(prompt)
                 .contains("Staff+")
+                .contains("never use LaTeX")
+                .contains("Excalidraw whiteboard")
                 .contains(PROBLEM.title())
                 .contains(CoachPrompt.NOTES_OPEN)
                 .contains("[truncated]")
