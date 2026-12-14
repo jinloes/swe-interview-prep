@@ -68,11 +68,43 @@ public final class PageState {
         }
     }
 
+    /** One turn in the per-problem AI Coach / Clarify conversation. Assistant turns carry escaped HTML from {@link MarkdownHtml}. */
+    public record CoachTurn(String role, String text, String html, String mode) {
+        public CoachTurn(String role, String text, String html) {
+            this(role, text, html, "coach");
+        }
+
+        public CoachTurn {
+            role = "assistant".equals(role) ? "assistant" : "user";
+            text = Objects.requireNonNullElse(text, "");
+            html = Objects.requireNonNullElse(html, "");
+            mode = "clarify".equals(mode) ? "clarify" : "coach";
+        }
+    }
+
+    /** Per-problem AI Coach state shown in the Coach tab. */
+    public record Coach(boolean running, List<CoachTurn> messages, String error) {
+        public static final Coach EMPTY = new Coach(false, List.of(), "");
+
+        public Coach {
+            messages = List.copyOf(messages);
+            error = Objects.requireNonNullElse(error, "");
+        }
+    }
+
     /** Everything the tool window shows. {@code selected} may be {@code null}; {@code reviews} is newest first. */
     public record View(Map<String, String> verdicts, List<DimensionSummary> dimensionSummary,
                        Problem selected, List<AttemptInfo> attempts,
                        String selectedAttempt, int hintsRevealed, String targetLevel, boolean running,
-                       List<Review> reviews, String error) {
+                       List<Review> reviews, String error, Coach coach) {
+        public View(Map<String, String> verdicts, List<DimensionSummary> dimensionSummary,
+                    Problem selected, List<AttemptInfo> attempts,
+                    String selectedAttempt, int hintsRevealed, String targetLevel, boolean running,
+                    List<Review> reviews, String error) {
+            this(verdicts, dimensionSummary, selected, attempts, selectedAttempt, hintsRevealed,
+                    targetLevel, running, reviews, error, Coach.EMPTY);
+        }
+
         public View(Set<String> reviewed, Problem selected, List<AttemptInfo> attempts, String selectedAttempt,
                     int hintsRevealed, boolean running, List<Review> reviews, String error) {
             this(reviewed, selected, attempts, selectedAttempt, hintsRevealed,
@@ -89,7 +121,7 @@ public final class PageState {
                     String selectedAttempt, int hintsRevealed, String targetLevel, boolean running,
                     List<Review> reviews, String error) {
             this(verdicts, ToolWindowView.summarizeDimensions(Map.of()), selected, attempts,
-                    selectedAttempt, hintsRevealed, targetLevel, running, reviews, error);
+                    selectedAttempt, hintsRevealed, targetLevel, running, reviews, error, Coach.EMPTY);
         }
 
         public View {
@@ -100,6 +132,12 @@ public final class PageState {
             targetLevel = DesignCatalog.normalizeLevel(targetLevel);
             reviews = List.copyOf(reviews);
             error = Objects.requireNonNullElse(error, "");
+            coach = Objects.requireNonNullElse(coach, Coach.EMPTY);
+        }
+
+        public View withCoach(Coach nextCoach) {
+            return new View(verdicts, dimensionSummary, selected, attempts, selectedAttempt,
+                    hintsRevealed, targetLevel, running, reviews, error, nextCoach);
         }
 
         public Set<String> reviewed() {
@@ -157,7 +195,25 @@ public final class PageState {
         state.add("feedback", view.reviews().isEmpty() ? null : review(view.reviews().get(0)));
         state.addProperty("stale", view.stale());
         state.addProperty("error", view.error());
+        state.add("coach", coachJson(view.coach()));
         return GSON.toJson(state);
+    }
+
+    private static JsonObject coachJson(Coach coach) {
+        JsonObject object = new JsonObject();
+        object.addProperty("running", coach.running());
+        JsonArray messages = new JsonArray();
+        for (CoachTurn turn : coach.messages()) {
+            JsonObject item = new JsonObject();
+            item.addProperty("role", turn.role());
+            item.addProperty("text", turn.text());
+            item.addProperty("html", turn.html());
+            item.addProperty("mode", turn.mode());
+            messages.add(item);
+        }
+        object.add("messages", messages);
+        object.addProperty("error", coach.error());
+        return object;
     }
 
     private static JsonArray tracks() {

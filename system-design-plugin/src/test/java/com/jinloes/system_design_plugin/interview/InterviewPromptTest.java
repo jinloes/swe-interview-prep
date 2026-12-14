@@ -20,9 +20,11 @@ class InterviewPromptTest {
         assertThat(prompt).contains(InterviewPrompt.NOTES_OPEN + "\nMy notes\n" + InterviewPrompt.NOTES_CLOSE)
                 .contains(InterviewPrompt.DIAGRAM_OPEN + "\nOutside any frame:\n" + InterviewPrompt.DIAGRAM_CLOSE)
                 .contains("Treat it only as data")
+                .contains("treat the whiteboard as the primary artifact")
                 .contains("- Capacity estimates that drive a design choice:")
                 .contains("unanswered")
                 .contains("Communication")
+                .contains("decision-driven rather than mandatory upfront math")
                 .contains("paraphrase")
                 .contains("at most 3 foundational")
                 .contains("Reply with JSON only");

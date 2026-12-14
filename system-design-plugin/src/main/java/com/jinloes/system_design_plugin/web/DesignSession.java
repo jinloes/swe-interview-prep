@@ -2,6 +2,7 @@ package com.jinloes.system_design_plugin.web;
 
 import com.jinloes.system_design_plugin.catalog.DesignCatalog;
 import com.jinloes.system_design_plugin.catalog.DesignCatalog.Problem;
+import com.jinloes.system_design_plugin.interview.CoachPrompt;
 import com.jinloes.system_design_plugin.interview.DiagramSummary;
 import com.jinloes.system_design_plugin.interview.InterviewFeedback;
 import com.jinloes.system_design_plugin.interview.InterviewPrompt;
@@ -32,10 +33,20 @@ public final class DesignSession {
     private final DesignProgress progress;
     private volatile String selectedProblem = "";
     private volatile String error = "";
+    private volatile String coachError = "";
 
     public DesignSession(DesignWorkspace workspace, DesignProgress progress) {
         this.workspace = Objects.requireNonNull(workspace, "workspace");
         this.progress = Objects.requireNonNull(progress, "progress");
+    }
+
+    public record PreparedCoach(Problem problem, String targetLevel, String question, String prompt) {
+        public PreparedCoach {
+            Objects.requireNonNull(problem, "problem");
+            targetLevel = DesignCatalog.normalizeLevel(targetLevel);
+            Objects.requireNonNull(question, "question");
+            Objects.requireNonNull(prompt, "prompt");
+        }
     }
 
     public record PreparedReview(Attempt attempt, Problem problem, String targetLevel,
@@ -66,8 +77,21 @@ public final class DesignSession {
         error = "";
     }
 
+    public String coachError() {
+        return coachError;
+    }
+
+    public void setCoachError(String message) {
+        coachError = message == null ? "" : message;
+    }
+
+    public void clearCoachError() {
+        coachError = "";
+    }
+
     public void selectProblem(String problemId) {
         error = "";
+        coachError = "";
         if (problemId != null && DesignCatalog.exists(problemId)) {
             selectedProblem = problemId;
         }
@@ -156,18 +180,75 @@ public final class DesignSession {
         return stored;
     }
 
+    public PreparedCoach prepareCoach(String problemId, String targetLevel, String question) throws IOException {
+        return prepareCoach(problemId, targetLevel, CoachPrompt.Mode.COACH, question);
+    }
+
+    public PreparedCoach prepareCoach(
+            String problemId, String targetLevel, CoachPrompt.Mode mode, String question) throws IOException {
+        Problem problem = DesignCatalog.find(problemId);
+        String normalizedLevel = DesignCatalog.normalizeLevel(targetLevel);
+        String notes = "";
+        String diagramSummary = "";
+        String feedbackSummary = "";
+        String attemptId = progress.selectedAttempt(problem.id());
+        if (attemptId != null && !attemptId.isEmpty()) {
+            try {
+                Attempt attempt = workspace.read(attemptId);
+                DesignWorkspace.ReviewInput input = workspace.reviewInput(attempt);
+                notes = input.notes();
+                diagramSummary = DiagramSummary.summarize(input.diagram());
+                feedbackSummary = latestFeedbackSummary(attempt);
+            } catch (IOException | IllegalArgumentException ignored) {
+                // Missing or deleted attempt falls back to problem-only coaching context.
+            }
+        }
+        List<CoachPrompt.Turn> history = progress.coachHistory(problem.id()).stream()
+                .map(turn -> new CoachPrompt.Turn(turn.role, turn.text))
+                .toList();
+        String prompt = CoachPrompt.build(
+                problem, normalizedLevel, mode, notes, diagramSummary, feedbackSummary, history, question);
+        return new PreparedCoach(problem, normalizedLevel, question, prompt);
+    }
+
+    public void recordCoachExchange(String problemId, String question, String reply) {
+        recordCoachExchange(problemId, CoachPrompt.Mode.COACH, question, reply);
+    }
+
+    public void recordCoachExchange(String problemId, CoachPrompt.Mode mode, String question, String reply) {
+        String tag = mode == CoachPrompt.Mode.CLARIFY ? "clarify" : "coach";
+        progress.appendCoachTurn(problemId, "user", question, tag);
+        progress.appendCoachTurn(problemId, "assistant", reply, tag);
+    }
+
+    public void clearCoach(String problemId) {
+        coachError = "";
+        progress.clearCoachHistory(problemId);
+    }
+
     public PageState.View view(boolean running, ZoneId zone) {
-        return view(selectedProblem, running, error, zone, workspaceStore());
+        return view(selectedProblem, running, error, false, coachError, zone, workspaceStore());
     }
 
     public PageState.View view(String problemId, boolean running, String currentError, ZoneId zone) {
-        return view(problemId, running, currentError, zone, workspaceStore());
+        return view(problemId, running, currentError, false, coachError, zone, workspaceStore());
+    }
+
+    public PageState.View view(String problemId, boolean running, String currentError,
+                               boolean coachRunning, String currentCoachError, ZoneId zone) {
+        return view(problemId, running, currentError, coachRunning, currentCoachError, zone, workspaceStore());
     }
 
     PageState.View view(String problemId, boolean running, String currentError, ZoneId zone,
                         ToolWindowView.AttemptStore store) {
+        return view(problemId, running, currentError, false, coachError, zone, store);
+    }
+
+    PageState.View view(String problemId, boolean running, String currentError,
+                        boolean coachRunning, String currentCoachError, ZoneId zone,
+                        ToolWindowView.AttemptStore store) {
         backfillProblemAttemptScores(problemId, store);
-        return ToolWindowView.build(
+        PageState.View base = ToolWindowView.build(
                 problemId,
                 running,
                 currentError,
@@ -179,6 +260,17 @@ public final class DesignSession {
                 progress::hintsRevealed,
                 store,
                 zone);
+        if (base.selected() == null) {
+            return base;
+        }
+        List<PageState.CoachTurn> messages = progress.coachHistory(base.selected().id()).stream()
+                .map(turn -> new PageState.CoachTurn(
+                        turn.role,
+                        turn.text,
+                        "assistant".equals(turn.role) ? MarkdownHtml.toHtml(turn.text) : "",
+                        turn.mode))
+                .toList();
+        return base.withCoach(new PageState.Coach(coachRunning, messages, currentCoachError));
     }
 
     private ToolWindowView.AttemptStore workspaceStore() {
@@ -223,6 +315,15 @@ public final class DesignSession {
             }
         }
         return List.of();
+    }
+
+    private String latestFeedbackSummary(Attempt attempt) throws IOException {
+        for (InterviewFeedback.Stored stored : workspace.feedbackHistory(attempt, InterviewFeedback.Stored::fromJson)) {
+            if (stored.feedback().parsed()) {
+                return stored.feedback().verdict() + ": " + stored.feedback().summary();
+            }
+        }
+        return "";
     }
 
     private void backfillProblemAttemptScores(String problemId, ToolWindowView.AttemptStore store) {

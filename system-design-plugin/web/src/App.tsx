@@ -68,7 +68,7 @@ export function App() {
   const state = useSyncExternalStore(subscribe, snapshot);
   const [tab, setTab] = useState<Tab>('practice');
   const [selectedGuideId, setSelectedGuideId] = useState<string>('');
-  const [listCollapsed, setListCollapsed] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState(DEFAULT_QUERY);
   const [trackFilter, setTrackFilter] = useState(DEFAULT_TRACK);
   const [difficultyFilter, setDifficultyFilter] = useState(DEFAULT_DIFFICULTY);
@@ -147,9 +147,14 @@ export function App() {
   if (!state || !theme) {
     return null;
   }
-  const showProblemList = !state.selected || !listCollapsed;
+  const showProblemList = !state.selected || pickerOpen;
   const reviewedCount = state.problems.filter((problem) => problem.reviewed).length;
   const passingCount = state.problems.filter((problem) => PASSING_VERDICTS.has(problem.verdict)).length;
+
+  const selectProblem = (id: string) => {
+    setPickerOpen(false);
+    send({ type: 'selectProblem', id });
+  };
 
   const pickSurpriseProblem = () => {
     const candidates = filteredProblems.filter((problem) => !problem.reviewed || needsRetry(problem));
@@ -158,7 +163,7 @@ export function App() {
       return;
     }
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    send({ type: 'selectProblem', id: chosen.id });
+    selectProblem(chosen.id);
   };
 
   const openGuide = (guideId: string) => {
@@ -169,7 +174,7 @@ export function App() {
   return (
     <MantineProvider theme={mantine} cssVariablesResolver={resolver} forceColorScheme={theme.dark ? 'dark' : 'light'}>
       <Box p="md">
-        <Stack gap="md">
+        <Stack gap="sm">
           <Group justify="space-between" align="center" gap="xs" wrap="wrap">
             <SegmentedControl
               size="xs"
@@ -201,10 +206,24 @@ export function App() {
             <Text size="xs" c="dimmed" aria-label="Readiness summary">
               {`Reviewed ${reviewedCount} / ${state.problems.length} · Passing (Hire+): ${passingCount}`}
             </Text>
-            {tab === 'practice' && state.problems.length > 0 && (
-              <Button size="compact-xs" variant="light" onClick={pickSurpriseProblem}>
-                Surprise me
-              </Button>
+            {tab === 'practice' && (
+              <Group gap="xs" align="center">
+                {state.problems.length > 0 && (
+                  <Button size="compact-xs" variant="light" onClick={pickSurpriseProblem}>
+                    Surprise me
+                  </Button>
+                )}
+                {state.selected && (
+                  <Button
+                    variant={showProblemList ? 'subtle' : 'default'}
+                    size="compact-xs"
+                    aria-expanded={showProblemList}
+                    onClick={() => setPickerOpen((open) => !open)}
+                  >
+                    {showProblemList ? 'Hide problems' : 'Change problem'}
+                  </Button>
+                )}
+              </Group>
             )}
           </Group>
 
@@ -218,110 +237,100 @@ export function App() {
               onSelectGuide={setSelectedGuideId}
               onSelectProblem={(id) => {
                 setTab('practice');
-                send({ type: 'selectProblem', id });
+                selectProblem(id);
               }}
             />
           )}
 
           <div hidden={tab !== 'practice'} style={{ display: tab === 'practice' ? undefined : 'none' }}>
             <Stack gap="md">
-              {state.selected && (
-                <Group justify="space-between" align="center">
-                  <SectionLabel>{`Problems (${filteredProblems.length} of ${state.problems.length})`}</SectionLabel>
-                  <Button
-                    variant="subtle"
-                    size="compact-xs"
-                    aria-expanded={showProblemList}
-                    onClick={() => setListCollapsed((collapsed) => !collapsed)}
-                  >
-                    {showProblemList ? 'Hide problems' : 'Change problem'}
-                  </Button>
-                </Group>
-              )}
-
               {showProblemList && (
-                <Stack gap="xs">
-                  <TextInput
-                    ref={searchInputRef}
-                    aria-label="Search problems"
-                    size="xs"
-                    placeholder="Search problems by topic or keyword…"
-                    value={query}
-                    onChange={(event) => setQuery(event.currentTarget.value)}
-                  />
-                  <Group gap="xs" grow align="flex-start">
-                    <Select
-                      aria-label="Track filter"
+                <Paper withBorder p="sm">
+                  <Stack gap="xs">
+                    <SectionLabel>{`Problems (${filteredProblems.length} of ${state.problems.length})`}</SectionLabel>
+                    <TextInput
+                      ref={searchInputRef}
+                      aria-label="Search problems"
                       size="xs"
-                      allowDeselect={false}
-                      value={trackFilter}
-                      onChange={(value) => value && setTrackFilter(value)}
-                      data={[
-                        { value: 'all', label: 'All tracks' },
-                        ...state.tracks.map((track) => ({ value: track.id, label: track.title })),
-                      ]}
+                      placeholder="Search problems by topic or keyword…"
+                      value={query}
+                      onChange={(event) => setQuery(event.currentTarget.value)}
                     />
-                    <Select
-                      aria-label="Difficulty filter"
-                      size="xs"
-                      allowDeselect={false}
-                      value={difficultyFilter}
-                      onChange={(value) => value && setDifficultyFilter(value)}
-                      data={[
-                        { value: 'all', label: 'All difficulties' },
-                        { value: 'Easy', label: 'Easy' },
-                        { value: 'Medium', label: 'Medium' },
-                        { value: 'Hard', label: 'Hard' },
-                      ]}
-                    />
-                    <Select
-                      aria-label="Status filter"
-                      size="xs"
-                      allowDeselect={false}
-                      value={statusFilter}
-                      onChange={(value) => value && setStatusFilter(value)}
-                      data={[
-                        { value: 'all', label: 'All statuses' },
-                        { value: 'unreviewed', label: 'Unreviewed' },
-                        { value: 'retry', label: 'Needs retry' },
-                        { value: 'reviewed', label: 'Reviewed' },
-                      ]}
-                    />
-                    <Select
-                      aria-label="Sort order"
-                      size="xs"
-                      allowDeselect={false}
-                      disabled={!activeRecency}
-                      description={!activeRecency ? 'Select a company track to sort by recency' : undefined}
-                      inputWrapperOrder={['label', 'input', 'description', 'error']}
-                      descriptionProps={{ fz: 'xs' }}
-                      value={effectiveSort}
-                      onChange={(value) => value && setSortOrder(value as SortOrder)}
-                      data={[
-                        { value: 'default', label: 'Default order' },
-                        { value: 'recent', label: 'Most recent' },
-                      ]}
-                    />
-                  </Group>
-                  {activeTrack && (
-                    <Stack gap={2}>
-                      <Text size="xs" c="dimmed">
-                        {activeTrack.summary}
-                      </Text>
-                      {activeRecency && (
-                        <Text size="xs" c="dimmed" aria-label="Track recency note">
-                          {`${activeRecency.note} (Updated ${activeRecency.updatedAt})`}
+                    <Group gap="xs" grow align="flex-start">
+                      <Select
+                        aria-label="Track filter"
+                        size="xs"
+                        allowDeselect={false}
+                        value={trackFilter}
+                        onChange={(value) => value && setTrackFilter(value)}
+                        data={[
+                          { value: 'all', label: 'All tracks' },
+                          ...state.tracks.map((track) => ({ value: track.id, label: track.title })),
+                        ]}
+                      />
+                      <Select
+                        aria-label="Difficulty filter"
+                        size="xs"
+                        allowDeselect={false}
+                        value={difficultyFilter}
+                        onChange={(value) => value && setDifficultyFilter(value)}
+                        data={[
+                          { value: 'all', label: 'All difficulties' },
+                          { value: 'Easy', label: 'Easy' },
+                          { value: 'Medium', label: 'Medium' },
+                          { value: 'Hard', label: 'Hard' },
+                        ]}
+                      />
+                      <Select
+                        aria-label="Status filter"
+                        size="xs"
+                        allowDeselect={false}
+                        value={statusFilter}
+                        onChange={(value) => value && setStatusFilter(value)}
+                        data={[
+                          { value: 'all', label: 'All statuses' },
+                          { value: 'unreviewed', label: 'Unreviewed' },
+                          { value: 'retry', label: 'Needs retry' },
+                          { value: 'reviewed', label: 'Reviewed' },
+                        ]}
+                      />
+                      <Select
+                        aria-label="Sort order"
+                        size="xs"
+                        allowDeselect={false}
+                        disabled={!activeRecency}
+                        description={!activeRecency ? 'Select a company track to sort by recency' : undefined}
+                        inputWrapperOrder={['label', 'input', 'description', 'error']}
+                        descriptionProps={{ fz: 'xs' }}
+                        value={effectiveSort}
+                        onChange={(value) => value && setSortOrder(value as SortOrder)}
+                        data={[
+                          { value: 'default', label: 'Default order' },
+                          { value: 'recent', label: 'Most recent' },
+                        ]}
+                      />
+                    </Group>
+                    {activeTrack && (
+                      <Stack gap={2}>
+                        <Text size="xs" c="dimmed">
+                          {activeTrack.summary}
                         </Text>
-                      )}
-                    </Stack>
-                  )}
-                  <ProblemList
-                    problems={filteredProblems}
-                    recency={activeRecency}
-                    canResetFilters={hasActiveFilters}
-                    onResetFilters={resetFilters}
-                  />
-                </Stack>
+                        {activeRecency && (
+                          <Text size="xs" c="dimmed" aria-label="Track recency note">
+                            {`${activeRecency.note} (Updated ${activeRecency.updatedAt})`}
+                          </Text>
+                        )}
+                      </Stack>
+                    )}
+                    <ProblemList
+                      problems={filteredProblems}
+                      recency={activeRecency}
+                      canResetFilters={hasActiveFilters}
+                      onResetFilters={resetFilters}
+                      onSelectProblem={selectProblem}
+                    />
+                  </Stack>
+                </Paper>
               )}
 
               {state.selected ? (
@@ -344,11 +353,13 @@ function ProblemList({
   recency,
   canResetFilters,
   onResetFilters,
+  onSelectProblem,
 }: {
   problems: ProblemItem[];
   recency: TrackRecency | null;
   canResetFilters: boolean;
   onResetFilters: () => void;
+  onSelectProblem: (id: string) => void;
 }) {
   if (problems.length === 0) {
     return (
@@ -380,7 +391,7 @@ function ProblemList({
               variant="light"
               label={problem.title}
               description={problem.summary}
-              onClick={() => send({ type: 'selectProblem', id: problem.id })}
+              onClick={() => onSelectProblem(problem.id)}
               rightSection={
                 <Group gap={4} wrap="nowrap">
                   {recencyBadge && (

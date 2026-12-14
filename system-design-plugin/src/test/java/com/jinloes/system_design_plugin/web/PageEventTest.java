@@ -122,4 +122,24 @@ class PageEventTest {
                 .isInstanceOf(PageEvent.InvalidSceneException.class);
         assertThat(PageEvent.extractSeq("{\"seq\":0}")).isEqualTo(-1L);
     }
+
+    @Test
+    void parsesAndValidatesCoachEvents() {
+        PageEvent ask = PageEvent.parse("{\"type\":\"askCoach\",\"id\":\"url-shortener\",\"message\":\"  Why consistent hashing?  \"}");
+        assertThat(ask).isEqualTo(new PageEvent(PageEvent.Type.ASK_COACH, "url-shortener", "Why consistent hashing?"));
+        PageEvent clarify = PageEvent.parse("{\"type\":\"askClarify\",\"id\":\"url-shortener\",\"message\":\"What is the QPS?\"}");
+        assertThat(clarify).isEqualTo(new PageEvent(PageEvent.Type.ASK_CLARIFY, "url-shortener", "What is the QPS?"));
+        assertThat(PageEvent.parse("{\"type\":\"clearCoach\",\"id\":\"url-shortener\"}"))
+                .isEqualTo(new PageEvent(PageEvent.Type.CLEAR_COACH, "url-shortener", ""));
+        assertThat(PageEvent.parse("{\"type\":\"cancelCoach\"}"))
+                .isEqualTo(new PageEvent(PageEvent.Type.CANCEL_COACH, "", ""));
+
+        assertThatThrownBy(() -> PageEvent.parse("{\"type\":\"askCoach\",\"id\":\"url-shortener\",\"message\":\"   \"}"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Ask a question");
+        String tooLong = "x".repeat(com.jinloes.system_design_plugin.interview.CoachPrompt.MAX_QUESTION_CHARS + 1);
+        assertThatThrownBy(() -> PageEvent.parse("{\"type\":\"askCoach\",\"id\":\"url-shortener\",\"message\":\"" + tooLong + "\"}"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("exceeds");
+    }
 }

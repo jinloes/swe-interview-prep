@@ -140,10 +140,16 @@ describe('App and InterviewTimer', () => {
     await user.click(screen.getByLabelText(/Scoped top 3–4/i));
     expect(screen.getByText('Pre-review self-check (1/5)')).toBeInTheDocument();
 
+    // Problem picker is collapsed by default when a problem is selected; opening it reveals search and filters.
+    expect(screen.queryByLabelText('Search problems')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Change problem' }));
     expect(screen.getByText('Social News Feed')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Search problems'), 'news');
     expect(screen.queryByRole('button', { name: /Link Shortening Service/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Social News Feed/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Social News Feed/i }));
+    expect(sent).toContainEqual({ type: 'selectProblem', id: 'news-feed' });
+    // Selecting a problem collapses the picker again.
+    expect(screen.queryByLabelText('Search problems')).not.toBeInTheDocument();
 
     await user.click(screen.getByText('Guides (1)'));
     expect(screen.getByRole('heading', { name: 'The 45-Minute Interview Roadmap' })).toBeInTheDocument();
@@ -166,6 +172,10 @@ describe('App and InterviewTimer', () => {
     await user.click(screen.getByRole('button', { name: 'Confirm delete' }));
     expect(sent).toContainEqual({ type: 'deleteAttempt', id: 'url-shortener-a1' });
 
+    await user.click(screen.getByRole('tab', { name: /Hints \(1\/3\)/i }));
+    expect(screen.getByText(/Size the key space first\./i)).toBeVisible();
+
+    await user.click(screen.getByRole('tab', { name: /Feedback \(1 · Hire\)/i }));
     const followUpBox = screen.getByLabelText('Follow-up answers');
     await user.type(followUpBox, 'Pull celebrity posts at read time and merge.');
     await user.click(screen.getByRole('button', { name: 'Submit follow-up answers' }));
@@ -187,7 +197,8 @@ describe('App and InterviewTimer', () => {
     expect(phaseForElapsedSeconds(46 * 60).label).toContain('Time up');
   });
 
-  it('announces hiring verdicts accessibly and styles unparsed reviews as gray rather than teal', () => {
+  it('announces hiring verdicts accessibly and styles unparsed reviews as gray rather than teal', async () => {
+    const user = userEvent.setup();
     renderDom(<App />);
     act(() =>
       renderBridge(
@@ -218,6 +229,7 @@ describe('App and InterviewTimer', () => {
       ),
     );
 
+    await user.click(screen.getByRole('button', { name: 'Change problem' }));
     const strongHireBadge = screen.getByLabelText('Verdict: Strong hire');
     const unparsedBadge = screen.getByLabelText('Reviewed (unparsed)');
     expect(strongHireBadge).toHaveTextContent('Strong hire');
@@ -255,12 +267,13 @@ describe('App and InterviewTimer', () => {
     expect(screen.getByRole('button', { name: 'Pause timer' })).toBeInTheDocument();
     expect(screen.queryByText('Scale: 50M links/month.')).not.toBeInTheDocument();
 
-    // Reveal scope, check a self-check item, type follow-up draft, then visit Guides and return.
+    // Reveal scope, check a self-check item, type follow-up draft on Feedback tab, then visit Guides and return.
     await user.click(screen.getByRole('button', { name: /Reveal requirements/i }));
     expect(screen.getByText('Scale: 50M links/month.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Show checklist' }));
     await user.click(screen.getByLabelText(/Scoped top 3–4/i));
     expect(screen.getByText('Pre-review self-check (1/5)')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Feedback/i }));
     await user.type(screen.getByLabelText('Follow-up answers'), 'Keep hot keys in local L1 cache.');
 
     await user.click(screen.getByText('Guides (1)'));
@@ -269,6 +282,7 @@ describe('App and InterviewTimer', () => {
 
     expect(screen.getByRole('button', { name: 'Pause timer' })).toBeInTheDocument();
     expect(screen.getByDisplayValue('Keep hot keys in local L1 cache.')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Problem' }));
     expect(screen.getByText('Pre-review self-check (1/5)')).toBeInTheDocument();
 
     // Switching from non-empty a1 -> a2 resets timer, scopeRevealed, and checkedItems while keeping Ambiguous mode.
@@ -410,6 +424,7 @@ describe('App and InterviewTimer', () => {
       ),
     );
 
+    await user.click(screen.getByRole('button', { name: 'Change problem' }));
     const sortInput = screen.getByDisplayValue('Default order');
     expect(sortInput).toBeDisabled();
 
@@ -473,6 +488,7 @@ describe('App and InterviewTimer', () => {
       ),
     );
 
+    await user.click(screen.getByRole('button', { name: 'Change problem' }));
     const sortInput = screen.getByRole('combobox', { name: 'Sort order' });
     expect(sortInput).toBeDisabled();
     expect(sortInput).toHaveAccessibleDescription('Select a company track to sort by recency');
@@ -503,7 +519,7 @@ describe('App and InterviewTimer', () => {
     act(() => renderBridge({ ...startedState, running: false }));
     expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent('');
 
-    // Completed review with a newly persisted review announces Feedback ready.
+    // Completed review with a newly persisted review announces Feedback ready and switches to the Feedback tab.
     act(() => renderBridge(makeState({ running: true })));
     expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent(
       'Interviewer is reviewing your design…',
@@ -522,6 +538,7 @@ describe('App and InterviewTimer', () => {
       ),
     );
     expect(screen.getByRole('status', { name: 'Review status' })).toHaveTextContent('Feedback ready');
+    expect(screen.getByRole('tab', { name: /Feedback \(2 · Hire\)/i })).toHaveAttribute('aria-selected', 'true');
 
     // Completed review still announces Feedback ready even when an unrelated error banner is retained.
     act(() =>

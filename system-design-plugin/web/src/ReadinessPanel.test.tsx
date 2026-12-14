@@ -184,6 +184,7 @@ describe('ReadinessPanel and FeedbackView coaching loop', () => {
     renderDom(<App />);
     act(() => renderBridge(makeCoachingState()));
 
+    await user.click(screen.getByRole('tab', { name: /Feedback/i }));
     expect(screen.getByLabelText('Verdict progression')).toHaveTextContent('Lean hire → Hire');
     expect(screen.getByText('+1')).toBeInTheDocument();
     expect(screen.getByText('-1')).toBeInTheDocument();

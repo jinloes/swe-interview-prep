@@ -129,15 +129,21 @@ public final class CopilotInterviewer {
     /** Runs one review and returns the parsed (or raw fallback) feedback. */
     public InterviewFeedback run(String prompt, Settings settings, BooleanSupplier canceled)
             throws InterviewException {
+        return InterviewFeedback.parse(runRaw(prompt, settings, canceled));
+    }
+
+    /** Runs one tool-free Copilot CLI turn and returns the raw text reply. */
+    public String runRaw(String prompt, Settings settings, BooleanSupplier canceled)
+            throws InterviewException {
         if (!RUNNING.compareAndSet(false, true)) {
-            throw new InterviewException("Another feedback request is already running. Wait for it or cancel it.");
+            throw new InterviewException("Another AI request is already running. Wait for it or cancel it.");
         }
         try {
             String executable = resolveExecutable(settings.cliPath());
             cleanupAbandoned();
             Path directory = newRunDirectory();
             try {
-                return InterviewFeedback.parse(execute(executable, settings, directory, prompt, canceled));
+                return execute(executable, settings, directory, prompt, canceled);
             } finally {
                 deleteRunDirectory(directory);
             }

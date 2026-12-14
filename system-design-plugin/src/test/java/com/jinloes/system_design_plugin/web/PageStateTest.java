@@ -206,6 +206,30 @@ class PageStateTest {
     }
 
     @Test
+    void serializesCoachConversationAndDefaultsNullCoachToEmpty() {
+        PageState.CoachTurn userTurn = new PageState.CoachTurn("other", "Why CDC?", null);
+        PageState.CoachTurn assistantTurn = new PageState.CoachTurn("assistant", "## Pattern", "<h4>Pattern</h4>", "clarify");
+        PageState.Coach coach = new PageState.Coach(true, List.of(userTurn, assistantTurn), "Temporary error");
+        View view = view(PROBLEM, 0, null, false).withCoach(coach);
+
+        JsonObject serializedCoach = render(view).getAsJsonObject("coach");
+        assertThat(serializedCoach.get("running").getAsBoolean()).isTrue();
+        assertThat(serializedCoach.get("error").getAsString()).isEqualTo("Temporary error");
+        JsonArray messages = serializedCoach.getAsJsonArray("messages");
+        assertThat(messages).hasSize(2);
+        assertThat(messages.get(0).getAsJsonObject().get("role").getAsString()).isEqualTo("user");
+        assertThat(messages.get(0).getAsJsonObject().get("mode").getAsString()).isEqualTo("coach");
+        assertThat(messages.get(0).getAsJsonObject().get("html").getAsString()).isEmpty();
+        assertThat(messages.get(1).getAsJsonObject().get("role").getAsString()).isEqualTo("assistant");
+        assertThat(messages.get(1).getAsJsonObject().get("mode").getAsString()).isEqualTo("clarify");
+        assertThat(messages.get(1).getAsJsonObject().get("html").getAsString()).isEqualTo("<h4>Pattern</h4>");
+
+        View withNullCoach = new View(
+                Map.of(), List.of(), PROBLEM, List.of(), "", 0, "Senior", false, List.of(), "", null);
+        assertThat(withNullCoach.coach()).isEqualTo(PageState.Coach.EMPTY);
+    }
+
+    @Test
     void sampleStateUsesCatalogDimensionsAndVerdicts() throws IOException {
         String sampleFile = System.getProperty("design.web.sample");
         assertThat(sampleFile).as("design.web.sample is set by the Gradle test task").isNotBlank();

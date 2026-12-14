@@ -248,6 +248,54 @@ class DesignProgressTest {
     }
 
     @Test
+    void persistsTrimsClearsAndSanitizesCoachHistory() {
+        DesignProgress progress = new DesignProgress();
+        assertThat(progress.coachHistory("url-shortener")).isEmpty();
+        progress.clearCoachHistory("url-shortener");
+
+        for (int i = 0; i < DesignProgress.MAX_COACH_TURNS + 2; i++) {
+            progress.appendCoachTurn("url-shortener", i % 2 == 0 ? "user" : "assistant", "turn-" + i);
+        }
+        assertThat(progress.coachHistory("url-shortener")).hasSize(DesignProgress.MAX_COACH_TURNS);
+        assertThat(progress.coachHistory("url-shortener").get(0).text).isEqualTo("turn-2");
+
+        progress.appendCoachTurn("rate-limiter", "invalid-role", null);
+        progress.appendCoachTurn("rate-limiter", "user", "What is the QPS?", "clarify");
+        assertThat(progress.coachHistory("rate-limiter")).hasSize(2);
+        assertThat(progress.coachHistory("rate-limiter").get(0).role).isEqualTo("user");
+        assertThat(progress.coachHistory("rate-limiter").get(0).mode).isEqualTo("coach");
+        assertThat(progress.coachHistory("rate-limiter").get(1).mode).isEqualTo("clarify");
+
+        DesignProgress.Data loaded = new DesignProgress.Data();
+        loaded.coachHistory.put("null-list", null);
+        loaded.coachHistory.put("empty-list", java.util.List.of());
+        java.util.List<DesignProgress.CoachTurn> onlyNull = new java.util.ArrayList<>();
+        onlyNull.add(null);
+        loaded.coachHistory.put("only-null", onlyNull);
+        java.util.List<DesignProgress.CoachTurn> overflow = new java.util.ArrayList<>();
+        for (int i = 0; i < DesignProgress.MAX_COACH_TURNS + 1; i++) {
+            DesignProgress.CoachTurn turn = new DesignProgress.CoachTurn();
+            turn.role = i == 0 ? "assistant" : "user";
+            turn.text = i == 0 ? null : "msg-" + i;
+            overflow.add(turn);
+        }
+        overflow.add(null);
+        loaded.coachHistory.put("url-shortener", overflow);
+        progress.loadState(loaded);
+        assertThat(progress.coachHistory("url-shortener")).hasSize(DesignProgress.MAX_COACH_TURNS);
+        assertThat(progress.coachHistory("only-null")).isEmpty();
+
+        DesignProgress.Data nullMap = new DesignProgress.Data();
+        nullMap.coachHistory = null;
+        progress.loadState(nullMap);
+        assertThat(progress.coachHistory("url-shortener")).isEmpty();
+
+        progress.appendCoachTurn("url-shortener", "user", "keep");
+        progress.clearCoachHistory("url-shortener");
+        assertThat(progress.coachHistory("url-shortener")).isEmpty();
+    }
+
+    @Test
     void preservesBestVerdictAndDimensionProfileAcrossRetriesAndBackfillsLegacyAttempts() {
         DesignProgress progress = new DesignProgress(() -> -10L);
         AtomicInteger notifications = new AtomicInteger();

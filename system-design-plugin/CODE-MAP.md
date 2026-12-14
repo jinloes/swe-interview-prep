@@ -9,7 +9,7 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 | `catalog` | `DesignCatalog` (problem order from `problems/index.txt`, `LEVELS`, rubric `DIMENSIONS`, `VERDICTS`, `HINT_COUNT`, manifest validation, notes template), `TrackCatalog` (domain/company tracks and problem-to-track index), `TrackRecency` (optional per-track Green/Yellow/Red recency ratings from `~/.system-design-plugin/recency/<id>.json` or bundled `/recency/<id>.json`), `GuideCatalog` (concept and delivery guides) |
 | `workspace` | `DesignWorkspace` (attempts, symlink-safe `delete` via `plugin-common`'s `OwnedDirectory`, `ownerOfDiagram`, `isAttemptsPath`, immutable `ReviewInput` capture with legacy-byte fingerprint and staleness, feedback history) |
 | `state` | `DesignProgress` (persistent selections, custom attempt labels, creation timestamps, hints, target level, monotonic best verdicts, strongest-verdict per-problem dimension scores paired with `scoresVerdict`, change subscriptions, interviewer settings) |
-| `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `InterviewFeedback` (schema, parsing, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
+| `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `CoachPrompt` (Hello Interview–style technique/tradeoff coaching prompt with fenced learner context), `InterviewFeedback` (schema, parsing, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
 | `web` | `WebAssets` (private origin and URL mapping), `PageEvent` (tool-window events and sequenced editor messages), `PageState` (tool-window JSON, tracks, guides, dimension readiness summary, and review history), `ToolWindowView` (builds `PageState.View` and `DimensionSummary`), `DesignSession` (testable off-EDT attempt, timestamp, backfill, follow-up lookup, and captured-input review-recording coordinator), `DiagramSaveGuard` (raw-byte load/last-successful-save baseline), `MarkdownHtml` |
 | `ui` | `DesignToolWindowFactory`, `DesignController` (thin EDT/VFS/JCEF adapter over `DesignSession`), `BrowserPage` and `WebAssetHandler` (JCEF page and request filter), `DiagramEditorProvider` and `DiagramEditor`, `InterviewerSettingsDialog`, `IdeTheme` |
 
@@ -23,16 +23,21 @@ Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
 `web/` is a Vite + React + Mantine project with two entry points:
 
 - `index.html` / `src/main.tsx` / `src/App.tsx` (`ProblemView.tsx`,
-  `FeedbackView.tsx`, `GuideView.tsx`, `InterviewTimer.tsx`,
-  `ReadinessPanel.tsx`) — the tool window with a 16px root font floor,
-  readiness summary, collapsible per-dimension rubric readiness panel,
-  `Surprise me` random problem picker, search/track/difficulty/status
-  (`Needs retry`) filters with one-step `Reset filters`, 12 concept guides with
-  contextual problem links, ambiguous-prompt scoping mode, wall-clock 45-minute
-  timer with polite live-region announcements, level-calibrated 5-point
-  pre-review checklist, attempt rename/delete, visible disabled-control
-  explanations, review-over-review score deltas, live review status
-  announcements, and interactive follow-up probe input.
+  `ClarifyPanel.tsx`, `FeedbackView.tsx`, `CoachView.tsx`, `GuideView.tsx`,
+  `InterviewTimer.tsx`, `ReadinessPanel.tsx`) — the tool window with a 16px root
+  font floor, readiness summary, an auto-collapsing problem picker (holding the
+  collapsible per-dimension rubric readiness panel, `Surprise me` random problem
+  picker, and search/track/difficulty/status (`Needs retry`) filters with
+  one-step `Reset filters`), 12 concept guides with contextual problem links,
+  and a tabbed problem workspace (`Problem` / `Hints` / `Feedback` / `Coach`)
+  under a pinned header, 45-minute wall-clock timer with polite live-region
+  announcements, and attempt/feedback action bar (with ambiguous-prompt scoping
+  mode, inline clarifying-questions panel on the `Problem` tab,
+  level-calibrated 5-point pre-review checklist, attempt rename/delete, visible
+  disabled-control explanations, review-over-review score deltas, live review
+  status announcements, interactive follow-up probe input, and an
+  always-available System Design Coach with quick-start technique/tradeoff
+  prompts and per-problem chat history).
   `src/types.ts` mirrors `PageState` and `PageEvent`; change them together.
 - `editor.html` / `src/editor/main.tsx` / `src/editor/saveTracker.ts` /
   `src/editor/stencils.ts` — the Excalidraw editor with preloaded offline
@@ -42,7 +47,7 @@ Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
 
 The Gradle `webUi` task runs `npm run build` with Gradle-managed Node into
 `build/web/`, which `processResources` copies to `/web` in the jar, and
-`webTest` runs the Vitest frontend unit suite (`App.test.tsx`,
+`webTest` runs the Vitest frontend unit suite (`App.test.tsx`, `CoachView.test.tsx`,
 `InterviewTimer.test.tsx`, `ReadinessPanel.test.tsx`, `saveTracker.test.ts`,
 `editor/main.test.tsx`). Any new file type the build emits must have its
 extension added to `WebAssets`, and file names must match its safe-path pattern.

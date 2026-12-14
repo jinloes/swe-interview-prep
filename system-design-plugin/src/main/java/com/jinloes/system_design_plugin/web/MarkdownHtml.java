@@ -6,18 +6,23 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Converts the restricted Markdown subset used in problem statements, hints, and concept guides
- * into escaped HTML fragments for the bundled JCEF tool-window page: {@code ##} subheadings
- * ({@code <h4>}), paragraphs ({@code <p>}), {@code -} bullet lists ({@code <ul><li>}), and
- * {@code `inline code`} ({@code <code>}).
+ * Converts Markdown used in problem statements, hints, concept guides, and AI Coach / Clarify replies
+ * into escaped HTML fragments for the bundled JCEF tool-window page: headings ({@code #}/{@code ##}/{@code ###}),
+ * paragraphs ({@code <p>}), bullet lists ({@code -}/{@code *}), numbered lists ({@code 1.}), fenced code blocks
+ * ({@code ```}), inline code ({@code `...`}), bold ({@code **...**}), and italic ({@code *...*}).
  *
- * <p>Statements are hard-wrapped in their manifests. A single newline inside a paragraph or bullet
+ * <p>Statements are hard-wrapped in their manifests. A single newline inside a paragraph or list item
  * is a soft break and is joined with a space, so the rendered text wraps to the panel width instead
  * of keeping the authored line breaks.
  */
 public final class MarkdownHtml {
 
     private static final Pattern CODE = Pattern.compile("`([^`]+)`");
+    private static final Pattern BOLD = Pattern.compile("\\*\\*([^*\\n]+)\\*\\*");
+    private static final Pattern ITALIC = Pattern.compile("\\*([^*\\n]+)\\*");
+    private static final Pattern ORDERED_ITEM = Pattern.compile("^\\d+\\.\\s+(.*)$");
+    private static final String PLACEHOLDER_PREFIX = "\uE000CODE";
+    private static final String PLACEHOLDER_SUFFIX = "\uE001";
 
     private MarkdownHtml() {
     }
@@ -26,13 +31,29 @@ public final class MarkdownHtml {
     public static String toHtml(String markdown) {
         StringBuilder html = new StringBuilder();
         List<String> block = new ArrayList<>();
+        List<String> fence = null;
         for (String line : markdown.strip().lines().toList()) {
-            if (line.isBlank()) {
+            String trimmed = line.strip();
+            if (trimmed.startsWith("```")) {
+                if (fence == null) {
+                    appendBlock(block, html);
+                    block.clear();
+                    fence = new ArrayList<>();
+                } else {
+                    appendFence(fence, html);
+                    fence = null;
+                }
+            } else if (fence != null) {
+                fence.add(line);
+            } else if (line.isBlank()) {
                 appendBlock(block, html);
                 block.clear();
             } else {
                 block.add(line);
             }
+        }
+        if (fence != null) {
+            appendFence(fence, html);
         }
         appendBlock(block, html);
         return html.toString();
@@ -55,55 +76,115 @@ public final class MarkdownHtml {
         return html.toString();
     }
 
-    /** Escapes {@code text} and renders its inline code spans, without any block markup. */
+    /** Escapes {@code text} and renders inline code, bold, and italic spans without any block markup. */
     public static String inline(String text) {
         String escaped = escape(text);
-        Matcher matcher = CODE.matcher(escaped);
+        List<String> codeSpans = new ArrayList<>();
+        Matcher codeMatcher = CODE.matcher(escaped);
+        StringBuilder withoutCode = new StringBuilder();
+        while (codeMatcher.find()) {
+            String token = PLACEHOLDER_PREFIX + codeSpans.size() + PLACEHOLDER_SUFFIX;
+            codeSpans.add("<code>" + codeMatcher.group(1) + "</code>");
+            codeMatcher.appendReplacement(withoutCode, Matcher.quoteReplacement(token));
+        }
+        codeMatcher.appendTail(withoutCode);
+
+        String formatted = replaceAll(BOLD, withoutCode.toString(), "<strong>", "</strong>");
+        formatted = replaceAll(ITALIC, formatted, "<em>", "</em>");
+        for (int i = 0; i < codeSpans.size(); i++) {
+            formatted = formatted.replace(PLACEHOLDER_PREFIX + i + PLACEHOLDER_SUFFIX, codeSpans.get(i));
+        }
+        return formatted;
+    }
+
+    private static String replaceAll(Pattern pattern, String input, String openTag, String closeTag) {
+        Matcher matcher = pattern.matcher(input);
         StringBuilder out = new StringBuilder();
         while (matcher.find()) {
-            matcher.appendReplacement(out, Matcher.quoteReplacement("<code>" + matcher.group(1) + "</code>"));
+            matcher.appendReplacement(out, Matcher.quoteReplacement(openTag + matcher.group(1) + closeTag));
         }
         matcher.appendTail(out);
         return out.toString();
     }
 
+    private static void appendFence(List<String> lines, StringBuilder html) {
+        html.append("<pre><code>").append(escape(String.join("\n", lines))).append("</code></pre>");
+    }
+
     /**
-     * A block may contain {@code ##} subheadings, paragraphs, and {@code -} bullet lists, because
-     * statements and guides often write a heading or label directly above bullets with no blank line.
+     * A block may contain headings, paragraphs, and bullet/numbered lists, because statements,
+     * guides, and coach replies often place a heading or label directly above list items.
      */
     private static void appendBlock(List<String> lines, StringBuilder html) {
         if (lines.isEmpty()) {
             return;
         }
         List<String> paragraph = new ArrayList<>();
-        List<StringBuilder> items = new ArrayList<>();
+        List<StringBuilder> unordered = new ArrayList<>();
+        List<StringBuilder> ordered = new ArrayList<>();
         for (String line : lines) {
             String trimmed = line.strip();
-            if (trimmed.startsWith("## ")) {
-                flush(paragraph, items, html);
+            Matcher orderedMatch = ORDERED_ITEM.matcher(trimmed);
+            if (trimmed.startsWith("### ")) {
+                flush(paragraph, unordered, ordered, html);
+                html.append("<h5>").append(inline(trimmed.substring(4).strip())).append("</h5>");
+            } else if (trimmed.startsWith("## ")) {
+                flush(paragraph, unordered, ordered, html);
                 html.append("<h4>").append(inline(trimmed.substring(3).strip())).append("</h4>");
-            } else if (trimmed.startsWith("- ")) {
-                items.add(new StringBuilder(trimmed.substring(2).strip()));
-            } else if (items.isEmpty()) {
-                paragraph.add(trimmed);
+            } else if (trimmed.startsWith("# ")) {
+                flush(paragraph, unordered, ordered, html);
+                html.append("<h4>").append(inline(trimmed.substring(2).strip())).append("</h4>");
+            } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+                flushParagraph(paragraph, html);
+                flushOrdered(ordered, html);
+                unordered.add(new StringBuilder(trimmed.substring(2).strip()));
+            } else if (orderedMatch.matches()) {
+                flushParagraph(paragraph, html);
+                flushUnordered(unordered, html);
+                ordered.add(new StringBuilder(orderedMatch.group(1).strip()));
+            } else if (!unordered.isEmpty()) {
+                unordered.get(unordered.size() - 1).append(' ').append(trimmed);
+            } else if (!ordered.isEmpty()) {
+                ordered.get(ordered.size() - 1).append(' ').append(trimmed);
             } else {
-                items.get(items.size() - 1).append(' ').append(trimmed);
+                paragraph.add(trimmed);
             }
         }
-        flush(paragraph, items, html);
+        flush(paragraph, unordered, ordered, html);
     }
 
-    private static void flush(List<String> paragraph, List<StringBuilder> items, StringBuilder html) {
+    private static void flush(
+            List<String> paragraph, List<StringBuilder> unordered, List<StringBuilder> ordered, StringBuilder html) {
+        flushParagraph(paragraph, html);
+        flushUnordered(unordered, html);
+        flushOrdered(ordered, html);
+    }
+
+    private static void flushParagraph(List<String> paragraph, StringBuilder html) {
         if (!paragraph.isEmpty()) {
             html.append("<p>").append(inline(String.join(" ", paragraph))).append("</p>");
             paragraph.clear();
         }
+    }
+
+    private static void flushUnordered(List<StringBuilder> items, StringBuilder html) {
         if (!items.isEmpty()) {
             html.append("<ul>");
             for (StringBuilder item : items) {
                 html.append("<li>").append(inline(item.toString())).append("</li>");
             }
             html.append("</ul>");
+            items.clear();
+        }
+    }
+
+    private static void flushOrdered(List<StringBuilder> items, StringBuilder html) {
+        if (!items.isEmpty()) {
+            html.append("<ol>");
+            for (StringBuilder item : items) {
+                html.append("<li>").append(inline(item.toString())).append("</li>");
+            }
+            html.append("</ol>");
             items.clear();
         }
     }

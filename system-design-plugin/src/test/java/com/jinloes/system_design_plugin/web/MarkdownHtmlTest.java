@@ -96,4 +96,33 @@ class MarkdownHtmlTest {
         assertThat(MarkdownHtml.firstParagraphHtml("Single paragraph only."))
                 .isEqualTo("<p>Single paragraph only.</p>");
     }
+
+    @Test
+    void rendersBoldItalicHeadingsOrderedListsAsteriskBulletsAndFencedCode() {
+        String markdown = """
+                # Top Heading
+                ### Sub Heading
+                Use **`PostgreSQL`** and *not* `a * b` for **ACID**.
+                * Star bullet
+                1. First step
+                   continued line
+                2. Second step
+                - Back to unordered
+
+                ```sql
+                SELECT * FROM flags WHERE id < 10;
+                ```
+
+                ```
+                unclosed <fence>""";
+        assertThat(MarkdownHtml.toHtml(markdown))
+                .isEqualTo("<h4>Top Heading</h4>"
+                        + "<h5>Sub Heading</h5>"
+                        + "<p>Use <strong><code>PostgreSQL</code></strong> and <em>not</em> <code>a * b</code> for <strong>ACID</strong>.</p>"
+                        + "<ul><li>Star bullet</li></ul>"
+                        + "<ol><li>First step continued line</li><li>Second step</li></ol>"
+                        + "<ul><li>Back to unordered</li></ul>"
+                        + "<pre><code>SELECT * FROM flags WHERE id &lt; 10;</code></pre>"
+                        + "<pre><code>unclosed &lt;fence&gt;</code></pre>");
+    }
 }

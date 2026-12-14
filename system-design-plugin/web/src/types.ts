@@ -94,6 +94,19 @@ export type Feedback = {
   stale: boolean;
 };
 
+export type CoachTurn = {
+  role: 'user' | 'assistant';
+  text: string;
+  html: string;
+  mode?: 'coach' | 'clarify';
+};
+
+export type CoachState = {
+  running: boolean;
+  messages: CoachTurn[];
+  error: string;
+};
+
 export type PageState = {
   theme: Theme;
   levels: string[];
@@ -108,6 +121,7 @@ export type PageState = {
   feedback: Feedback | null;
   stale: boolean;
   error: string;
+  coach?: CoachState;
 };
 
 export type PageEvent =
@@ -119,13 +133,15 @@ export type PageEvent =
         | 'openAttempt'
         | 'deleteAttempt'
         | 'revealHint'
-        | 'requestFeedback';
+        | 'requestFeedback'
+        | 'clearCoach';
       id: string;
     }
   | { type: 'renameAttempt'; id: string; label: string }
   | { type: 'submitFollowUp'; id: string; answers: string }
+  | { type: 'askCoach' | 'askClarify'; id: string; message: string }
   | { type: 'selectLevel'; level: string }
-  | { type: 'cancelFeedback' | 'openSettings' };
+  | { type: 'cancelFeedback' | 'cancelCoach' | 'openSettings' };
 
 export type EditorMessage =
   | { type: 'ready' }

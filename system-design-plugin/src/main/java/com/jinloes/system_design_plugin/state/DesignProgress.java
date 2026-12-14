@@ -9,7 +9,9 @@ import com.jinloes.system_design_plugin.catalog.DesignCatalog;
 import com.jinloes.system_design_plugin.interview.CopilotInterviewer;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -25,6 +27,7 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
     public static final int MAX_TIMEOUT_SECONDS = 1800;
     public static final int DEFAULT_TIMEOUT_SECONDS = 300;
     public static final int MAX_LABEL_CHARS = 80;
+    public static final int MAX_COACH_TURNS = 20;
 
     @FunctionalInterface
     public interface Subscription extends AutoCloseable {
@@ -32,9 +35,16 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
         void close();
     }
 
+    public static final class CoachTurn {
+        public String role = "";
+        public String text = "";
+        public String mode = "coach";
+    }
+
     public static final class Data {
         public Map<String, Entry> attempts = new LinkedHashMap<>();
         public Map<String, String> selectedAttempts = new LinkedHashMap<>();
+        public Map<String, List<CoachTurn>> coachHistory = new LinkedHashMap<>();
         public String targetLevel = DesignCatalog.DEFAULT_LEVEL;
         public String cliPath = "";
         public String model = "";
@@ -398,6 +408,48 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
         notifyListeners();
     }
 
+    public synchronized List<CoachTurn> coachHistory(String problemId) {
+        List<CoachTurn> stored = data.coachHistory.get(problemId);
+        if (stored == null) {
+            return List.of();
+        }
+        List<CoachTurn> result = new ArrayList<>(stored.size());
+        for (CoachTurn turn : stored) {
+            result.add(copy(turn));
+        }
+        return List.copyOf(result);
+    }
+
+    public void appendCoachTurn(String problemId, String role, String text) {
+        appendCoachTurn(problemId, role, text, "coach");
+    }
+
+    public void appendCoachTurn(String problemId, String role, String text, String mode) {
+        Objects.requireNonNull(problemId, "problemId");
+        CoachTurn turn = new CoachTurn();
+        turn.role = "assistant".equals(role) ? "assistant" : "user";
+        turn.text = text == null ? "" : text;
+        turn.mode = "clarify".equals(mode) ? "clarify" : "coach";
+        synchronized (this) {
+            List<CoachTurn> history = data.coachHistory.computeIfAbsent(problemId, ignored -> new ArrayList<>());
+            history.add(turn);
+            while (history.size() > MAX_COACH_TURNS) {
+                history.remove(0);
+            }
+        }
+        notifyListeners();
+    }
+
+    public void clearCoachHistory(String problemId) {
+        boolean changed;
+        synchronized (this) {
+            changed = data.coachHistory.remove(problemId) != null;
+        }
+        if (changed) {
+            notifyListeners();
+        }
+    }
+
     private Entry mutableEntry(String attemptId, String problemId) {
         Entry entry = data.attempts.computeIfAbsent(attemptId, ignored -> {
             Entry created = new Entry();
@@ -422,6 +474,22 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
         }
         if (source.selectedAttempts != null) {
             copy.selectedAttempts.putAll(source.selectedAttempts);
+        }
+        if (source.coachHistory != null) {
+            source.coachHistory.forEach((problemId, turns) -> {
+                if (turns != null && !turns.isEmpty()) {
+                    List<CoachTurn> copied = new ArrayList<>();
+                    for (CoachTurn turn : turns) {
+                        if (turn != null) {
+                            copied.add(copy(turn));
+                        }
+                    }
+                    if (!copied.isEmpty()) {
+                        int start = Math.max(0, copied.size() - MAX_COACH_TURNS);
+                        copy.coachHistory.put(problemId, new ArrayList<>(copied.subList(start, copied.size())));
+                    }
+                }
+            });
         }
         copy.targetLevel = DesignCatalog.normalizeLevel(source.targetLevel);
         copy.cliPath = source.cliPath == null ? "" : source.cliPath;
@@ -452,6 +520,14 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
             copy.scoresVerdict = resolvedScoresVerdict;
         }
         copy.scoresBackfilled = source.scoresBackfilled || !copy.dimensionScores.isEmpty();
+        return copy;
+    }
+
+    private static CoachTurn copy(CoachTurn source) {
+        CoachTurn copy = new CoachTurn();
+        copy.role = "assistant".equals(source.role) ? "assistant" : "user";
+        copy.text = source.text == null ? "" : source.text;
+        copy.mode = "clarify".equals(source.mode) ? "clarify" : "coach";
         return copy;
     }
 

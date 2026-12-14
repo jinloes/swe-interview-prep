@@ -78,12 +78,22 @@ public final class InterviewPrompt {
         prompt.append("""
                 ## Evaluation rules
                 - Calibrate every score and the overall `verdict` to the `%s` bar above.
+                - Evaluate the candidate's design holistically across the Excalidraw whiteboard (components, \
+                connections, and free-standing text) and the optional companion notes file. Do not penalize an empty \
+                or starter-template notes file when requirements, entities, APIs, assumptions, or tradeoffs are \
+                written directly on the Excalidraw canvas—treat the whiteboard as the primary artifact, just as in \
+                a real interview.
                 - Treat empty starter-template headings or bullet prompts (such as bare `# Design notes`, \
                 `- Functional:`, `- Non-functional:`, or `- Capacity estimates that drive a design choice:`) with no \
                 candidate content beneath them as unanswered, not as completed sections.
                 - Score `Communication` on structure, clarity, explicit assumptions and tradeoffs, and consistency \
                 between the notes and diagram. Do not penalize for spoken delivery or for visual layout, colors, or \
                 embedded images that the text diagram summary omits.
+                - Treat `Capacity estimates` as decision-driven rather than mandatory upfront math: reward concise \
+                order-of-magnitude numbers that directly justify a design choice (such as read/write ratio, cache \
+                footprint, sharding threshold, or media bandwidth). Do not heavily penalize—or lower the overall \
+                `verdict`—simply for omitting boilerplate arithmetic when the candidate's architecture and scaling \
+                tradeoffs already show sound scale intuition.
                 """.formatted(normalizedLevel));
         if (isFollowUpRound) {
             prompt.append("""

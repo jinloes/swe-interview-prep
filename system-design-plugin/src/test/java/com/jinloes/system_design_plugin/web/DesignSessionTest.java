@@ -205,6 +205,73 @@ class DesignSessionTest {
     }
 
     @Test
+    void preparesCoachPromptsRecordsExchangesAndRendersCoachStateInView() throws IOException {
+        assertThat(session.coachError()).isEmpty();
+        session.setCoachError("CLI busy");
+        assertThat(session.coachError()).isEqualTo("CLI busy");
+        session.setCoachError(null);
+        assertThat(session.coachError()).isEmpty();
+        session.setCoachError("temp");
+        session.clearCoachError();
+        assertThat(session.coachError()).isEmpty();
+
+        // Coaching works before any attempt exists (both Coach and Clarify modes).
+        session.selectProblem("url-shortener");
+        DesignSession.PreparedCoach beforeAttempt =
+                session.prepareCoach("url-shortener", "Staff+", "What patterns matter here?");
+        assertThat(beforeAttempt.prompt()).contains("Staff+", "What patterns matter here?");
+        DesignSession.PreparedCoach clarify = session.prepareCoach(
+                "url-shortener", "Senior", com.jinloes.system_design_plugin.interview.CoachPrompt.Mode.CLARIFY,
+                "Are custom aliases in scope?");
+        assertThat(clarify.prompt()).contains("requirements-scoping phase", "Are custom aliases in scope?");
+
+        // Missing/deleted selected attempt falls back cleanly to problem-only context.
+        progress.select("url-shortener", "deleted-attempt-id");
+        assertThat(session.prepareCoach("url-shortener", "Senior", "Fallback check").prompt())
+                .contains("Fallback check");
+        progress.select("url-shortener", "");
+        assertThat(session.prepareCoach("url-shortener", "Senior", "Empty attempt id").prompt())
+                .contains("Empty attempt id");
+
+        // With an attempt and feedback, notes, diagram summary, and parsed feedback summary are included.
+        Attempt attempt = session.createAttempt("url-shortener");
+        java.nio.file.Files.writeString(attempt.notes(), "Use base62 counter with Redis cache.");
+        clock.set(1_700_000_500_000L);
+        workspace.saveFeedback(attempt, new InterviewFeedback.Stored(
+                InterviewFeedback.unparsed("unparsed"), "fp", "m", "t1").toJson());
+        DesignSession.PreparedCoach withUnparsedOnly =
+                session.prepareCoach("url-shortener", "Senior", "How to shard?");
+        assertThat(withUnparsedOnly.prompt()).contains("Use base62 counter");
+        assertThat(withUnparsedOnly.prompt()).doesNotContain("Latest interviewer feedback");
+
+        clock.set(1_700_000_600_000L);
+        workspace.saveFeedback(attempt, new InterviewFeedback.Stored(
+                parsedFeedback("Hire", 3, List.of()), "fp", "m", "t2").toJson());
+        session.recordCoachExchange("url-shortener", "How to shard?", "## Sharding\n\n- Hash by `short_code`");
+        session.recordCoachExchange(
+                "url-shortener", com.jinloes.system_design_plugin.interview.CoachPrompt.Mode.CLARIFY,
+                "Do links expire?", "Optional TTL up to 5 years.");
+        DesignSession.PreparedCoach withHistory =
+                session.prepareCoach("url-shortener", "Senior", "What about hot keys?");
+        assertThat(withHistory.prompt())
+                .contains("Hire: Structured review", "How to shard?", "Hash by `short_code`", "What about hot keys?");
+
+        PageState.View view = session.view("url-shortener", false, "", true, "retry", ZoneOffset.UTC);
+        assertThat(view.coach().running()).isTrue();
+        assertThat(view.coach().error()).isEqualTo("retry");
+        assertThat(view.coach().messages()).hasSize(4);
+        assertThat(view.coach().messages().get(0).html()).isEmpty();
+        assertThat(view.coach().messages().get(0).mode()).isEqualTo("coach");
+        assertThat(view.coach().messages().get(1).html()).contains("<h4>Sharding</h4>", "<code>short_code</code>");
+        assertThat(view.coach().messages().get(2).mode()).isEqualTo("clarify");
+        assertThat(view.coach().messages().get(3).mode()).isEqualTo("clarify");
+
+        session.clearCoach("url-shortener");
+        assertThat(session.coachError()).isEmpty();
+        assertThat(session.view(false, ZoneOffset.UTC).coach().messages()).isEmpty();
+    }
+
+    @Test
     void backfillsLegacyReviewedAttemptScoresOnViewAndHandlesFallbacks() throws IOException {
         assertThat(session.view(null, false, "", ZoneOffset.UTC).selected()).isNull();
         assertThat(session.view("missing", false, "", ZoneOffset.UTC).selected()).isNull();

@@ -6,6 +6,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.jinloes.system_design_plugin.catalog.DesignCatalog;
+import com.jinloes.system_design_plugin.interview.CoachPrompt;
 import com.jinloes.system_design_plugin.interview.InterviewPrompt;
 
 import java.nio.charset.StandardCharsets;
@@ -34,7 +35,7 @@ public record PageEvent(Type type, String id, String text) {
         text = Objects.requireNonNullElse(text, "");
     }
 
-    private enum Payload { NONE, LEVEL, LABEL, FOLLOW_UP }
+    private enum Payload { NONE, LEVEL, LABEL, FOLLOW_UP, COACH_MESSAGE }
 
     public enum Type {
         SELECT_PROBLEM("selectProblem", true, Payload.NONE),
@@ -46,6 +47,10 @@ public record PageEvent(Type type, String id, String text) {
         REVEAL_HINT("revealHint", true, Payload.NONE),
         REQUEST_FEEDBACK("requestFeedback", true, Payload.NONE),
         SUBMIT_FOLLOW_UP("submitFollowUp", true, Payload.FOLLOW_UP),
+        ASK_COACH("askCoach", true, Payload.COACH_MESSAGE),
+        ASK_CLARIFY("askClarify", true, Payload.COACH_MESSAGE),
+        CLEAR_COACH("clearCoach", true, Payload.NONE),
+        CANCEL_COACH("cancelCoach", false, Payload.NONE),
         SELECT_LEVEL("selectLevel", false, Payload.LEVEL),
         CANCEL_FEEDBACK("cancelFeedback", false, Payload.NONE),
         OPEN_SETTINGS("openSettings", false, Payload.NONE);
@@ -118,6 +123,7 @@ public record PageEvent(Type type, String id, String text) {
                     case LEVEL -> parseLevel(message, json);
                     case LABEL -> parseLabel(message, json);
                     case FOLLOW_UP -> parseFollowUp(message, json);
+                    case COACH_MESSAGE -> parseCoachMessage(message, json);
                 };
                 return new PageEvent(type, id, payload);
             }
@@ -150,6 +156,18 @@ public record PageEvent(Type type, String id, String text) {
             throw new IllegalArgumentException("Follow-up answer exceeds " + InterviewPrompt.MAX_SECTION_CHARS + " characters.");
         }
         return answers;
+    }
+
+    private static String parseCoachMessage(JsonObject message, String context) {
+        String text = string(message, "message", context).strip();
+        if (text.isEmpty()) {
+            throw new IllegalArgumentException("Ask a question before sending.");
+        }
+        if (text.length() > CoachPrompt.MAX_QUESTION_CHARS) {
+            throw new IllegalArgumentException(
+                    "Coach question exceeds " + CoachPrompt.MAX_QUESTION_CHARS + " characters.");
+        }
+        return text;
     }
 
     public static EditorMessage parseEditor(String json) {

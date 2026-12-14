@@ -21,6 +21,7 @@ import com.intellij.openapi.vfs.newvfs.events.VFileEvent;
 import com.intellij.util.Alarm;
 import com.jinloes.system_design_plugin.catalog.DesignCatalog;
 import com.jinloes.system_design_plugin.catalog.DesignCatalog.Problem;
+import com.jinloes.system_design_plugin.interview.CoachPrompt;
 import com.jinloes.system_design_plugin.interview.CopilotInterviewer;
 import com.jinloes.system_design_plugin.interview.InterviewFeedback;
 import com.jinloes.system_design_plugin.state.DesignProgress;
@@ -55,6 +56,9 @@ final class DesignController implements Disposable {
     private volatile boolean running;
     private volatile AtomicBoolean canceled = new AtomicBoolean();
     private volatile ProgressIndicator indicator;
+    private volatile boolean coachRunning;
+    private volatile AtomicBoolean coachCanceled = new AtomicBoolean();
+    private volatile ProgressIndicator coachIndicator;
 
     DesignController(Project project) {
         this.project = project;
@@ -119,6 +123,10 @@ final class DesignController implements Disposable {
                 case REVEAL_HINT -> session.revealHint(event.id());
                 case REQUEST_FEEDBACK -> requestFeedback(session.readAttempt(event.id()), "");
                 case SUBMIT_FOLLOW_UP -> requestFeedback(session.readAttempt(event.id()), event.text());
+                case ASK_COACH -> askCoach(event.id(), CoachPrompt.Mode.COACH, event.text());
+                case ASK_CLARIFY -> askCoach(event.id(), CoachPrompt.Mode.CLARIFY, event.text());
+                case CLEAR_COACH -> session.clearCoach(event.id());
+                case CANCEL_COACH -> cancelCoach();
                 case SELECT_LEVEL -> session.selectLevel(event.text());
                 case CANCEL_FEEDBACK -> cancel();
                 case OPEN_SETTINGS -> InterviewerSettingsDialog.edit(project, progress());
@@ -249,6 +257,87 @@ final class DesignController implements Disposable {
         });
     }
 
+    private void askCoach(String problemId, CoachPrompt.Mode mode, String question) {
+        session.clearCoachError();
+        if (running || coachRunning || CopilotInterviewer.isRunning()) {
+            session.setCoachError("Another AI request is already running. Wait for it or cancel it.");
+            return;
+        }
+        FileDocumentManager.getInstance().saveAllDocuments();
+        DesignProgress progress = progress();
+        String attemptId = progress.selectedAttempt(problemId);
+        List<DiagramEditor> editors = List.of();
+        if (attemptId != null && !attemptId.isEmpty()) {
+            try {
+                Attempt attempt = session.readAttempt(attemptId);
+                editors = DiagramEditor.showing(attempt.diagram().toAbsolutePath().normalize());
+            } catch (IOException | IllegalArgumentException ignored) {
+                editors = List.of();
+            }
+        }
+        List<DiagramEditor> activeEditors = editors;
+        CompletableFuture<?>[] flushes = activeEditors.stream().map(DiagramEditor::requestFlush)
+                .toArray(CompletableFuture[]::new);
+        AtomicBoolean cancel = new AtomicBoolean();
+        coachCanceled = cancel;
+        coachRunning = true;
+        CopilotInterviewer.Settings run = progress.settings();
+        String targetLevel = progress.targetLevel();
+        String taskTitle = mode == CoachPrompt.Mode.CLARIFY
+                ? "Clarifying requirements with interviewer"
+                : "Asking System Design Coach";
+        ProgressManager.getInstance().run(new Task.Backgroundable(project, taskTitle, true) {
+            private String failure = "";
+
+            @Override
+            public void run(@NotNull ProgressIndicator progressIndicator) {
+                coachIndicator = progressIndicator;
+                if (flushes.length > 0) {
+                    try {
+                        CompletableFuture.allOf(flushes).get(DiagramEditor.FLUSH_MILLIS + 500, TimeUnit.MILLISECONDS);
+                        ApplicationManager.getApplication().invokeAndWait(
+                                () -> activeEditors.forEach(DiagramEditor::writePending));
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    } catch (Exception ignored) {
+                        // Coach can proceed with last saved diagram even if flush timed out.
+                    }
+                }
+                try {
+                    DesignSession.PreparedCoach prepared = session.prepareCoach(problemId, targetLevel, mode, question);
+                    String reply = new CopilotInterviewer().runRaw(
+                            prepared.prompt(), run, () -> cancel.get() || progressIndicator.isCanceled());
+                    session.recordCoachExchange(prepared.problem().id(), mode, prepared.question(), reply.strip());
+                } catch (CopilotInterviewer.InterviewException | IOException | RuntimeException exception) {
+                    if (!(exception instanceof CopilotInterviewer.InterviewException)) {
+                        LOG.warn("Coach request failed", exception);
+                    }
+                    failure = cancel.get() || progressIndicator.isCanceled()
+                            ? "" : String.valueOf(exception.getMessage());
+                }
+            }
+
+            @Override
+            public void onFinished() {
+                coachRunning = false;
+                coachIndicator = null;
+                if (!failure.isEmpty()) {
+                    session.setCoachError(failure);
+                }
+                push();
+            }
+        });
+    }
+
+    private void cancelCoach() {
+        coachCanceled.set(true);
+        ProgressIndicator current = coachIndicator;
+        if (current != null) {
+            current.cancel();
+        }
+    }
+
     private void cancel() {
         canceled.set(true);
         ProgressIndicator current = indicator;
@@ -265,9 +354,13 @@ final class DesignController implements Disposable {
         String problemId = session.selectedProblem();
         boolean isRunning = running;
         String currentError = session.error();
+        boolean isCoachRunning = coachRunning;
+        String currentCoachError = session.coachError();
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             String json = PageState.toJson(
-                    session.view(problemId, isRunning, currentError, ZoneId.systemDefault()), theme);
+                    session.view(problemId, isRunning, currentError, isCoachRunning, currentCoachError,
+                            ZoneId.systemDefault()),
+                    theme);
             ApplicationManager.getApplication().invokeLater(() -> {
                 if (sequence == renderSequence.get()) {
                     page.execute("window.designRender(" + json + ");");
@@ -279,5 +372,6 @@ final class DesignController implements Disposable {
     @Override
     public void dispose() {
         cancel();
+        cancelCoach();
     }
 }
