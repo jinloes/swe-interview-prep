@@ -1,0 +1,110 @@
+name: Practice Plugin
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'coding-plugin/**'
+      - 'plugin-common/**'
+      - 'gradle/libs.versions.toml'
+      - 'gradle/local-sandbox.gradle'
+      - '.github/workflows/coding-plugin.yml'
+  pull_request:
+    paths:
+      - 'coding-plugin/**'
+      - 'plugin-common/**'
+      - 'gradle/libs.versions.toml'
+      - 'gradle/local-sandbox.gradle'
+      - '.github/workflows/coding-plugin.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coding-plugin-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+          cache-dependency-path: |
+            gradle/libs.versions.toml
+            plugin-common/build.gradle
+            coding-plugin/build.gradle
+            coding-plugin/gradle.properties
+            coding-plugin/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Cache npm packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-coding-plugin-npm-${{ hashFiles('coding-plugin/web/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-coding-plugin-npm-
+
+      - name: Cache Gradle-managed Node.js
+        uses: actions/cache@v4
+        with:
+          path: coding-plugin/.gradle/nodejs
+          key: ${{ runner.os }}-coding-plugin-node-${{ hashFiles('coding-plugin/build.gradle') }}
+          restore-keys: |
+            ${{ runner.os }}-coding-plugin-node-
+
+      - name: Validate catalog manifests and tracks statically
+        run: python3 coding-plugin/scripts/catalog_tool.py validate
+
+      - name: Select catalog exercises to execute
+        id: catalog
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          BASE_IDS="pair-sum,binary-search,merge-sorted-lists"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            DIFF_RANGE="$BASE_SHA...$HEAD_SHA"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] \
+            && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            DIFF_RANGE="$BEFORE_SHA...$HEAD_SHA"
+          else
+            DIFF_RANGE="HEAD~1...HEAD"
+          fi
+          CHANGED=$(git diff --diff-filter=ACMR --name-only "$DIFF_RANGE" 2>/dev/null \
+            | sed -n -E 's#^coding-plugin/src/(main/resources/exercises|test/resources/(reference|known-wrong))/([^/]+)/.*#\3#p' || true)
+          filter_existing() {
+            while IFS= read -r id; do
+              if [ -n "$id" ] && [ -f "coding-plugin/src/main/resources/exercises/$id/exercise.json" ]; then
+                printf '%s\n' "$id"
+              fi
+            done
+          }
+          ONLY=$({ printf '%s\n' "$BASE_IDS" | tr ',' '\n'; printf '%s\n' "$CHANGED"; } \
+            | sort -u | filter_existing | paste -sd, - || true)
+          if [ -z "$ONLY" ] && [ -f "coding-plugin/src/main/resources/exercises/index.txt" ]; then
+            ONLY=$(tr -d '\r' < "coding-plugin/src/main/resources/exercises/index.txt" \
+              | filter_existing | sed -n '1,3p' | paste -sd, - || true)
+          fi
+          echo "only=$ONLY" >> "$GITHUB_OUTPUT"
+
+      - name: Run plugin-common and plugin checks, frontend tests, coverage gate, and distribution build
+        working-directory: coding-plugin
+        env:
+          CATALOG_ONLY: ${{ steps.catalog.outputs.only }}
+        run: |
+          bash ./gradlew :plugin-common:check check buildPlugin -PcatalogOnly="$CATALOG_ONLY" --no-daemon --console=plain
+          test -f build/distributions/coding-plugin-1.0-SNAPSHOT.zip

@@ -13,8 +13,8 @@ gradlew*
 !/gradle/wrapper/**
 # ...except the plugin's build-fed verification script, which is a source resource,
 # not a Gradle wrapper directory.
-!practice-plugin/src/main/resources/gradle/
-!practice-plugin/src/main/resources/gradle/**
+!coding-plugin/src/main/resources/gradle/
+!coding-plugin/src/main/resources/gradle/**
 **/cmake-build-debug/**
 **/.DS_Store
 **/bin
@@ -23,12 +23,12 @@ gradlew*
 **/.project
 .vscode/
 *.code-workspace
-!practice-plugin/gradlew
-!practice-plugin/gradlew.bat
-!practice-plugin/gradle/
-!practice-plugin/src/main/java/com/jinloes/practice_plugin/workspace/GradleWorkspaceImport.java
-practice-plugin/.intellijPlatform/
-practice-plugin/web/node_modules/
+!coding-plugin/gradlew
+!coding-plugin/gradlew.bat
+!coding-plugin/gradle/
+!coding-plugin/src/main/java/com/jinloes/coding_plugin/workspace/GradleWorkspaceImport.java
+coding-plugin/.intellijPlatform/
+coding-plugin/web/node_modules/
 !system-design-plugin/gradlew
 !system-design-plugin/gradlew.bat
 !system-design-plugin/gradle/

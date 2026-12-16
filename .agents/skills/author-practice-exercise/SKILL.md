@@ -1,15 +1,15 @@
 ---
 name: author-practice-exercise
-description: Authors a new original practice-plugin coding exercise end-to-end (scaffold, manifest, tests, runner, workload, reference/known-wrong solutions, optional SVG diagram, guide/track registration, and validation).
+description: Authors a new original coding-plugin coding exercise end-to-end (scaffold, manifest, tests, runner, workload, reference/known-wrong solutions, optional SVG diagram, guide/track registration, and validation).
 ---
 
 # Author Practice Exercise
 
-Use this skill when creating a new coding exercise in `practice-plugin/` (or adding a missing pattern to a study guide or company track).
+Use this skill when creating a new coding exercise in `coding-plugin/` (or adding a missing pattern to a study guide or company track).
 
 ## Rules
 
-- Always read `practice-plugin/AGENTS.md` (especially `## Content Rules`) and follow every manifest, test, runner, and workload invariant.
+- Always read `coding-plugin/AGENTS.md` (especially `## Content Rules`) and follow every manifest, test, runner, and workload invariant.
 - Write 100% original statements, examples, and tests. Never copy or paraphrase third-party problem statements or company question lists.
 - Never use JUnit 4, Hamcrest, `@ParameterizedTest`, `@TestFactory`, or `@Timeout` in exercise tests; use plain `@Test` + AssertJ.
 - Keep `ExampleRunner.USAGE` byte-identical to `exercise.json`'s `inputSyntax`.
@@ -17,10 +17,10 @@ Use this skill when creating a new coding exercise in `practice-plugin/` (or add
 ## Steps
 
 1. **Choose ID & scaffold**
-   - Pick a unique lowercase kebab-case `<id>` not in `practice-plugin/src/main/resources/exercises/index.txt`.
+   - Pick a unique lowercase kebab-case `<id>` not in `coding-plugin/src/main/resources/exercises/index.txt`.
    - Run:
      ```bash
-     python3 practice-plugin/scripts/catalog_tool.py scaffold <id> \
+     python3 coding-plugin/scripts/catalog_tool.py scaffold <id> \
        --title "<Title>" --topics "<Primary,Secondary>" --difficulty <Easy|Medium|Hard>
      ```
 2. **Author the 8 required files**
@@ -46,18 +46,18 @@ Use this skill when creating a new coding exercise in `practice-plugin/` (or add
      - Match the exact values/labels of one of the exercise's own visible examples.
      - Use a light `#f8f9fa` canvas with high-contrast strokes/text so it stays crisp in both dark and light IDE themes, with no external links or scripts.
 4. **Register in manifests & similar-problem pins**
-   - Append `<id>` to `practice-plugin/src/main/resources/exercises/index.txt`.
+   - Append `<id>` to `coding-plugin/src/main/resources/exercises/index.txt`.
    - Add `<id>` to every matching study guide (`guides/<topic>.json`) and relevant practice track (`tracks/<track>.json`).
    - If the new exercise has a simpler **interview-accepted** approach distinct from a bonus **optimal** approach (e.g., DP vs. patience sorting, heap vs. Quickselect, hash set vs. O(1)-space trick), declare `"approaches"` in `exercise.json` with `tier: "interview-accepted"` and `tier: "optimal"` entries, and write the 3 `hints` to guide through the **interview-accepted** approach (mentioning the bonus optimal approach only as a brief note in Hint 3).
    - If the new exercise is a direct sibling or follow-up of existing catalog exercises, add an optional `"similar": [...]` array in its `exercise.json` (`SimilarExercises` treats pins symmetrically and auto-ranks remaining slots).
    - If a company track has a `recency/<track>.json` file, add `<id>` with its recency level (`high`, `medium`, or `low`).
 5. **Validate & test**
-   - Run `python3 practice-plugin/scripts/catalog_tool.py validate`.
+   - Run `python3 coding-plugin/scripts/catalog_tool.py validate`.
    - Run:
      ```bash
-     ./gradlew :practice-plugin:test \
-       --tests "com.jinloes.practice_plugin.catalog.ExerciseCatalogTest" \
-       --tests "com.jinloes.practice_plugin.catalog.GuideCatalogTest" \
-       --tests "com.jinloes.practice_plugin.catalog.TrackCatalogTest" \
+     ./gradlew :coding-plugin:test \
+       --tests "com.jinloes.coding_plugin.catalog.ExerciseCatalogTest" \
+       --tests "com.jinloes.coding_plugin.catalog.GuideCatalogTest" \
+       --tests "com.jinloes.coding_plugin.catalog.TrackCatalogTest" \
        -PcatalogOnly=<id> --console=plain
      ```

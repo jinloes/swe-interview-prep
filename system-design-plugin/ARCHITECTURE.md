@@ -13,7 +13,7 @@ The plugin has four parts:
   Copilot CLI.
 
 It depends only on `com.intellij.modules.platform` and
-`com.intellij.modules.jcef`, and shares no code with `practice-plugin`. Small
+`com.intellij.modules.jcef`, and shares no code with `coding-plugin`. Small
 helpers (`OwnedDirectory`, `MarkdownHtml`) were copied deliberately.
 
 ## Layers

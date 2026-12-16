@@ -2,13 +2,13 @@
 
 ## Overview
 
-This repository is a multi-module Gradle project for software engineering interview preparation—covering Java concurrency, cryptography, distributed system design, and Java/regex explorations—plus two standalone IDE plugin builds: `practice-plugin` (algorithm and data structure exercises) and `system-design-plugin` (system design interview problems).
+This repository is a multi-module Gradle project for software engineering interview preparation—covering Java concurrency, cryptography, distributed system design, and Java/regex explorations—plus two standalone IDE plugin builds: `coding-plugin` (algorithm and data structure exercises) and `system-design-plugin` (system design interview problems).
 
 ## Build System
 
 - Build tool: Gradle 9.3.1 (`./gradlew` at repository root and in each plugin directory)
-- Multi-module layout in root `settings.gradle` for Java 17/21 modules, plus `includeBuild` composite builds for `plugin-common`, `practice-plugin`, and `system-design-plugin`
-- Shared plugin dependency and toolchain versions live in root `gradle/libs.versions.toml` and are imported by `plugin-common`, `practice-plugin`, and `system-design-plugin` (as well as root `build.gradle` for shared AssertJ/JaCoCo versions)
+- Multi-module layout in root `settings.gradle` for Java 17/21 modules, plus `includeBuild` composite builds for `plugin-common`, `coding-plugin`, and `system-design-plugin`
+- Shared plugin dependency and toolchain versions live in root `gradle/libs.versions.toml` and are imported by `plugin-common`, `coding-plugin`, and `system-design-plugin` (as well as root `build.gradle` for shared AssertJ/JaCoCo versions)
 - Shared plugin sandbox launcher (`runLocalIde` and `generateIdeRunConfig`) lives in root `gradle/local-sandbox.gradle`, applied by both plugins with `sandboxProjectName` and `sandboxToolWindowId`
 - Shared plugin Java utilities (`com.jinloes.plugin_common.copilot.CopilotModels` and `com.jinloes.plugin_common.platform.OwnedDirectory`) plus the Copilot SDK dependency live in `plugin-common/` with a 100% line/branch JaCoCo gate
 - Spring dependency management plugin applies only to root `subprojects`, keeping plugin builds isolated
@@ -45,25 +45,25 @@ Each topic is implemented as an independent Gradle submodule.
 - Version: `1.0-SNAPSHOT`
 - Java packages follow `com.jinloes.<module_name>`
 
-## Algorithm Practice Plugin (`practice-plugin`)
+## Coding Interview Practice Plugin (`coding-plugin`)
 
-`practice-plugin/` is an IntelliJ IDEA plugin that turns the exercises in this repository into a
+`coding-plugin/` is an IntelliJ IDEA plugin that turns the exercises in this repository into a
 guided practice loop inside the IDE: pick an exercise, get a scratch project with a stubbed
 `Solution.java`, run the visible examples, then check against the hidden test suite.
 
 ### Composite build isolation
 
 The plugin is an **isolated Gradle build** wired into root `settings.gradle` via
-`includeBuild("practice-plugin")` rather than `include(...)`. That lets IntelliJ IDEA open the
+`includeBuild("coding-plugin")` rather than `include(...)`. That lets IntelliJ IDEA open the
 repository root and work on both plugins and the platform modules in one window (using a JDK 25
 Gradle daemon), while keeping the plugin's JDK 25 toolchain and IntelliJ Platform dependencies
 isolated from root `subprojects`. Build it from the repository root or standalone from its own
 directory:
 
 ```
-./gradlew :practice-plugin:buildPlugin
+./gradlew :coding-plugin:buildPlugin
 # or standalone:
-cd practice-plugin && ./gradlew buildPlugin
+cd coding-plugin && ./gradlew buildPlugin
 ```
 
 ### The four workspace concepts
@@ -120,7 +120,7 @@ ui  ──▶  app / coach / run  ◀──▶  state
 - `ui` — React + Mantine pages (`web/`) rendered in JCEF with a Swing HTML fallback (`HtmlPageView`),
   plus IntelliJ actions and dialogs.
 
-See [practice-plugin/ARCHITECTURE.md](practice-plugin/ARCHITECTURE.md) for the complete component
+See [coding-plugin/ARCHITECTURE.md](coding-plugin/ARCHITECTURE.md) for the complete component
 map, lifecycle, and privacy boundaries.
 
 ## System Design Practice Plugin (`system-design-plugin`)
@@ -129,9 +129,9 @@ map, lifecycle, and privacy boundaries.
 system design interviews: original problems, an embedded Excalidraw editor plus `notes.md` for each
 attempt, and interviewer-style feedback from the user's own Copilot CLI running with every tool
 disabled. It depends only on the IntelliJ Platform and JCEF, so it runs in any JetBrains IDE, and it
-shares no code with `practice-plugin`.
+shares no code with `coding-plugin`.
 
-Like `practice-plugin`, it is an isolated Gradle build wired into root `settings.gradle` via
+Like `coding-plugin`, it is an isolated Gradle build wired into root `settings.gradle` via
 `includeBuild("system-design-plugin")`, with its own wrapper and Gradle-managed Node build for its
 React pages:
 

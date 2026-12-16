@@ -1,6 +1,6 @@
 # SWE Interview Prep
 
-A software engineering interview preparation repository in Java covering algorithms and data structures, system design, concurrency, cryptography, and Java platform explorations. Algorithm, data structure, and object-design problems live in the IntelliJ practice plugin (`practice-plugin`); system design pattern guides, reference implementations, and labs live in `system-design`, paired with interactive mock interviews in the System Design Practice plugin (`system-design-plugin`).
+A software engineering interview preparation repository in Java covering algorithms and data structures, system design, concurrency, cryptography, and Java platform explorations. Algorithm, data structure, and object-design problems live in the IntelliJ practice plugin (`coding-plugin`); system design pattern guides, reference implementations, and labs live in `system-design`, paired with interactive mock interviews in the System Design Practice plugin (`system-design-plugin`).
 
 ## What Is In This Repository
 
@@ -8,7 +8,7 @@ The project is organized as independent Gradle submodules so each topic can evol
 
 ### Algorithm And Data Structure Practice
 
-All algorithm, data structure, and object-design problems live in the IntelliJ practice plugin under `practice-plugin`. Each exercise is tagged with a topic and difficulty, grouped by technique in study guides, and collected into curated practice tracks. Start with the [DSA Interview Study Guide](practice-plugin/docs/README.md) (45-minute playbook, pattern/complexity cheat sheet, and 4-/8-week study plans) and [practice-plugin/README.md](practice-plugin/README.md).
+All algorithm, data structure, and object-design problems live in the IntelliJ practice plugin under `coding-plugin`. Each exercise is tagged with a topic and difficulty, grouped by technique in study guides, and collected into curated practice tracks. Start with the [DSA Interview Study Guide](coding-plugin/docs/README.md) (45-minute playbook, pattern/complexity cheat sheet, and 4-/8-week study plans) and [coding-plugin/README.md](coding-plugin/README.md).
 
 ### Java Platform Modules
 
@@ -43,7 +43,7 @@ All system design interview problems live in the standalone JetBrains plugin und
 
 - Java 17 for most root modules
 - Java 21 for `regex`
-- Java 25 toolchain for `practice-plugin` and `system-design-plugin` (and for the root Gradle daemon)
+- Java 25 toolchain for `coding-plugin` and `system-design-plugin` (and for the root Gradle daemon)
 - Gradle 9.3.1 multi-module + composite build (`includeBuild`)
 - JUnit Jupiter and AssertJ for tests
 
@@ -57,9 +57,9 @@ Run commands from the repository root with `./gradlew`:
 ./gradlew check
 ./gradlew :regex:test
 ./gradlew :regex:test --tests "com.jinloes.regex.PCRE2EngineTest"
-./gradlew :practice-plugin:test -Pfast
-./gradlew :practice-plugin:check
-python3 practice-plugin/scripts/catalog_tool.py validate
+./gradlew :coding-plugin:test -Pfast
+./gradlew :coding-plugin:check
+python3 coding-plugin/scripts/catalog_tool.py validate
 ./gradlew :system-design-plugin:check
 ```
 
@@ -83,15 +83,16 @@ Use JDK 25 and a working native PCRE2 library; Ubuntu CI installs
 
 ## IntelliJ Practice Plugin
 
-[`practice-plugin/`](practice-plugin/README.md) is an isolated IntelliJ IDEA
-plugin build included in root `settings.gradle` via `includeBuild("practice-plugin")`.
+[`coding-plugin/`](coding-plugin/README.md) is an isolated IntelliJ IDEA
+plugin build included in root `settings.gradle` via `includeBuild("coding-plugin")`.
 It presents problems, study guides, curated tracks, and hints, creates durable
 managed Java attempts that work from any open project, supports local
 correctness checks, complexity probes, native debugging, saved progress, and an
 opt-in post-submission AI Coach powered by the user's Copilot CLI. Existing
 plugin-created practice projects can be imported without changing their files.
-Run it from root (`./gradlew :practice-plugin:runIde` or the shared **Algorithm
-Practice Sandbox (runIde)** configuration) or standalone from `practice-plugin/`.
+Run it from root (`./gradlew :coding-plugin:runIde` or the shared **Coding Interview
+Practice Sandbox (runLocalIde)** configuration) or standalone from `coding-plugin/`.
+Open **Coding > Readiness** for daily practice, spaced reviews and timed blind mocks.
 
 ## System Design Practice Plugin
 
@@ -107,7 +108,7 @@ or the shared **System Design Sandbox (runLocalIde)** configuration) or standalo
 ## Project Layout
 
 - Root `build.gradle` centralizes shared dependency management and test configuration for root submodules
-- Root `gradle/libs.versions.toml` centralizes shared dependency and plugin versions for `practice-plugin` and `system-design-plugin`
-- Root `settings.gradle` defines the root submodules and links `practice-plugin` and `system-design-plugin` via `includeBuild`
+- Root `gradle/libs.versions.toml` centralizes shared dependency and plugin versions for `coding-plugin` and `system-design-plugin`
+- Root `settings.gradle` defines the root submodules and links `coding-plugin` and `system-design-plugin` via `includeBuild`
 - Root `.run/` provides shared IntelliJ Gradle sandbox run configurations for both plugins
 - Each module owns its own source and test code under `src/main/java` and `src/test/java`
