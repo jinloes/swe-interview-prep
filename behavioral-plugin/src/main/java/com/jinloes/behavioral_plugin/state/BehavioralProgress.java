@@ -23,6 +23,8 @@ public final class BehavioralProgress implements PersistentStateComponent<Behavi
 
     public static final class Data {
         public String selectedQuestion = "";
+        public String profile = "Microsoft";
+        public Map<String, String> storyFamilies = new LinkedHashMap<>();
         public String targetLevel = QuestionCatalog.DEFAULT_LEVEL;
         public Map<String, String> selectedAttempts = new LinkedHashMap<>();
         public Map<String, String> attemptLabels = new LinkedHashMap<>();

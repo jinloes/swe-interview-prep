@@ -60,14 +60,18 @@ public final class StoryWorkspace {
 
     public Attempt createAttempt(String questionId) throws IOException {
         validateId(questionId, "questionId");
+        return createAttempt(questionId, "# " + QuestionCatalog.find(questionId).title() + "\n\n" + QuestionCatalog.storyTemplate());
+    }
+
+    public Attempt createAttempt(String questionId, String content) throws IOException {
+        validateId(questionId, "questionId");
         OwnedDirectory questionOwned = ownedFor(questionId);
         Instant now = Instant.now();
         String attemptId = ID_TIME.format(now) + "-" + UUID.randomUUID().toString().substring(0, 6);
         Path attemptDir = questionOwned.resolve(attemptId);
         questionOwned.create(attemptDir, "question=" + questionId + "\n");
         Path storyFile = attemptDir.resolve(STORY_FILE);
-        String header = "# " + QuestionCatalog.find(questionId).title() + "\n\n" + QuestionCatalog.storyTemplate();
-        Files.writeString(storyFile, header, StandardCharsets.UTF_8);
+        Files.writeString(storyFile, content, StandardCharsets.UTF_8);
         return new Attempt(attemptId, attemptDir, storyFile, now);
     }
 
@@ -99,6 +103,10 @@ public final class StoryWorkspace {
 
     public String fingerprint(String questionId, String attemptId) throws IOException {
         byte[] content = Files.readAllBytes(attemptDir(questionId, attemptId).resolve(STORY_FILE));
+        return digest(content);
+    }
+
+    public static String digest(byte[] content) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(content);
             return HexFormat.of().formatHex(digest);
@@ -147,6 +155,7 @@ public final class StoryWorkspace {
                 LOG.warn("Skipping unreadable behavioral feedback file " + file, exception);
             }
         }
+        history.sort(Comparator.comparing(InterviewFeedback.Stored::createdAt).reversed());
         return List.copyOf(history);
     }
 

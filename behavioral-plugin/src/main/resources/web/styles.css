@@ -49,6 +49,10 @@ body {
   border: 0;
 }
 .stack { display: flex; flex-direction: column; gap: 10px; }
+summary { cursor: pointer; padding: 6px 0; }
+.coverage { max-width: 100%; overflow: auto; }
+.coverage table { border-collapse: collapse; }
+.coverage th, .coverage td { padding: 8px; border: 1px solid var(--border); text-align: left; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

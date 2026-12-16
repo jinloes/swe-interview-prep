@@ -11,6 +11,8 @@ import com.jinloes.behavioral_plugin.catalog.TrackCatalog.Track;
 import com.jinloes.behavioral_plugin.catalog.TrackRecency;
 import com.jinloes.behavioral_plugin.catalog.TrackRecency.Recency;
 import com.jinloes.behavioral_plugin.interview.InterviewFeedback;
+import com.jinloes.behavioral_plugin.interview.InterviewPrompt;
+import com.jinloes.behavioral_plugin.workspace.StoryBank;
 
 import java.util.List;
 import java.util.Map;
@@ -65,7 +67,17 @@ public final class PageState {
     }
 
     public static String toJson(View view, Theme theme) {
+        return toJson(view, theme, List.of(), "Microsoft", "", "");
+    }
+
+    public static String toJson(View view, Theme theme, List<StoryBank.Entry> bank, String profile,
+                                String probe, String finishedMock) {
         JsonObject state = new JsonObject();
+        state.add("bank", GSON.toJsonTree(bank));
+        state.add("profiles", GSON.toJsonTree(InterviewPrompt.PROFILES));
+        state.addProperty("profile", profile);
+        state.addProperty("probe", probe);
+        state.addProperty("finishedMock", finishedMock);
         state.add("theme", GSON.toJsonTree(theme));
         state.add("levels", GSON.toJsonTree(QuestionCatalog.LEVELS));
         state.addProperty("targetLevel", view.targetLevel());

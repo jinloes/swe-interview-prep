@@ -37,8 +37,15 @@ public record InterviewFeedback(
         raw = Objects.requireNonNullElse(raw, "");
     }
 
-    public record Dimension(String name, int score, List<String> strengths, List<String> gaps) {
+    public record Dimension(String name, int score, List<String> strengths, List<String> gaps,
+                            String evidence, String nextStep) {
+        public Dimension(String name, int score, List<String> strengths, List<String> gaps) {
+            this(name, score, strengths, gaps, "", "");
+        }
+
         public Dimension {
+            evidence = Objects.requireNonNullElse(evidence, "");
+            nextStep = Objects.requireNonNullElse(nextStep, "");
             name = Objects.requireNonNullElse(name, "");
             score = Math.max(1, Math.min(4, score));
             strengths = List.copyOf(Objects.requireNonNullElse(strengths, List.of()));
@@ -53,8 +60,14 @@ public record InterviewFeedback(
             String createdAt,
             String level,
             String round,
-            String followUpAnswers) {
+            String followUpAnswers, String profile) {
+        public Stored(InterviewFeedback feedback, String fingerprint, String model, String createdAt,
+                      String level, String round, String followUpAnswers) {
+            this(feedback, fingerprint, model, createdAt, level, round, followUpAnswers, "Microsoft");
+        }
+
         public Stored {
+            profile = Objects.requireNonNullElse(profile, "Microsoft");
             Objects.requireNonNull(feedback, "feedback");
             fingerprint = Objects.requireNonNullElse(fingerprint, "");
             model = Objects.requireNonNullElse(model, "");
@@ -132,7 +145,8 @@ public record InterviewFeedback(
                     }
                     score = prim.getAsInt();
                 }
-                result.add(new Dimension(name, score, stringList(obj.get("strengths")), stringList(obj.get("gaps"))));
+                result.add(new Dimension(name, score, stringList(obj.get("strengths")), stringList(obj.get("gaps")),
+                        stringField(obj, "evidence"), stringField(obj, "nextStep")));
             }
         }
         return result;

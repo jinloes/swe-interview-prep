@@ -10,11 +10,41 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StoryWorkspaceTest {
+    @Test
+    void scopesResultsAndKeepsIndependentFramings(@TempDir Path tempDir) throws IOException {
+        var workspace = new StoryWorkspace(tempDir);
+        String q = QuestionCatalog.all().getFirst().id();
+        String other = QuestionCatalog.all().getLast().id();
+        var first = workspace.createAttempt(q, "I led the migration.");
+        var copy = workspace.createAttempt(other, workspace.readStory(q, first.id()));
+        var families = Map.of(copy.id(), first.id());
+        String fp = workspace.fingerprint(q, first.id());
+        var feedback = InterviewFeedback.parse("""
+                {"verdict":"Hire","dimensions":[{"name":"Ownership","score":3,
+                 "evidence":"I led","nextStep":"Explain the choice"}]}
+                """);
+        workspace.saveFeedback(q, first.id(), new InterviewFeedback.Stored(feedback, fp, "test",
+                "2026-12-12T00:00:00Z", "Senior", "mock", "", "Amazon"));
+        assertThat(StoryBank.load(workspace, "Senior", "Microsoft", Map.of(), families).best()).isEmpty();
+        assertThat(StoryBank.load(workspace, "Mid-Level", "Amazon", Map.of(), families).best()).isEmpty();
+        var bank = StoryBank.load(workspace, "Senior", "Amazon", Map.of(), families);
+        assertThat(bank.best()).containsOnlyKeys(q);
+        assertThat(bank.entries()).hasSize(2).allMatch(e -> e.family().equals(first.id()));
+        assertThat(bank.entries().getFirst().results().getFirst().scores()).containsEntry("Ownership", 3);
+        var dimension = workspace.feedbackHistory(q, first.id()).getFirst().feedback().dimensions().getFirst();
+        assertThat(dimension.evidence()).isEqualTo("I led");
+        assertThat(dimension.nextStep()).isEqualTo("Explain the choice");
+        Files.writeString(first.storyFile(), "Changed");
+        assertThat(StoryBank.load(workspace, "Senior", "Amazon", Map.of(), families).best()).isEmpty();
+        assertThat(workspace.readStory(other, copy.id())).isEqualTo("I led the migration.");
+    }
+
     @Test
     void createsReadsFingerprintsStoresFeedbackAndDeletesAttempts(@TempDir Path tempDir) throws IOException {
         StoryWorkspace workspace = new StoryWorkspace(tempDir);

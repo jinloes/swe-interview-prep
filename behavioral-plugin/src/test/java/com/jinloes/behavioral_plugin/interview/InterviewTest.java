@@ -16,6 +16,27 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class InterviewTest {
     @Test
+    void followUpsStopAtInitialAndRespectRevision() {
+        var first = InterviewFeedback.parse("{\"verdict\":\"Hire\",\"followUpQuestions\":[\"Why?\"]}");
+        var next = InterviewFeedback.parse("{\"verdict\":\"Hire\",\"followUpQuestions\":[\"Result?\"]}");
+        var initial = new InterviewFeedback.Stored(first, "fp", "", "", "Senior", "initial", "");
+        var followUp = new InterviewFeedback.Stored(next, "fp", "", "", "Senior", "follow-up", "Cost");
+        var history = List.of(followUp, initial, initial);
+        assertThat(InterviewPrompt.conversation(history, "fp", "Savings"))
+                .isEqualTo("Interviewer: Why?\nCandidate: Cost\nInterviewer: Result?\nCandidate: Savings");
+        assertThatThrownBy(() -> InterviewPrompt.conversation(history, "changed", "Savings"))
+                .isInstanceOf(IllegalStateException.class);
+        var question = QuestionCatalog.all().getFirst();
+        assertThat(InterviewPrompt.prompt(question, "Senior", "Amazon", "answer", List.of(), "", true))
+                .contains("Amazon Leadership Principles", "exactly one").doesNotContain("\"verdict\"");
+        assertThat(InterviewPrompt.prompt(question, "Senior", "General", "answer", List.of(), "", false))
+                .contains("Company-neutral", "3 meets level", "evidence", "nextStep");
+        var legacy = com.google.gson.JsonParser.parseString(initial.toJson()).getAsJsonObject();
+        legacy.remove("profile");
+        assertThat(InterviewFeedback.Stored.fromJson(legacy.toString()).profile()).isEqualTo("Microsoft");
+    }
+
+    @Test
     void copilotArgumentsKeepAllToolsDisabled() {
         List<String> base = CopilotInterviewer.arguments("/bin/copilot", "");
         assertThat(base).containsExactly(

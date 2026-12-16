@@ -20,6 +20,9 @@ public sealed interface PageEvent {
     record RequestFeedback(String attemptId) implements PageEvent {}
     record SubmitFollowUp(String attemptId, String answers) implements PageEvent {}
     record SelectLevel(String level) implements PageEvent {}
+    record SelectProfile(String profile) implements PageEvent {}
+    record Reuse(String source, String id) implements PageEvent {}
+    record Mock(String id, String transcript, boolean finish, String family) implements PageEvent {}
     record CancelFeedback() implements PageEvent {}
     record OpenSettings() implements PageEvent {}
 
@@ -35,6 +38,10 @@ public sealed interface PageEvent {
         }
         String type = str(obj, "type");
         return switch (type) {
+            case "selectProfile" -> nonBlank(obj, "profile").map(SelectProfile::new);
+            case "reuse" -> nonBlank(obj, "id").map(id -> new Reuse(str(obj, "source"), id));
+            case "probe", "finishMock" -> nonBlank(obj, "transcript").map(text ->
+                    new Mock(str(obj, "id"), text, type.equals("finishMock"), str(obj, "family")));
             case "selectQuestion" -> nonBlank(obj, "id").map(SelectQuestion::new);
             case "newAttempt" -> nonBlank(obj, "id").map(NewAttempt::new);
             case "selectAttempt" -> nonBlank(obj, "id").map(SelectAttempt::new);

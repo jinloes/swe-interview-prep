@@ -17,6 +17,7 @@ import com.jinloes.behavioral_plugin.state.BehavioralProgress;
 import com.jinloes.behavioral_plugin.web.PageEvent;
 import com.jinloes.behavioral_plugin.web.PageState;
 import com.jinloes.behavioral_plugin.workspace.StoryWorkspace;
+import com.jinloes.behavioral_plugin.workspace.StoryBank;
 
 import javax.swing.JComponent;
 import java.io.IOException;
@@ -27,6 +28,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 final class BehavioralController implements Disposable {
@@ -43,6 +45,9 @@ final class BehavioralController implements Disposable {
     private volatile boolean disposed;
     private volatile String activeReviewAttemptId;
     private String lastError = "";
+    private int generation;
+    private String probe = "";
+    private String finishedMock = "";
 
     BehavioralController(Project project) {
         this.project = project;
@@ -65,7 +70,33 @@ final class BehavioralController implements Disposable {
 
     private void handleEvent(PageEvent event) {
         lastError = "";
+        probe = "";
+        finishedMock = "";
         switch (event) {
+            case PageEvent.SelectProfile e -> {
+                if (InterviewPrompt.PROFILES.contains(e.profile())) progress.getState().profile = e.profile();
+                else lastError = "Unknown interviewer profile.";
+                refresh();
+            }
+            case PageEvent.Reuse e -> {
+                String target = progress.selectedQuestion();
+                try {
+                    FileDocumentManager.getInstance().saveAllDocuments();
+                    if (!QuestionCatalog.exists(e.source()) || !QuestionCatalog.exists(target)
+                            || workspace.attempts(e.source()).stream().noneMatch(a -> a.id().equals(e.id()))) {
+                        throw new IOException("Select an existing story.");
+                    }
+                    var copy = workspace.createAttempt(target, workspace.readStory(e.source(), e.id()));
+                    var families = progress.getState().storyFamilies;
+                    families.put(copy.id(), families.getOrDefault(e.id(), e.id()));
+                    progress.selectAttempt(target, copy.id());
+                    openFile(copy.storyFile());
+                } catch (IOException ex) {
+                    lastError = "Could not reuse story: " + ex.getMessage();
+                }
+                refresh();
+            }
+            case PageEvent.Mock e -> runReview(e.id(), "", null, e);
             case PageEvent.SelectQuestion e -> {
                 if (QuestionCatalog.exists(e.id())) {
                     progress.selectQuestion(e.id());
@@ -94,8 +125,8 @@ final class BehavioralController implements Disposable {
                 progress.setTargetLevel(e.level());
                 refresh();
             }
-            case PageEvent.RequestFeedback e -> runReview(progress.selectedQuestion(), e.attemptId(), null);
-            case PageEvent.SubmitFollowUp e -> runReview(progress.selectedQuestion(), e.attemptId(), e.answers());
+            case PageEvent.RequestFeedback e -> runReview(progress.selectedQuestion(), e.attemptId(), null, null);
+            case PageEvent.SubmitFollowUp e -> runReview(progress.selectedQuestion(), e.attemptId(), e.answers(), null);
             case PageEvent.CancelFeedback ignored -> cancelRequested.set(true);
             case PageEvent.OpenSettings ignored -> {
                 new InterviewerSettingsDialog(project, progress).show();
@@ -138,6 +169,7 @@ final class BehavioralController implements Disposable {
         try {
             workspace.deleteAttempt(questionId, attemptId);
             progress.clearAttempt(attemptId);
+            progress.getState().storyFamilies.remove(attemptId);
             if (attemptId.equals(progress.selectedAttempt(questionId))) {
                 progress.selectAttempt(questionId, "");
             }
@@ -147,13 +179,14 @@ final class BehavioralController implements Disposable {
         refresh();
     }
 
-    private void runReview(String questionId, String attemptId, String followUpAnswers) {
+    private void runReview(String questionId, String attemptId, String followUpAnswers, PageEvent.Mock mock) {
         if (!QuestionCatalog.exists(questionId) || running.get() || disposed || project.isDisposed()) {
             return;
         }
         FileDocumentManager.getInstance().saveAllDocuments();
         Question question = QuestionCatalog.find(questionId);
         String targetLevel = progress.targetLevel();
+        String profile = progress.getState().profile;
         CopilotInterviewer.Settings settings = new CopilotInterviewer.Settings(
                 progress.cliPath(), progress.model(), progress.timeoutSeconds());
         running.set(true);
@@ -163,38 +196,46 @@ final class BehavioralController implements Disposable {
 
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             try {
-                String story = workspace.readStory(questionId, attemptId);
-                String fingerprint = workspace.fingerprint(questionId, attemptId);
-                List<String> priorFollowUps = List.of();
-                String round = "initial";
-                if (followUpAnswers != null && !followUpAnswers.isBlank()) {
-                    List<InterviewFeedback.Stored> history = workspace.feedbackHistory(questionId, attemptId);
-                    if (!history.isEmpty()) {
-                        priorFollowUps = history.get(0).feedback().followUpQuestions();
-                    }
-                    round = "follow-up";
-                }
-                String prompt = InterviewPrompt.build(question, targetLevel, story, priorFollowUps, followUpAnswers);
+                String story = mock == null ? workspace.readStory(questionId, attemptId) : mock.transcript();
+                String fingerprint = StoryWorkspace.digest(story.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                boolean probing = mock != null && !mock.finish();
+                String round = mock != null ? "mock" : followUpAnswers == null ? "initial" : "follow-up";
+                String conversation = followUpAnswers == null ? "" : InterviewPrompt.conversation(
+                        StoryBank.history(workspace, questionId, attemptId, targetLevel, profile), fingerprint, followUpAnswers);
+                String prompt = InterviewPrompt.prompt(question, targetLevel, profile, story, List.of(), conversation, probing);
                 String raw = interviewer.review(prompt, settings, () -> cancelRequested.get() || disposed || project.isDisposed());
+                if (probing) {
+                    if (!raw.strip().matches("[^?\\r\\n{}]{1,500}\\?")) throw new IOException("Expected one question. Retry this turn.");
+                    ApplicationManager.getApplication().invokeLater(() -> {
+                        running.set(false);
+                        activeReviewAttemptId = null;
+                        if (!cancelRequested.get()) probe = raw.strip();
+                        refresh();
+                    }, project.getDisposed());
+                    return;
+                }
                 InterviewFeedback parsed = InterviewFeedback.parse(raw);
                 InterviewFeedback.Stored stored = new InterviewFeedback.Stored(
                         parsed, fingerprint, settings.model().isBlank() ? "default" : settings.model(),
-                        Instant.now().toString(), targetLevel, round, followUpAnswers == null ? "" : followUpAnswers);
-                boolean saved = false;
-                if (!disposed && !project.isDisposed() && !cancelRequested.get()
-                        && Files.isDirectory(workspace.attemptDir(questionId, attemptId))) {
-                    workspace.saveFeedback(questionId, attemptId, stored);
-                    saved = true;
+                        Instant.now().toString(), targetLevel, round, followUpAnswers == null ? "" : followUpAnswers, profile);
+                String savedId = "";
+                if (!disposed && !project.isDisposed() && !cancelRequested.get()) {
+                    savedId = mock == null ? attemptId : workspace.createAttempt(questionId, story).id();
+                    if (!Files.isDirectory(workspace.attemptDir(questionId, savedId))) throw new IOException("Story no longer exists.");
+                    workspace.saveFeedback(questionId, savedId, stored);
                 }
-                boolean finalSaved = saved;
+                String resultId = savedId;
                 ApplicationManager.getApplication().invokeLater(() -> {
                     activeReviewAttemptId = null;
                     running.set(false);
                     if (disposed || project.isDisposed()) {
                         return;
                     }
-                    if (finalSaved && parsed.parsed()) {
-                        progress.recordVerdict(questionId, parsed.verdict());
+                    if (mock != null && !resultId.isEmpty()) {
+                        progress.selectAttempt(questionId, resultId);
+                        progress.renameAttempt(resultId, "Mock interview");
+                        if (!mock.family().isBlank()) progress.getState().storyFamilies.put(resultId, mock.family());
+                        finishedMock = resultId;
                     }
                     refresh();
                 }, project.getDisposed());
@@ -234,6 +275,28 @@ final class BehavioralController implements Disposable {
             return;
         }
         String qId = progress.selectedQuestion();
+        int request = ++generation;
+        String level = progress.targetLevel();
+        String profile = progress.getState().profile;
+        var labels = Map.copyOf(progress.getState().attemptLabels);
+        var families = Map.copyOf(progress.getState().storyFamilies);
+        ApplicationManager.getApplication().executeOnPooledThread(() -> {
+            try {
+                var bank = StoryBank.load(workspace, level, profile, labels, families);
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (!disposed && request == generation) render(qId, bank);
+                }, project.getDisposed());
+            } catch (IOException | IllegalStateException ex) {
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (disposed || request != generation) return;
+                    lastError = "Could not load story bank: " + ex.getMessage();
+                    render(qId, new StoryBank(List.of(), Map.of()));
+                }, project.getDisposed());
+            }
+        });
+    }
+
+    private void render(String qId, StoryBank bank) {
         Question selected = QuestionCatalog.exists(qId) ? QuestionCatalog.find(qId) : null;
         List<PageState.AttemptInfo> attemptInfos = new ArrayList<>();
         String selectedAttemptId = "";
@@ -258,7 +321,8 @@ final class BehavioralController implements Disposable {
                 if (!selectedAttemptId.isEmpty()) {
                     hints = progress.hintsRevealed(selectedAttemptId);
                     String currentFp = workspace.fingerprint(selected.id(), selectedAttemptId);
-                    for (InterviewFeedback.Stored stored : workspace.feedbackHistory(selected.id(), selectedAttemptId)) {
+                    for (var stored : StoryBank.history(workspace, selected.id(), selectedAttemptId,
+                            progress.targetLevel(), progress.getState().profile)) {
                         reviews.add(new PageState.Review(stored, !currentFp.equals(stored.fingerprint())));
                     }
                 }
@@ -267,9 +331,9 @@ final class BehavioralController implements Disposable {
             }
         }
         PageState.View view = new PageState.View(
-                progress.bestVerdicts(), selected, attemptInfos, selectedAttemptId, hints,
+                bank.best(), selected, attemptInfos, selectedAttemptId, hints,
                 progress.targetLevel(), running.get(), reviews, lastError);
-        page.render(PageState.toJson(view, IdeTheme.current()));
+        page.render(PageState.toJson(view, IdeTheme.current(), bank.entries(), progress.getState().profile, probe, finishedMock));
     }
 
     @Override

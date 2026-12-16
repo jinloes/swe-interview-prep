@@ -304,6 +304,8 @@
     }
   }
 
+  const coach = window.createCoach(el, send, render, announce, formatTimer);
+
   function render(focusOverrideKey = null) {
     const root = document.getElementById('app');
     if (!root || !state) return;
@@ -312,6 +314,11 @@
     root.textContent = '';
     timerDisplayEl = null;
     timerToggleBtn = null;
+    if (coach.active()) {
+      root.appendChild(coach.session(state));
+      restoreFocusState(root, focusSnapshot, focusOverrideKey);
+      return;
+    }
 
     const activeTrack = state.tracks.find((t) => t.id === trackFilter) || null;
     const activeRecency = activeTrack ? activeTrack.recency : null;
@@ -332,7 +339,7 @@
     const header = el('div', { className: 'row-between' },
       el('div', { className: 'muted' }, `Reviewed ${reviewedCount}/${state.questions.length} · Hire+: ${passingCount}`),
       el('div', { className: 'row' },
-        levelSelect,
+        coach.profile(state), levelSelect,
         el('button', { 'data-focus-key': 'settings', onClick: () => send({ type: 'openSettings' }) }, 'Settings')
       )
     );
@@ -384,6 +391,7 @@
 
     const children = [
       header,
+      coach.dashboard(state),
       searchInput,
       el('div', { className: 'grid-2' }, trackSelect, compSelect),
       el('div', { className: 'row-between' },
@@ -421,6 +429,7 @@
           el('span', { className: 'badge' }, `${sel.competency} · ${sel.level}`)
         ),
         el('div', {}, sel.prompt),
+        coach.controls(state, resetTimer),
         el('div', { className: 'row-between' },
           el('div', { className: 'row' },
             timerDisplayEl,
@@ -498,7 +507,7 @@
 
       if (state.reviews.length > 0) {
         const latest = state.reviews[0];
-        const draftKey = sel.selectedAttempt || '';
+        const draftKey = [sel.selectedAttempt, state.targetLevel, state.profile].join(':');
         const followUpInput = el('textarea', {
           'aria-label': 'Follow-up answer',
           'data-focus-key': 'follow-up-input',
@@ -514,11 +523,13 @@
           latest.stale ? el('div', { className: 'muted' }, 'Story edited since this review — re-run to refresh.') : null,
           el('div', {}, latest.parsed ? latest.summary : latest.raw),
           latest.dimensions.length > 0 ? el('div', { className: 'stack' },
-            ...latest.dimensions.map((d) => el('div', { className: 'card' },
+            ...latest.dimensions.map((d) => el('div', { className: 'card stack' },
               el('div', { className: 'row-between' },
                 el('strong', {}, d.name),
                 el('span', { className: 'badge' }, `${d.score}/4`)
               ),
+              d.evidence ? el('div', {}, `Evidence: “${d.evidence}”`) : null,
+              d.nextStep ? el('div', {}, `Next step: ${d.nextStep}`) : null,
               d.strengths.length ? el('div', { className: 'muted' }, `Strengths: ${d.strengths.join('; ')}`) : null,
               d.gaps.length ? el('div', { className: 'muted' }, `Gaps: ${d.gaps.join('; ')}`) : null
             ))
@@ -527,7 +538,7 @@
             el('h3', {}, 'Missed Signals'),
             el('ul', {}, ...latest.missedSignals.map((m) => el('li', {}, m)))
           ) : null,
-          latest.followUpQuestions.length > 0 ? el('div', { className: 'stack' },
+          !latest.stale && latest.followUpQuestions.length > 0 ? el('div', { className: 'stack' },
             el('h3', {}, 'Interviewer Follow-Up Probes'),
             el('ul', {}, ...latest.followUpQuestions.map((q) => el('li', {}, q))),
             followUpInput,
@@ -537,8 +548,9 @@
               disabled: state.running,
               onClick: () => {
                 const answers = followUpDrafts.get(draftKey) || '';
+                if (!answers.trim()) return announce('Enter a follow-up answer first.');
                 pendingFollowUp = {
-                  attemptId: draftKey,
+                  attemptId: sel.selectedAttempt, draftKey,
                   answers,
                   prevCreatedAt: latest.createdAt || null,
                   seenRunning: false,
@@ -557,6 +569,7 @@
   }
 
   window.behavioralRender = (nextState) => {
+    coach.receive(nextState);
     const nextSelectedAttempt = nextState && nextState.selected ? nextState.selected.selectedAttempt : null;
     if (pendingDeleteId && pendingDeleteId !== nextSelectedAttempt) {
       pendingDeleteId = null;
@@ -574,9 +587,9 @@
           && latest.followUpAnswers === pendingFollowUp.answers
         );
         if (confirmedSaved) {
-          const currentDraft = followUpDrafts.get(pendingFollowUp.attemptId) || '';
+          const currentDraft = followUpDrafts.get(pendingFollowUp.draftKey) || '';
           if (currentDraft === pendingFollowUp.answers) {
-            followUpDrafts.delete(pendingFollowUp.attemptId);
+            followUpDrafts.delete(pendingFollowUp.draftKey);
           }
           pendingFollowUp = null;
         } else if (pendingFollowUp.seenRunning || Boolean(nextState.error)) {

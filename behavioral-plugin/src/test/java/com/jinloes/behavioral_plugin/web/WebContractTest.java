@@ -18,6 +18,19 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class WebContractTest {
+    @Test
+    void parsesCoachingEvents() {
+        assertThat(PageEvent.parse("{\"type\":\"selectProfile\",\"profile\":\"Amazon\"}"))
+                .contains(new PageEvent.SelectProfile("Amazon"));
+        assertThat(PageEvent.parse("{\"type\":\"reuse\",\"source\":\"q\",\"id\":\"a\"}"))
+                .contains(new PageEvent.Reuse("q", "a"));
+        assertThat(PageEvent.parse("{\"type\":\"probe\",\"id\":\"q\",\"transcript\":\"answer\"}"))
+                .contains(new PageEvent.Mock("q", "answer", false, ""));
+        assertThat(PageEvent.parse("{\"type\":\"finishMock\",\"id\":\"q\",\"transcript\":\"answer\",\"family\":\"f\"}"))
+                .contains(new PageEvent.Mock("q", "answer", true, "f"));
+        assertThat(PageEvent.parse("{\"type\":\"finishMock\",\"transcript\":\" \"}")).isEmpty();
+    }
+
     private static final PageState.Theme THEME =
             new PageState.Theme(true, "#1e1e1e", "#ffffff", "#aaaaaa", "#333333", "#548af7", "sans-serif", 13);
 
