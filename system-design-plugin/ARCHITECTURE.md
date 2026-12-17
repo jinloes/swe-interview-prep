@@ -8,7 +8,7 @@ The plugin has four parts:
 - a durable attempt workspace in the IDE configuration directory;
 - two React pages served to JCEF from the plugin jar: the tool window and the
   Excalidraw diagram editor (with preloaded offline system-design stencils);
-- a level-calibrated interviewer (`Mid-Level`, `Senior`, `Staff+`) that grades
+- a level-calibrated interviewer (`Mid-Level`, `Senior`, `Staff`, `Senior Staff`) that grades
   initial designs and interactive follow-up probe rounds through the user's
   Copilot CLI.
 
@@ -85,7 +85,17 @@ path. Checks pause for a minute after replacement unless another wake occurs.
 
 The tool window page renders from `PageState.View` and applies a `16px` root
 font-size floor (`max(16, round(fontSize + 2))`) so Mantine's `rem` scale stays
-readable against compact IDE label fonts. `DesignSession` in `web`
+readable against compact IDE label fonts. The tool window uses Mantine and
+`practice.css` with contrast-checked secondary and action colors based on the
+IDE theme. The clock ruler uses the current timer's phase boundaries and
+elapsed wall time; it neither controls progression nor requests feedback.
+Attempt management and readiness follow the tabbed workspace in reading order.
+`App` owns prompt mode for the lifetime of the tool-window page. Ambiguous
+mode hides picker summaries and renders `promptHtml` rather than `statementHtml`
+until reveal. This is a presentation choice, not a change to serialized data.
+Clarify uses the existing problem-scoped history, separating earlier exchanges
+from new replies in the opening and retaining typed drafts on cancellation or error.
+`DesignSession` in `web`
 coordinates problem/attempt selection, chronological attempt ordering (preferring
 `DesignProgress` creation timestamps over filesystem `creationTime`), lazy
 backfill of missing dimension scores across all attempts of the opened problem,
@@ -134,11 +144,18 @@ before feedback.
    the host shape; `DiagramSummary` then formats labeled shapes (with duplicate
    disambiguation), remaining standalone text, directional and undirected
    connections, and frames as sections.
-3. `InterviewPrompt` embeds the statement, target candidate level (`Mid-Level`,
-   `Senior`, or `Staff+`), rubric, expectations, notes, diagram summary, and—on
+3. `InterviewPrompt` embeds the statement, target candidate level, rubric,
+   expectations, notes, diagram summary, and—on
    an interactive follow-up round—the first question from each relevant review
    and answers back to the latest initial round within visible history. A
    matching track ID selects a bundled rubric focus, never arbitrary page text.
+   Each level gets only its own verdict examples. The UI and prompts display
+   the persisted `Staff+` ID as `Staff`; `Senior Staff` has a separate ID and
+   evaluates cross-team contracts, independent adoption and evolution.
+   Coach uses the selected scope and the latest parsed review summary for
+   that attempt and level. Conversation history remains problem-scoped. Only the grader gets
+   the seven dimension-specific score anchors and verdict rules. It distinguishes
+   missing evidence from a demonstrated violation and credits justified corrections.
    Learner content is fenced with markers that
    are stripped from the content and bounded to 40,000 characters per section.
 4. `CopilotInterviewer` runs the CLI and parses the JSON reply. Invalid output is
@@ -152,6 +169,16 @@ before feedback.
    verdict and strongest-verdict dimension scores (paired with `scoresVerdict`)
    in `DesignProgress` on the background worker thread so completion survives
    tool-window disposal.
+
+The tool window selects the first Blocker, then Important, then an untagged
+gap below 3/4 for older reviews. Next steps retain the interviewer's ordering.
+Discussion drafts quote the current gap locally and only use the existing
+`askCoach` event on submission. A failed request leaves the draft available.
+
+`CoachPrompt` uses the current question to focus a follow-up on a prior point.
+For design decisions it asks for a worked example before and after the change,
+failure behavior, the cost of the recommendation, and when to prefer an
+alternative. Clarify mode remains limited to requirements and constraints.
 
 ## Privacy and security boundary
 
@@ -190,6 +217,7 @@ duplicates, and caps the list at 200. The dialog runs each load on a pooled
 thread, cancels it when a newer load starts or the dialog closes, and applies
 only the latest result, keeping whatever model text is already typed.
 
-The pages load no network resources, never see expectations, and render all
-model text as plain text. Statement, hint, and guide Markdown is escaped by `MarkdownHtml`
-before the page inserts it as HTML.
+The pages load no network resources and never see expectations. `MarkdownHtml`
+escapes statements, hints, guides, and Coach and Clarify replies before the page
+inserts them as HTML. It recognizes blockquotes and pipe tables before joining
+paragraph lines. Other model output is rendered as plain text.

@@ -29,6 +29,8 @@ class PageEventTest {
                 .isEqualTo(new PageEvent(Type.SUBMIT_FOLLOW_UP, "url-1", "Sharded"));
         assertThat(PageEvent.parse("{\"type\":\"selectLevel\",\"level\":\"Staff+\"}"))
                 .isEqualTo(new PageEvent(Type.SELECT_LEVEL, "", "Staff+"));
+        assertThat(PageEvent.parse("{\"type\":\"selectLevel\",\"level\":\"Senior Staff\"}"))
+                .isEqualTo(new PageEvent(Type.SELECT_LEVEL, "", "Senior Staff"));
         assertThat(PageEvent.parse("{\"type\":\"cancelFeedback\"}")).isEqualTo(new PageEvent(Type.CANCEL_FEEDBACK, ""));
         assertThat(PageEvent.parse("{\"type\":\"openSettings\",\"id\":7}"))
                 .isEqualTo(new PageEvent(Type.OPEN_SETTINGS, ""));

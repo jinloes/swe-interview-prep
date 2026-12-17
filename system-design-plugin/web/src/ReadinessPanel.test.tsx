@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { render as renderBridge } from './bridge';
+import { discussionQuestion, priorityGap } from './reviewGap';
 import type { Feedback, PageState } from './types';
 
 function makeReview(overrides: Partial<Feedback>): Feedback {
@@ -60,7 +61,7 @@ function makeCoachingState(overrides: Partial<PageState> = {}): PageState {
       fontFamily: 'sans-serif',
       fontSize: 13,
     },
-    levels: ['Mid-Level', 'Senior', 'Staff+'],
+    levels: ['Mid-Level', 'Senior', 'Staff+', 'Senior Staff'],
     targetLevel: 'Senior',
     tracks: [],
     guides: [
@@ -137,6 +138,124 @@ function makeCoachingState(overrides: Partial<PageState> = {}): PageState {
 describe('ReadinessPanel and FeedbackView coaching loop', () => {
   beforeEach(() => {
     window.designSend = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  it('keeps legacy Staff reviews separate from the Senior Staff target and uses labels in Coach', async () => {
+    const user = userEvent.setup();
+    const review = makeReview({ level: 'Staff+' });
+    const state = makeCoachingState({ targetLevel: 'Staff+', reviews: [review], feedback: review });
+    renderDom(<App />);
+    act(() => renderBridge(state));
+    const selector = screen.getByRole('combobox', { name: 'Target level' });
+    expect(selector).toHaveValue('Staff');
+    expect(screen.getByText(/^Staff · Reviewed/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Get feedback (Staff)' })).toBeVisible();
+    await user.click(screen.getByRole('tab', { name: 'Coach' }));
+    const critique = screen.getByRole('button', { name: 'Critique & level up' });
+    await user.click(critique);
+    expect(window.designSend).toHaveBeenLastCalledWith(expect.stringContaining('against the Staff bar'));
+    await user.click(selector);
+    await user.click(screen.getByText('Senior Staff'));
+    expect(window.designSend).toHaveBeenCalledWith(JSON.stringify({ type: 'selectLevel', level: 'Senior Staff' }));
+    act(() => renderBridge({ ...state, targetLevel: 'Senior Staff' }));
+    await user.click(critique);
+    expect(window.designSend).toHaveBeenLastCalledWith(expect.stringContaining('against the Senior Staff bar'));
+    await user.click(screen.getByRole('tab', { name: /Feedback/ }));
+    expect(screen.getByText(/Switch to Staff to continue .* at Senior Staff\./)).toBeVisible();
+    expect(screen.queryByLabelText('Follow-up answers')).toBeNull();
+    expect(screen.queryByText(/Staff\+/)).toBeNull();
+    await user.click(screen.getByRole('tab', { name: 'Problem' }));
+    await user.click(screen.getByRole('button', { name: 'Show checklist' }));
+    expect(screen.getByText('Pre-review self-check (0/5)')).toBeVisible();
+    expect(screen.getByLabelText(/adopt the change independently/)).toBeVisible();
+    await user.click(selector);
+    await user.click(screen.getByText('Staff', { selector: '[role="option"] span' }));
+    expect(window.designSend).toHaveBeenCalledWith(JSON.stringify({ type: 'selectLevel', level: 'Staff+' }));
+  });
+
+  it('prioritizes actionable evidence, never optional improvements, and bounds quoted text', () => {
+    const review = makeReview({});
+    expect(priorityGap(review)).toMatchObject({ text: 'Storage missed', severity: 'Below target' });
+    review.dimensions[0].gaps = ['Optional: Add diagrams', ' Important: Check skew'];
+    expect(priorityGap(review)?.text).toBe('Check skew');
+    review.dimensions[2].gaps = ['BLOCKER: Lost writes', 'Blocker: Lost reads'];
+    expect(priorityGap(review)).toEqual({
+      dimension: 'Reliability and tradeoffs', severity: 'Blocker', text: 'Lost writes',
+    });
+    review.dimensions[0].gaps = ['Optional: Add diagrams'];
+    review.dimensions[2].gaps = ['Important:  ', '  '];
+    expect(priorityGap(review)).toBeUndefined();
+    expect(discussionQuestion({ dimension: 'Capacity', severity: 'Important', text: 'x'.repeat(4500) }).length)
+      .toBeLessThan(4000);
+  });
+
+  it('puts the question before the rubric, keeps both drafts and sends only on request', async () => {
+    const user = userEvent.setup();
+    const state = makeCoachingState();
+    const review = state.reviews[0];
+    review.nextSteps = ['Replay a failed write', 'Measure recovery time'];
+    review.dimensions[2].gaps = ['Blocker: Lost writes'];
+    renderDom(<App />);
+    act(() => renderBridge(state));
+    const feedback = screen.getByRole('tab', { name: /Feedback/ });
+    await user.click(feedback);
+    const answer = screen.getByLabelText('Follow-up answers');
+    expect(answer.compareDocumentPosition(screen.getByRole('table')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Replay a failed write')).toBeVisible();
+    expect(screen.getByText('Measure recovery time')).toBeVisible();
+    await user.type(answer, 'Retry safely');
+    await user.click(screen.getByRole('button', { name: 'Discuss in Coach' }));
+    const input = screen.getByLabelText('Ask the system design coach');
+    expect(input).toHaveFocus();
+    expect(input.scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'instant' });
+    expect(input).toHaveDisplayValue(/Reliability and tradeoffs: Lost writes/);
+    await user.clear(input);
+    await user.click(screen.getByRole('button', { name: 'Draft a question' }));
+    expect(input).toHaveDisplayValue(/Lost writes/);
+    await user.clear(input);
+    await user.type(input, 'What about retries?');
+    await user.click(feedback);
+    expect(answer).toHaveValue('Retry safely');
+    await user.click(screen.getByRole('button', { name: 'Discuss in Coach' }));
+    expect(input).toHaveValue('What about retries?');
+    expect(window.designSend).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Ask Coach' }));
+    expect(window.designSend).toHaveBeenCalledWith(JSON.stringify({
+      type: 'askCoach', id: 'url-shortener', message: 'What about retries?',
+    }));
+    const running = { running: true, error: '', messages: [] };
+    act(() => renderBridge({ ...state, coach: running }));
+    act(() => renderBridge({ ...state, coach: { ...running, running: false, error: 'Timeout' } }));
+    expect(input).toHaveValue('What about retries?');
+    await user.click(screen.getByRole('button', { name: 'Ask Coach' }));
+    act(() => renderBridge({ ...state, coach: running }));
+    act(() => renderBridge({ ...state, coach: { running: false, error: '', messages: [
+      { role: 'user', text: 'What about retries?', html: '' },
+      { role: 'assistant', text: 'Use a request ID.', html: '' },
+    ] } }));
+    expect(input).toHaveValue('');
+  });
+
+  it('does not offer discussion for stale, mismatched, unparsed, busy or earlier reviews', async () => {
+    const user = userEvent.setup();
+    renderDom(<App />);
+    act(() => renderBridge(makeCoachingState()));
+    await user.click(screen.getByRole('tab', { name: /Feedback/ }));
+    const discuss = () => screen.queryByRole('button', { name: 'Discuss in Coach' });
+    for (const overrides of [{ stale: true }, { level: 'Staff+' }, { parsed: false }]) {
+      act(() => renderBridge(makeCoachingState({ reviews: [makeReview(overrides)] })));
+      expect(discuss()).toBeNull();
+    }
+    act(() => renderBridge(makeCoachingState({ running: true })));
+    expect(discuss()).toBeNull();
+    act(() => renderBridge(makeCoachingState()));
+    expect(discuss()).toBeVisible();
+    await user.click(screen.getByRole('combobox', { name: 'Review history' }));
+    await user.click(screen.getByText('Review 1 — Lean hire'));
+    expect(screen.getByText('Viewing an earlier review of this attempt.')).toBeVisible();
+    expect(discuss()).toBeNull();
+    expect(screen.queryByLabelText('Follow-up answers')).toBeNull();
   });
 
   it('hides ReadinessPanel when no dimensions are reviewed and jumps to targeted guide for weak dimensions', async () => {
@@ -189,9 +308,9 @@ describe('ReadinessPanel and FeedbackView coaching loop', () => {
     expect(screen.getByText('+1')).toBeInTheDocument();
     expect(screen.getByText('-1')).toBeInTheDocument();
 
-    const studyButtons = screen.getAllByRole('button', { name: 'Study guide' });
+    const studyButtons = screen.getAllByRole('button', { name: /^Study guide: .+/ });
     expect(studyButtons).toHaveLength(2);
-    await user.click(studyButtons[1]);
+    await user.click(screen.getByRole('button', { name: /Study guide: Reliability/i }));
     expect(screen.getByRole('heading', { name: 'Reliability, Retries & Degradation' })).toBeInTheDocument();
   });
 });

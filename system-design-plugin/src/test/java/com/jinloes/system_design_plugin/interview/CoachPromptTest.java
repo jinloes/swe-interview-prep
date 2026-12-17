@@ -12,6 +12,39 @@ class CoachPromptTest {
     private static final Problem PROBLEM = DesignCatalog.find("url-shortener");
 
     @Test
+    void staffCoachingSharesTheTargetButNotTheGradingInstructionsOrScopingRole() {
+        for (String id : List.of("Staff+", "Senior Staff")) {
+            String label = DesignCatalog.levelLabel(id);
+            String coach = CoachPrompt.build(PROBLEM, id, "", "", "", List.of(), "What should I prioritize?");
+            assertThat(coach).contains(StaffCalibration.BY_LEVEL.get(id).scope(), "`" + label + "` interview")
+                    .doesNotContain("Staff+", "## Staff verdict", "## Senior Staff verdict");
+            String clarify = CoachPrompt.build(PROBLEM, id, CoachPrompt.Mode.CLARIFY, "", "", "",
+                    List.of(), "How many requests?");
+            assertThat(clarify).contains("Do NOT spoil", "`" + label + "` bar")
+                    .doesNotContain("## Practice target", "Staff+");
+        }
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", "", "", "", List.of(), "How do I scale?"))
+                .doesNotContain("## Practice target");
+    }
+
+    @Test
+    void groundsNumberedFollowUpsInThePriorReplyAndAsksForAWorkedDecision() {
+        String question = "For concern #2, is the cache still worth it if every read checks the database?";
+        String prompt = CoachPrompt.build(PROBLEM, "Senior", "", "Redirect API -> cache -> database", "",
+                List.of(new CoachPrompt.Turn("assistant", "1. Hot links. 2. Deleted links still redirect.")),
+                question);
+
+        assertThat(prompt)
+                .contains("Lead with your recommendation", "replay the same scenario",
+                        "what happens on delay or failure", "strongest objection", "critical path",
+                        "`Senior` interview")
+                .containsSubsequence(CoachPrompt.DIAGRAM_OPEN, "Redirect API -> cache -> database",
+                        CoachPrompt.DIAGRAM_CLOSE, CoachPrompt.HISTORY_OPEN,
+                        "Coach: 1. Hot links. 2. Deleted links still redirect.", CoachPrompt.HISTORY_CLOSE)
+                .endsWith(CoachPrompt.QUESTION_OPEN + "\n" + question + "\n" + CoachPrompt.QUESTION_CLOSE + "\n");
+    }
+
+    @Test
     void buildsPromptWithOptionalContextHistoryMarkerStrippingAndTruncation() {
         String longNotes = "N".repeat(CoachPrompt.MAX_CONTEXT_CHARS + 50);
         String prompt = CoachPrompt.build(
@@ -26,7 +59,7 @@ class CoachPromptTest {
                 "How do I avoid hot keys? " + CoachPrompt.QUESTION_OPEN);
 
         assertThat(prompt)
-                .contains("Staff+")
+                .contains("`Staff` interview")
                 .contains("never use LaTeX")
                 .contains("Excalidraw whiteboard")
                 .contains(PROBLEM.title())
@@ -62,6 +95,7 @@ class CoachPromptTest {
         assertThat(clarifyPrompt)
                 .contains("requirements-scoping phase")
                 .contains("Do NOT spoil or prescribe the architecture")
+                .doesNotContain("## Coaching style", "Lead with your recommendation")
                 .contains("What is the read/write ratio?");
 
         String nullModePrompt = CoachPrompt.build(PROBLEM, "Senior", null, "", "", "", List.of(), "Default mode");

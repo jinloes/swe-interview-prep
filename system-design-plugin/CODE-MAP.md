@@ -26,6 +26,11 @@ Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
 `guides/index.txt`, `guides/<id>.json`,
 `notes-template.md`, and `META-INF/plugin.xml`.
 
+`interview/StaffCalibration` supplies distinct Staff and Senior Staff scopes to
+`InterviewPrompt` and `CoachPrompt`, and scoring anchors to `InterviewPrompt` only.
+`DesignCatalog.levelLabel` and `practiceLevels.ts` map the legacy `Staff+` ID
+to Staff. `practiceLevels.ts` also holds the pre-review checklists.
+
 ## Web pages
 
 `web/` is a Vite + React + Mantine project with two entry points:
@@ -33,19 +38,27 @@ Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
 - `index.html` / `src/main.tsx` / `src/App.tsx` (`ProblemView.tsx`,
   `ClarifyPanel.tsx`, `FeedbackView.tsx`, `CoachView.tsx`, `GuideView.tsx`,
   `InterviewTimer.tsx`, `ReadinessPanel.tsx`) — the tool window with a 16px root
-  font floor, readiness summary, an auto-collapsing problem picker (holding the
-  collapsible per-dimension rubric readiness panel, `Surprise me` random problem
-  picker, and search/track/difficulty/status (`Needs retry`) filters with
+  font floor, readiness footer with collapsible per-dimension scores,
+  `Surprise me` random problem action, and an auto-collapsing problem picker
+  (search/track/difficulty/status (`Needs retry`) filters with
   one-step `Reset filters`), 12 concept guides with contextual problem links,
   and a tabbed problem workspace (`Problem` / `Hints` / `Feedback` / `Coach`)
-  under a pinned header, 45-minute wall-clock timer with polite live-region
-  announcements, and attempt/feedback action bar (with ambiguous-prompt scoping
-  mode, inline clarifying-questions panel on the `Problem` tab,
+  under the problem title, segmented 45-minute clock with polite live-region
+  announcements, and attempt/feedback action bar (with `App` sharing prompt
+  mode across the picker and `ProblemView`, `ClarifyPanel` managing question
+  drafts, optional shortcuts and earlier answers on the `Problem` tab,
   level-calibrated 5-point pre-review checklist, attempt rename/delete, visible
   disabled-control explanations, review-over-review score deltas, live review
   status announcements, interactive follow-up probe input, and an
-  always-available System Design Coach with quick-start technique/tradeoff
-  prompts and per-problem chat history).
+  always-available System Design Coach with quick-start prompts and per-problem
+  chat history). `reviewGap.ts` selects the highlighted review gap and
+  builds the bounded editable question shared by Feedback and Coach.
+  `CoachView.quickPrompts` supplies the tradeoff and critique
+  questions; `CoachPrompt.build` sets the teaching style for both shortcuts
+  and freeform questions. `DesignSession` renders assistant
+  turns with `MarkdownHtml`; `src/page.css` styles tables and blockquotes
+  in both Coach and Clarify. `src/practice.css` is loaded only by the tool
+  window and controls responsive layout, typography, focus and the phase ruler.
   `src/types.ts` mirrors `PageState` and `PageEvent`; change them together.
 - `editor.html` / `src/editor/main.tsx` / `src/editor/saveTracker.ts` /
   `src/editor/stencils.ts` — the Excalidraw editor with preloaded offline

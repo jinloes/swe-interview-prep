@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 /**
  * Converts Markdown used in problem statements, hints, concept guides, and AI Coach / Clarify replies
  * into escaped HTML fragments for the bundled JCEF tool-window page: headings ({@code #}/{@code ##}/{@code ###}),
- * paragraphs ({@code <p>}), bullet lists ({@code -}/{@code *}), numbered lists ({@code 1.}), fenced code blocks
+ * paragraphs, blockquotes, pipe tables, bullet lists ({@code -}/{@code *}), numbered lists ({@code 1.}), fenced code blocks
  * ({@code ```}), inline code ({@code `...`}), bold ({@code **...**}), and italic ({@code *...*}).
  *
  * <p>Statements are hard-wrapped in their manifests. A single newline inside a paragraph or list item
@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
 public final class MarkdownHtml {
 
     private static final Pattern CODE = Pattern.compile("`([^`]+)`");
+    private static final Pattern TABLE_TOKEN = Pattern.compile(CODE.pattern() + "|\\\\[|]|[|]");
+    private static final Pattern DIVIDER_CELL = Pattern.compile(":?-+:?");
     private static final Pattern INLINE_MATH = Pattern.compile("\\$([^$\\n]*[\\\\^_][^$\\n]*)\\$");
     private static final Pattern LATEX_TEXT = Pattern.compile("\\\\(?:text|mathrm)\\{([^}]*)}");
     private static final Pattern LATEX_SQRT = Pattern.compile("\\\\sqrt\\{([^}]*)}");
@@ -144,10 +146,7 @@ public final class MarkdownHtml {
         html.append("<pre><code>").append(escape(String.join("\n", lines))).append("</code></pre>");
     }
 
-    /**
-     * A block may contain headings, paragraphs, and bullet/numbered lists, because statements,
-     * guides, and coach replies often place a heading or label directly above list items.
-     */
+    /** A blank-line-delimited block may contain multiple kinds of Markdown without intervening whitespace. */
     private static void appendBlock(List<String> lines, StringBuilder html) {
         if (lines.isEmpty()) {
             return;
@@ -155,10 +154,23 @@ public final class MarkdownHtml {
         List<String> paragraph = new ArrayList<>();
         List<StringBuilder> unordered = new ArrayList<>();
         List<StringBuilder> ordered = new ArrayList<>();
-        for (String line : lines) {
-            String trimmed = line.strip();
+        for (int i = 0; i < lines.size(); i++) {
+            String trimmed = lines.get(i).strip();
             Matcher orderedMatch = ORDERED_ITEM.matcher(trimmed);
-            if (trimmed.startsWith("### ")) {
+            if (trimmed.startsWith("> ")) {
+                flush(paragraph, unordered, ordered, html);
+                List<String> quote = new ArrayList<>();
+                quote.add(trimmed.substring(2).strip());
+                while (i + 1 < lines.size() && lines.get(i + 1).strip().startsWith("> ")) {
+                    quote.add(lines.get(++i).strip().substring(2).strip());
+                }
+                html.append("<blockquote>");
+                flushParagraph(quote, html);
+                html.append("</blockquote>");
+            } else if (isTableStart(lines, i)) {
+                flush(paragraph, unordered, ordered, html);
+                i = appendTable(lines, i, html);
+            } else if (trimmed.startsWith("### ")) {
                 flush(paragraph, unordered, ordered, html);
                 html.append("<h5>").append(inline(trimmed.substring(4).strip())).append("</h5>");
             } else if (trimmed.startsWith("## ")) {
@@ -184,6 +196,60 @@ public final class MarkdownHtml {
             }
         }
         flush(paragraph, unordered, ordered, html);
+    }
+
+    private static boolean isTableStart(List<String> lines, int index) {
+        if (index + 1 >= lines.size() || !lines.get(index).contains("|")) {
+            return false;
+        }
+        List<String> divider = cells(lines.get(index + 1));
+        return !divider.isEmpty() && divider.stream().allMatch(DIVIDER_CELL.asMatchPredicate())
+                && divider.size() == cells(lines.get(index)).size();
+    }
+
+    /** Split only at unescaped pipes outside inline code, ignoring optional outer pipes. */
+    private static List<String> cells(String line) {
+        String row = line.strip();
+        List<String> cells = new ArrayList<>();
+        Matcher tokens = TABLE_TOKEN.matcher(row);
+        int start = 0;
+        while (tokens.find()) {
+            if (tokens.group().equals("|")) {
+                if (tokens.start() != 0) {
+                    cells.add(row.substring(start, tokens.start()).strip().replace("\\|", "|"));
+                }
+                start = tokens.end();
+            }
+        }
+        if (start != 0 && start < row.length()) {
+            cells.add(row.substring(start).strip().replace("\\|", "|"));
+        }
+        return cells;
+    }
+
+    /** Returns the last consumed line, leaving subsequent prose for the surrounding block. */
+    private static int appendTable(List<String> lines, int index, StringBuilder html) {
+        List<String> header = cells(lines.get(index));
+        html.append("<table><thead><tr>");
+        for (String cell : header) {
+            html.append("<th>").append(inline(cell)).append("</th>");
+        }
+        html.append("</tr></thead><tbody>");
+        int last = index + 1;
+        while (last + 1 < lines.size()) {
+            List<String> row = cells(lines.get(last + 1));
+            if (row.size() != header.size()) {
+                break;
+            }
+            html.append("<tr>");
+            for (String cell : row) {
+                html.append("<td>").append(inline(cell)).append("</td>");
+            }
+            html.append("</tr>");
+            last++;
+        }
+        html.append("</tbody></table>");
+        return last;
     }
 
     private static void flush(

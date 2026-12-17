@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Badge, Button, Group, Paper, Text, VisuallyHidden } from '@mantine/core';
+import { Button, Group, Text, VisuallyHidden } from '@mantine/core';
 
 const TOTAL_SECONDS = 45 * 60;
 
@@ -94,36 +94,36 @@ export function InterviewTimer() {
   };
 
   return (
-    <Paper withBorder p="xs">
+    <div className="interview-clock" data-overtime={timeUp}>
       <VisuallyHidden component="div" role="status" aria-live="polite" aria-atomic="true">
         {announcement}
       </VisuallyHidden>
-      <Group justify="space-between" gap="xs" wrap="wrap">
-        <Group gap="xs">
-          <Text size="xs" fw={700} ff="monospace" aria-label="Remaining interview time">
-            {remaining >= 0 ? formatClock(remaining) : `+${formatClock(-remaining)}`}
-          </Text>
-          {active || elapsed > 0 ? (
-            <Badge size="xs" variant="light" color={phase.color}>
-              {phase.label}
-            </Badge>
-          ) : (
-            <Text size="xs" c="dimmed">
-              45-min paced mock timer
-            </Text>
-          )}
-        </Group>
-        <Group gap={4}>
-          <Button size="compact-xs" variant="light" onClick={toggleTimer}>
-            {active ? 'Pause timer' : elapsed > 0 ? 'Resume timer' : 'Start 45m timer'}
-          </Button>
-          {(elapsed > 0 || accumulatedMs > 0) && (
-            <Button size="compact-xs" variant="subtle" onClick={resetTimer}>
-              Reset timer
-            </Button>
-          )}
-        </Group>
+      <Group gap="sm" wrap="nowrap" className="pace-label">
+        <Text fw={700} ff="monospace" aria-label="Remaining interview time">
+          {remaining >= 0 ? formatClock(remaining) : `+${formatClock(-remaining)}`}
+        </Text>
+        <Text size="sm">{active || elapsed > 0 ? phase.label : '45-min paced mock timer'}</Text>
       </Group>
-    </Paper>
+      <div className="pace-ruler" aria-hidden="true">
+        {PHASES.map(({ untilMinute }, index) => (
+          <span
+            key={untilMinute}
+            style={{ flexGrow: untilMinute - (PHASES[index - 1]?.untilMinute ?? 0) }}
+            data-current={phase === PHASES[index] && (active || elapsed > 0)}
+          />
+        ))}
+        <i style={{ insetInlineStart: `${Math.min(1, elapsed / TOTAL_SECONDS) * 100}%` }} />
+      </div>
+      <Group gap={4}>
+        <Button size="compact-xs" variant="light" onClick={toggleTimer}>
+          {active ? 'Pause timer' : elapsed > 0 ? 'Resume timer' : 'Start 45m timer'}
+        </Button>
+        {(elapsed > 0 || accumulatedMs > 0) && (
+          <Button size="compact-xs" variant="subtle" onClick={resetTimer}>
+            Reset timer
+          </Button>
+        )}
+      </Group>
+    </div>
   );
 }

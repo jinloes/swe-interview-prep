@@ -10,6 +10,60 @@ class InterviewPromptTest {
     private static final Problem PROBLEM = DesignCatalog.all().get(0);
 
     @Test
+    void staffGradingAnchorsEveryDimensionAndKeepsTheSameBarAfterAProbe() {
+        Problem vault = DesignCatalog.find("cloud-secrets-vault");
+        String initial = InterviewPrompt.build(vault, "Staff+", "", "Regional reads", java.util.List.of(),
+                "", "microsoft");
+        String followUp = InterviewPrompt.build(vault, "Staff+", "", "Regional reads",
+                java.util.List.of("What if invalidation is late?"), "Bound the staleness and fail closed.");
+
+        for (String prompt : java.util.List.of(initial, followUp)) {
+            assertThat(prompt).contains("`Staff` bar", "Microsoft Principal 65-66",
+                            "Missing evidence is not proof", "precludes a positive verdict",
+                            "solution given in a probe", "simple", "only when relevant")
+                    .doesNotContain("staged migration and its cost", "second bottleneck unresolved",
+                            "Staff+", "## Senior Staff verdict", "cross-team technical strategy");
+            assertAnchors(prompt, "Staff");
+        }
+        assertThat(initial).contains("Practice focus:", "Never change the bar");
+        assertThat(followUp).contains("What if invalidation is late?", "Bound the staleness and fail closed.");
+    }
+
+    @Test
+    void seniorStaffRequiresCrossTeamDecisionsWithoutRewardingComplexity() {
+        String initial = InterviewPrompt.build(PROBLEM, "Senior Staff", "", "", null, "");
+        String probe = InterviewPrompt.build(PROBLEM, "Senior Staff", "", "",
+                java.util.List.of("What if one client cannot upgrade?"), "Keep the old contract.");
+        for (String prompt : java.util.List.of(initial, probe)) {
+            assertThat(prompt).contains("## Target candidate level: Senior Staff", "`Senior Staff` bar",
+                            "cross-team technical strategy", "old and new clients", "coordination costs",
+                            "More services earn no credit", "Missing evidence is not proof", "solution given in a probe")
+                    .doesNotContain("Staff+", "## Staff verdict", "second bottleneck unresolved");
+            assertAnchors(prompt, "Senior Staff");
+        }
+        assertThat(probe).contains("What if one client cannot upgrade?", "Keep the old contract.");
+    }
+
+    private static void assertAnchors(String prompt, String label) {
+        String rubric = prompt.substring(prompt.indexOf("## Rubric dimensions"),
+                prompt.indexOf("## " + label + " verdict"));
+        var anchors = rubric.lines().filter(line -> line.startsWith("- ")).toList();
+        assertThat(anchors).allMatch(line -> line.contains(": 3 ") && line.contains("; 4 "));
+        assertThat(anchors.stream().map(line -> line.substring(2, line.indexOf(':'))).toList())
+                .containsExactlyElementsOf(DesignCatalog.DIMENSIONS);
+    }
+
+    @Test
+    void otherLevelsKeepTheirOwnVerdictExamplesWithoutStaffCriteria() {
+        String mid = InterviewPrompt.build(PROBLEM, "Mid-Level", "", "", null, "");
+        String senior = InterviewPrompt.build(PROBLEM, "Senior", "", "", null, "");
+        assertThat(mid).contains("sensible schema and basic failure handling")
+                .doesNotContain("## Staff verdict", "second bottleneck unresolved");
+        assertThat(senior).contains("second bottleneck unresolved")
+                .doesNotContain("## Staff verdict", "no workable write path");
+    }
+
+    @Test
     void includesStatementRubricExpectationsAndDelimitedCandidateContent() {
         String prompt = InterviewPrompt.build(PROBLEM, "My notes", "Outside any frame:");
 
@@ -65,8 +119,8 @@ class InterviewPromptTest {
                 .contains("## Target candidate level: Mid-Level")
                 .contains("Mid-Level (L4)");
         assertThat(InterviewPrompt.build(PROBLEM, "Staff+", "n", "d", null, "   "))
-                .contains("## Target candidate level: Staff+")
-                .contains("Staff+ (L6)")
+                .contains("## Target candidate level: Staff\n")
+                .contains("Staff (L6)")
                 .doesNotContain(InterviewPrompt.FOLLOW_UP_OPEN);
         assertThat(InterviewPrompt.build(PROBLEM, "Senior", "n", "d", null, null))
                 .doesNotContain(InterviewPrompt.FOLLOW_UP_OPEN);

@@ -1,5 +1,6 @@
 import '@mantine/core/styles.css';
 import './page.css';
+import './practice.css';
 import './bridge';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';

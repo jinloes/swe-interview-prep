@@ -22,7 +22,12 @@ describe('InterviewTimer', () => {
   });
 
   it('anchors elapsed time to wall-clock Date.now across background throttling, pause/resume, overtime, and reset', () => {
-    renderTimer();
+    const { container } = renderTimer();
+    const ruler = container.querySelector('.pace-ruler')!;
+    expect(ruler).toHaveAttribute('aria-hidden', 'true');
+    expect(Array.from(ruler.querySelectorAll('span'), segment => Number(segment.style.flexGrow)))
+      .toEqual([5, 2, 5, 13, 20]);
+    expect(ruler.querySelector('[data-current="true"]')).toBeNull();
     expect(screen.getByLabelText('Remaining interview time')).toHaveTextContent('45:00');
 
     // Start timer
@@ -36,6 +41,7 @@ describe('InterviewTimer', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     expect(screen.getByLabelText('Remaining interview time')).toHaveTextContent('35:00');
+    expect(ruler.children[2]).toHaveAttribute('data-current', 'true');
     expect(screen.getByRole('status')).toHaveTextContent(/3\. API & interface/);
     expect(screen.getAllByText(/3\. API & interface/).length).toBeGreaterThanOrEqual(2);
 
@@ -61,6 +67,7 @@ describe('InterviewTimer', () => {
       vi.advanceTimersByTime(500);
     });
     expect(screen.getByLabelText('Remaining interview time')).toHaveTextContent('+01:00');
+    expect(ruler.querySelector('i')?.style.insetInlineStart).toBe('100%');
     expect(screen.getByText(/Time up/)).toBeInTheDocument();
 
     // Reset restores 45:00 paused state and clears the live announcement.
@@ -68,6 +75,7 @@ describe('InterviewTimer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset timer' }));
     expect(screen.getByLabelText('Remaining interview time')).toHaveTextContent('45:00');
     expect(screen.getByRole('button', { name: 'Start 45m timer' })).toBeInTheDocument();
+    expect(ruler.querySelector('i')?.style.insetInlineStart).toBe('0%');
     expect(screen.getByRole('status')).toHaveTextContent('');
   });
 

@@ -7,6 +7,49 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MarkdownHtmlTest {
 
     @Test
+    void rendersCoachQuotesAndTablesWithoutJoiningRowsIntoProse() {
+        String markdown = """
+                Your whiteboard says:
+                > Rotation Service
+                > **handles** <data>
+                Example:
+                | Stage | Action |
+                |---|---|
+                | Prepare | Mark `PENDING` |
+                | Promote | Switch <v1> & <v2> |
+                Next steps:
+                - Verify""";
+        assertThat(MarkdownHtml.toHtml(markdown))
+                .isEqualTo("<p>Your whiteboard says:</p>"
+                        + "<blockquote><p>Rotation Service <strong>handles</strong> &lt;data&gt;</p></blockquote>"
+                        + "<p>Example:</p>"
+                        + "<table><thead><tr><th>Stage</th><th>Action</th></tr></thead><tbody>"
+                        + "<tr><td>Prepare</td><td>Mark <code>PENDING</code></td></tr>"
+                        + "<tr><td>Promote</td><td>Switch &lt;v1&gt; &amp; &lt;v2&gt;</td></tr>"
+                        + "</tbody></table><p>Next steps:</p><ul><li>Verify</li></ul>");
+        assertThat(MarkdownHtml.toHtml("> Rotation Service"))
+                .isEqualTo("<blockquote><p>Rotation Service</p></blockquote>");
+    }
+
+    @Test
+    void supportsOptionalOuterPipesAndLiteralPipesInCells() {
+        assertThat(MarkdownHtml.toHtml("A | **B**\n:--- | ---:\na\\|b | `x|y`\n| empty | |"))
+                .isEqualTo("<table><thead><tr><th>A</th><th><strong>B</strong></th></tr></thead>"
+                        + "<tbody><tr><td>a|b</td><td><code>x|y</code></td></tr>"
+                        + "<tr><td>empty</td><td></td></tr></tbody></table>");
+    }
+
+    @Test
+    void preservesNonTablesAndFencedMarkdown() {
+        assertThat(MarkdownHtml.toHtml("Choose A | B\nfor this step."))
+                .isEqualTo("<p>Choose A | B for this step.</p>");
+        assertThat(MarkdownHtml.toHtml("A | B\n--- | not a divider\n\nA | B\n--- | --- | ---\n\nx | y"))
+                .isEqualTo("<p>A | B --- | not a divider</p><p>A | B --- | --- | ---</p><p>x | y</p>");
+        assertThat(MarkdownHtml.toHtml("```\n> quote\nA | B\n--- | ---\n```"))
+                .isEqualTo("<pre><code>&gt; quote\nA | B\n--- | ---</code></pre>");
+    }
+
+    @Test
     void rendersInlineCodeSpans() {
         assertThat(MarkdownHtml.toHtml("Call `isBalanced(input)` first."))
                 .isEqualTo("<p>Call <code>isBalanced(input)</code> first.</p>");

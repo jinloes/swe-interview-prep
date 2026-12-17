@@ -32,7 +32,18 @@ the web pages.
    your **Rubric readiness** averages across dimensions, or filter **Problems**
    by keyword, domain or company track, difficulty, and status (including `Needs retry`),
    use **Surprise me** for a random cold prompt, and set your **Target level**
-   (`Mid-Level`, `Senior`, or `Staff+`).
+   (`Mid-Level`, `Senior`, `Staff`, or `Senior Staff`).
+   **Staff** (roughly Google L6, Meta E6 or Microsoft Principal 65–66):
+   show how you
+   resolved ambiguity, defended a simple design at the stated scale and
+   handled a failure across component boundaries. Migration plans and
+   multi-region designs matter only when the problem calls for them.
+   **Senior Staff** (roughly Google L7 or Meta E7) adds cross-team technical
+   strategy. For example, if two clients need different guarantees, explain
+   what the service promises both, who enforces it, and how each client can
+   upgrade independently. Adding services alone earns no credit. These are
+   practice targets, not official company rubrics. Existing `Staff+` reviews
+   count toward **Staff**, not **Senior Staff**.
    Select **Agentic System Design** to practice original scenarios covering the
    [Hello Interview agentic design topics](https://www.hellointerview.com/learn/agentic-system-design/in-a-hurry/introduction).
    The matching guide covers tool use, approval, recovery, and evaluation.
@@ -49,14 +60,23 @@ the web pages.
    Readiness, passing counts, and status filters use the best parsed review per
    problem at the selected level. Older reviews without a level count as Senior.
    **Next** suggests a filtered problem related to a dimension below 3/4.
-2. Switch to **Ambiguous prompt** mode if you want to practice gathering
-   requirements and scale assumptions before revealing the full specification, or
-   jump to **Related guides** for the selected problem. Click **New attempt**
+2. Choose **Ambiguous prompt** in the picker before selecting a problem or
+   using **Surprise me**. It hides picker summaries and shows only the opening
+   paragraph. The choice carries across problems until you switch back or
+   reload the tool window. **Full prompt** is the initial default.
+   Type your own question and click **Ask interviewer** (or Cmd/Ctrl+Enter).
+   **Question ideas** expands four shortcuts; selecting a shortcut sends its
+   question immediately without replacing your draft. View **Earlier answers**
+   if needed, then **Reveal requirements & scale** to check your assumptions
+   or open **Related guides**. Click **New attempt**
    (and optionally start the wall-clock **45-minute paced timer**). The plugin
    creates an attempt and opens its `design.excalidraw` diagram (preloaded with
    offline system-design stencils in the Library drawer) and its
-   delivery-framework `notes.md`. Attempts persist across restarts and projects
-   and can be renamed or deleted.
+   delivery-framework `notes.md`. The five segments of the clock show the
+   suggested time for each phase, not your score or completion. Pause or reset
+   the clock without submitting your work. Attempts persist across restarts and
+   projects. Find **Rename**, **Delete**, **Interviewer settings** and your
+   readiness summary below the workspace.
 3. Reveal up to three hints, one at a time, and run through the level-calibrated
    **Pre-review self-check** before grading.
 4. Click **Get feedback**. Open diagrams are saved first; the interviewer grades
@@ -65,19 +85,28 @@ the web pages.
    deltas, and targeted **Study guide** links for each rubric dimension,
    a follow-up question, and missed expectations. The interviewer uses a
    45-minute budget and level-specific verdict examples. It distinguishes
-   **Blocker**, **Important**, and **Optional** gaps and suggests a **Path to
-   Hire** or stretch goals. A comparison with the preceding scored attempt at
+   **Blocker**, **Important**, and **Optional** gaps and suggests next steps
+   or stretch goals. A comparison with the preceding scored attempt at
    that level shows which dimensions moved above or below the 3/4 bar.
    Notes and diagram text are captured once per submission; the stored review
    fingerprint identifies exactly those captured bytes, even if you edit later.
-5. Answer one question at a time in the **Interactive
+5. Above the scores, Feedback highlights a priority gap and the first suggested
+   change when available. **Discuss in Coach** opens an editable question about
+   that gap without sending it. An existing draft takes precedence. This shortcut
+   is only available on a current, parsed review at your selected level.
+   Answer one question at a time in the **Interactive
    follow-up round** box (optionally updating your diagram or notes first) and
    click **Submit follow-up answers** for a probed debrief. Earlier reviews on
    the same attempt remain available from the review history selector. Each
    probe builds on recent answers at that level. Request fresh feedback to restart.
-6. After a parsed review, use **Coach → Compare two reference designs** to
+6. Use **Coach → Critique & level up** to walk through a gap in your diagram
+   before and after a change. **Deep-dive tradeoffs** compares two choices
+   using the same request. You can follow up with a specific objection, like
+   "For point 2, what does the cache save if every read still hits Postgres?"
+   After a parsed review, use **Coach → Compare two reference designs** to
    request two alternatives and their tradeoffs. These are generated on demand,
-   not official solutions.
+   not official solutions. Coach and Clarify replies support Markdown tables
+   and blockquotes alongside lists, emphasis, and code blocks.
 
 If another project/editor saves the same diagram first, your stale scene is not
 allowed to overwrite it. The save-conflict banner keeps your local scene dirty:
@@ -121,7 +150,7 @@ expectations, your notes, and a text summary of your diagram (labels and
 connections, not the image) through your installed and signed-in Copilot CLI.
 Follow-ups include recent questions and answers for this attempt and level.
 Coach requests can include your question, problem, target level, notes, diagram
-summary, latest feedback summary, and prior conversation.
+summary, latest parsed feedback summary at that level, and prior conversation.
 The CLI runs with every tool disabled, in an empty temporary directory, so it
 cannot read files, run commands, or browse. The plugin stores no tokens, and its
 pages load nothing from the network.

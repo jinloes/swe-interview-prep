@@ -5,6 +5,7 @@ import {
   Button,
   createTheme,
   Group,
+  luminance,
   MantineProvider,
   NavLink,
   Paper,
@@ -18,6 +19,7 @@ import {
 import { send, snapshot, subscribe } from './bridge';
 import { GuideView } from './GuideView';
 import { difficultyColor, ProblemView, SectionLabel } from './ProblemView';
+import { levelLabel } from './practiceLevels';
 import { ReadinessPanel } from './ReadinessPanel';
 import type { ProblemItem, RecencyLevel, Theme, TrackItem, TrackRecency } from './types';
 
@@ -69,6 +71,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('practice');
   const [selectedGuideId, setSelectedGuideId] = useState<string>('');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [promptMode, setPromptMode] = useState<'full' | 'ambiguous'>('full');
   const [query, setQuery] = useState(DEFAULT_QUERY);
   const [trackFilter, setTrackFilter] = useState(DEFAULT_TRACK);
   const [difficultyFilter, setDifficultyFilter] = useState(DEFAULT_DIFFICULTY);
@@ -148,6 +151,20 @@ export function App() {
     return null;
   }
   const showProblemList = !state.selected || pickerOpen;
+  const ambiguous = promptMode === 'ambiguous';
+  const promptSelector = (
+    <SegmentedControl
+      size="xs"
+      w="fit-content"
+      aria-label="Prompt mode"
+      value={promptMode}
+      onChange={(mode) => setPromptMode(mode === 'ambiguous' ? 'ambiguous' : 'full')}
+      data={[
+        { value: 'full', label: 'Full prompt' },
+        { value: 'ambiguous', label: 'Ambiguous prompt' },
+      ]}
+    />
+  );
   const reviewedCount = state.problems.filter((problem) => problem.reviewed).length;
   const passingCount = state.problems.filter((problem) => PASSING_VERDICTS.has(problem.verdict)).length;
   const focusAreas = state.dimensionSummary
@@ -182,9 +199,9 @@ export function App() {
 
   return (
     <MantineProvider theme={mantine} cssVariablesResolver={resolver} forceColorScheme={theme.dark ? 'dark' : 'light'}>
-      <Box p="md">
-        <Stack gap="sm">
-          <Group justify="space-between" align="center" gap="xs" wrap="wrap">
+      <Box className="practice">
+        <Stack gap="md">
+          <Group className="practice-nav" gap="xs" align="center">
             <SegmentedControl
               size="xs"
               aria-label="Section"
@@ -195,33 +212,22 @@ export function App() {
                 { value: 'guides', label: `Guides (${state.guides.length})` },
               ]}
             />
-            <Group gap={6} align="center">
-              <Text size="xs" c="dimmed">
+            <Group gap={6} align="center" wrap="nowrap">
+              <Text size="xs" c="dimmed" visibleFrom="sm">
                 Target level
               </Text>
               <Select
                 aria-label="Target level"
                 size="xs"
-                w={118}
+                w="8.5rem"
                 allowDeselect={false}
-                data={state.levels}
+                data={state.levels.map((value) => ({ value, label: levelLabel(value) }))}
                 value={state.targetLevel}
                 onChange={(level) => level && send({ type: 'selectLevel', level })}
               />
             </Group>
-          </Group>
-
-          <Group justify="space-between" align="center" gap="xs" wrap="wrap">
-            <Text size="xs" c="dimmed" aria-label="Readiness summary">
-              {`${state.targetLevel} · Reviewed ${reviewedCount} / ${state.problems.length} · Passing (Hire+): ${passingCount}`}
-            </Text>
             {tab === 'practice' && (
-              <Group gap="xs" align="center">
-                {state.problems.length > 0 && (
-                  <Button size="compact-xs" variant="light" onClick={pickSurpriseProblem}>
-                    Surprise me
-                  </Button>
-                )}
+              <Group gap="xs" align="center" className="practice-picker-actions">
                 {state.selected && (
                   <Button
                     variant={showProblemList ? 'subtle' : 'default'}
@@ -232,21 +238,14 @@ export function App() {
                     {showProblemList ? 'Hide problems' : 'Change problem'}
                   </Button>
                 )}
+                {state.problems.length > 0 && (
+                  <Button size="compact-xs" variant="subtle" onClick={pickSurpriseProblem}>
+                    Surprise me
+                  </Button>
+                )}
               </Group>
             )}
           </Group>
-
-          <ReadinessPanel dimensionSummary={state.dimensionSummary} onOpenGuide={openGuide} />
-          {tab === 'practice' && suggestion && (
-            <Group gap="xs">
-              <Text size="xs">
-                {`Practice ${suggestion.focus.name} (${suggestion.focus.averageScore.toFixed(1)}/4 across ${suggestion.focus.reviewedCount} problems)`}
-              </Text>
-              <Button size="compact-xs" variant="light" onClick={() => selectProblem(suggestion.problem.id)}>
-                Next: {suggestion.problem.title}
-              </Button>
-            </Group>
-          )}
 
           {tab === 'guides' && (
             <GuideView
@@ -267,6 +266,7 @@ export function App() {
                 <Paper withBorder p="sm">
                   <Stack gap="xs">
                     <SectionLabel>{`Problems (${filteredProblems.length} of ${state.problems.length})`}</SectionLabel>
+                    {promptSelector}
                     <TextInput
                       ref={searchInputRef}
                       aria-label="Search problems"
@@ -275,7 +275,7 @@ export function App() {
                       value={query}
                       onChange={(event) => setQuery(event.currentTarget.value)}
                     />
-                    <Group gap="xs" grow align="flex-start">
+                    <div className="practice-filters">
                       <Select
                         aria-label="Track filter"
                         size="xs"
@@ -328,7 +328,7 @@ export function App() {
                           { value: 'recent', label: 'Most recent' },
                         ]}
                       />
-                    </Group>
+                    </div>
                     {activeTrack && (
                       <Stack gap={2}>
                         <Text size="xs" c="dimmed">
@@ -342,6 +342,7 @@ export function App() {
                       </Stack>
                     )}
                     <ProblemList
+                      hideSummaries={ambiguous}
                       problems={filteredProblems}
                       recency={activeRecency}
                       canResetFilters={hasActiveFilters}
@@ -354,6 +355,7 @@ export function App() {
 
               {state.selected ? (
                 <ProblemView key={state.selected.id} state={state} problem={state.selected} onOpenGuide={openGuide}
+                  ambiguous={ambiguous} promptSelector={showProblemList ? null : promptSelector}
                   track={activeTrack?.problemIds.includes(state.selected.id) ? activeTrack : undefined} />
               ) : (
                 <Text c="dimmed" size="sm">
@@ -362,6 +364,22 @@ export function App() {
               )}
             </Stack>
           </div>
+          <Stack component="footer" gap="xs" className="practice-progress">
+            <Text size="xs" c="dimmed" aria-label="Readiness summary">
+              {`${levelLabel(state.targetLevel)} · Reviewed ${reviewedCount} / ${state.problems.length} · Passing (Hire+): ${passingCount}`}
+            </Text>
+            <ReadinessPanel dimensionSummary={state.dimensionSummary} onOpenGuide={openGuide} />
+            {tab === 'practice' && suggestion && (
+              <Group gap="xs">
+                <Text size="xs">
+                  {`Practice ${suggestion.focus.name} (${suggestion.focus.averageScore.toFixed(1)}/4 across ${suggestion.focus.reviewedCount} problems)`}
+                </Text>
+                <Button size="compact-xs" variant="light" onClick={() => selectProblem(suggestion.problem.id)}>
+                  Next: {suggestion.problem.title}
+                </Button>
+              </Group>
+            )}
+          </Stack>
         </Stack>
       </Box>
     </MantineProvider>
@@ -369,12 +387,14 @@ export function App() {
 }
 
 function ProblemList({
+  hideSummaries,
   problems,
   recency,
   canResetFilters,
   onResetFilters,
   onSelectProblem,
 }: {
+  hideSummaries: boolean;
   problems: ProblemItem[];
   recency: TrackRecency | null;
   canResetFilters: boolean;
@@ -410,7 +430,7 @@ function ProblemList({
               aria-current={problem.selected ? 'true' : undefined}
               variant="light"
               label={problem.title}
-              description={problem.summary}
+              description={hideSummaries ? undefined : problem.summary}
               onClick={() => onSelectProblem(problem.id)}
               rightSection={
                 <Group gap={4} wrap="nowrap">
@@ -457,12 +477,22 @@ function mantineTheme(theme: Theme) {
 }
 
 function variables(theme: Theme): CSSVariablesResolver {
+  const panel = luminance(theme.background);
+  const readable = (...options: string[]) => options.find((color) => {
+    const ink = luminance(color);
+    return (Math.max(panel, ink) + 0.05) / (Math.min(panel, ink) + 0.05) >= 4.5;
+  }) ?? theme.foreground;
+  const secondary = readable(theme.secondary, theme.dark ? '#a6abb5' : '#525866');
+  const action = readable(theme.accent, theme.dark ? '#83b5ff' : '#1759ae');
   const colors = {
+    '--practice-secondary': secondary,
+    '--practice-action': action,
+    '--practice-alert': readable(theme.dark ? '#ff998c' : '#b3261e'),
     '--mantine-color-body': theme.background,
     '--mantine-color-text': theme.foreground,
-    '--mantine-color-dimmed': theme.secondary,
+    '--mantine-color-dimmed': secondary,
     '--mantine-color-default-border': theme.border,
-    '--mantine-color-anchor': theme.accent,
+    '--mantine-color-anchor': action,
   };
   return () => ({ variables: {}, light: colors, dark: colors });
 }

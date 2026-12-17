@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -13,6 +13,7 @@ import {
 } from '@mantine/core';
 import { send } from './bridge';
 import { Html, SectionLabel } from './ProblemView';
+import { discussionQuestion, type ReviewGap } from './reviewGap';
 import type { CoachState } from './types';
 
 const EMPTY_COACH: CoachState = {
@@ -41,12 +42,12 @@ function quickPrompts(hasAttempt: boolean, targetLevel: string): QuickPrompt[] {
     {
       label: 'Deep-dive tradeoffs',
       prompt:
-        'Walk through the most important scaling, storage, caching, and reliability tradeoffs for this problem with concrete alternatives and why you would pick one.',
+        'Pick the most important design tradeoff here. Trace one request through two alternatives, including a failure. Which would you choose, what does it cost, and what would change your choice?',
     },
     hasAttempt
       ? {
           label: 'Critique & level up',
-          prompt: `Look at my current diagram and notes against the ${targetLevel} bar. What is working, what is the #1 bottleneck or missing technique, and how would you improve it?`,
+          prompt: `Review my diagram and notes against the ${targetLevel} bar. What should I keep? Show the biggest gap with a concrete example, what to change on my whiteboard, and how the same example plays out after the change.`,
         }
       : {
           label: `What ${targetLevel} looks like`,
@@ -56,6 +57,9 @@ function quickPrompts(hasAttempt: boolean, targetLevel: string): QuickPrompt[] {
 }
 
 export function CoachView({
+  gap,
+  draftRequested,
+  onDraftHandled,
   problemId,
   targetLevel,
   hasAttempt,
@@ -63,6 +67,9 @@ export function CoachView({
   feedbackRunning,
   coach = EMPTY_COACH,
 }: {
+  gap?: ReviewGap;
+  draftRequested: boolean;
+  onDraftHandled: () => void;
   problemId: string;
   targetLevel: string;
   hasAttempt: boolean;
@@ -71,6 +78,9 @@ export function CoachView({
   coach?: CoachState;
 }) {
   const [draft, setDraft] = useState('');
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const [focusDraft, setFocusDraft] = useState(false);
+  const pendingDraft = useRef<{ text: string; history: CoachState['messages'] } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [liveStatus, setLiveStatus] = useState(() => (coach.running ? 'Coach is thinking…' : ''));
   const coachMessages = coach.messages.filter((turn) => turn.mode !== 'clarify');
@@ -84,7 +94,36 @@ export function CoachView({
   const canClear = coach.messages.length > 0 && !coach.running;
   const assistantCount = coachMessages.filter((m) => m.role === 'assistant').length;
 
+  const suggestedQuestion = gap && !busy ? discussionQuestion(gap) : '';
+  const draftQuestion = () => {
+    setDraft((current) => current || suggestedQuestion);
+    setFocusDraft(true);
+  };
+
+  useLayoutEffect(() => {
+    if (draftRequested) {
+      if (suggestedQuestion) draftQuestion();
+      onDraftHandled();
+    } else if (focusDraft) {
+      composer.current?.focus({ preventScroll: true });
+      composer.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      setFocusDraft(false);
+    }
+  }, [draftRequested, suggestedQuestion, onDraftHandled, focusDraft]);
+
   useEffect(() => {
+    // History includes a question and reply only after a successful exchange.
+    if (!coach.running && pendingDraft.current) {
+      const { text, history } = pendingDraft.current;
+      const question = coachMessages.at(-2);
+      const changed = history.length !== coachMessages.length ||
+        history.some((turn, index) => turn.text !== coachMessages[index].text);
+      if (prevRunningRef.current || coach.error || changed) pendingDraft.current = null;
+      if (!coach.error && changed && question?.role === 'user' && question.text === text.trim()
+        && coachMessages.at(-1)?.role === 'assistant') {
+        setDraft((current) => current === text ? '' : current);
+      }
+    }
     if (coach.running) {
       setLiveStatus('Coach is thinking…');
     } else if (prevRunningRef.current && assistantCount > prevAssistantCountRef.current) {
@@ -94,7 +133,7 @@ export function CoachView({
     }
     prevRunningRef.current = coach.running;
     prevAssistantCountRef.current = assistantCount;
-  }, [coach.running, assistantCount]);
+  }, [coach.running, coach.error, coach.messages, assistantCount]);
 
   useEffect(() => {
     if (!canClear && confirmClear) {
@@ -119,12 +158,13 @@ export function CoachView({
     endRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'end' });
   }, [coachMessages.length]);
 
-  const submit = (message: string) => {
+  const submit = (shortcut?: string) => {
+    const message = shortcut ?? draft;
     const trimmed = message.trim();
     if (trimmed === '' || busy) {
       return;
     }
-    setDraft('');
+    pendingDraft.current = shortcut ? null : { text: draft, history: coachMessages };
     send({ type: 'askCoach', id: problemId, message: trimmed });
   };
 
@@ -150,6 +190,7 @@ export function CoachView({
             {canClear && !confirmClear && (
               <Button
                 ref={clearButtonRef}
+                className="practice-danger"
                 size="compact-xs"
                 variant="subtle"
                 color="red"
@@ -171,6 +212,7 @@ export function CoachView({
               <Group gap="xs">
                 <Button
                   size="compact-xs"
+                  className="practice-danger"
                   color="red"
                   onClick={() => {
                     setConfirmClear(false);
@@ -221,7 +263,7 @@ export function CoachView({
           {coachMessages.map((turn, index) => (
             <Paper key={`${index}:${turn.role}`} withBorder p="sm">
               <Stack gap={4}>
-                <Text size="xs" fw={700} c={turn.role === 'assistant' ? 'blue' : 'dimmed'}>
+                <Text size="xs" fw={700} c={turn.role === 'assistant' ? 'var(--practice-action)' : 'dimmed'}>
                   {turn.role === 'assistant' ? 'Coach' : 'You'}
                 </Text>
                 {turn.role === 'assistant' && turn.html !== '' ? (
@@ -239,10 +281,28 @@ export function CoachView({
       )}
 
       <Stack gap="xs">
+        {gap && (
+          <Stack gap={4} className="review-focus">
+            <Text fw={600}>Latest review: {gap.dimension}</Text>
+            {draft.startsWith(suggestedQuestion) ? (
+              <Text size="xs" c="dimmed">Edit the question below or send it as written. Coach won’t grade it.</Text>
+            ) : (
+              <Text className="review-copy" dir="auto">{gap.text}</Text>
+            )}
+            {!draft && (
+              <Button size="xs" variant="light" w="fit-content" onClick={draftQuestion}>
+                Draft a question
+              </Button>
+            )}
+          </Stack>
+        )}
         <Textarea
+          ref={composer}
+          className="coach-question"
           aria-label="Ask the system design coach"
           size="xs"
-          rows={3}
+          rows={draft.length > 120 ? 7 : 3}
+          maxLength={4000}
           placeholder="Ask about a technique, pattern, scaling bottleneck, or tradeoff (e.g. 'Why use CDC/outbox here instead of dual writes?')…"
           description="⌘/Ctrl+Enter to send"
           value={draft}
@@ -251,7 +311,7 @@ export function CoachView({
           onKeyDown={(event) => {
             if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
               event.preventDefault();
-              submit(draft);
+              submit();
             }
           }}
         />
@@ -265,7 +325,7 @@ export function CoachView({
               </Button>
             </>
           ) : (
-            <Button size="xs" disabled={busy || draft.trim() === ''} onClick={() => submit(draft)}>
+            <Button size="xs" disabled={busy || draft.trim() === ''} onClick={() => submit()}>
               Ask Coach
             </Button>
           )}

@@ -205,7 +205,7 @@ public final class DesignSession {
                 DesignWorkspace.ReviewInput input = workspace.reviewInput(attempt);
                 notes = input.notes();
                 diagramSummary = DiagramSummary.summarize(input.diagram());
-                feedbackSummary = latestFeedbackSummary(attempt);
+                feedbackSummary = latestFeedbackSummary(attempt, normalizedLevel);
             } catch (IOException | IllegalArgumentException ignored) {
                 // Missing or deleted attempt falls back to problem-only coaching context.
             }
@@ -334,9 +334,9 @@ public final class DesignSession {
         return turns;
     }
 
-    private String latestFeedbackSummary(Attempt attempt) throws IOException {
+    private String latestFeedbackSummary(Attempt attempt, String level) throws IOException {
         for (InterviewFeedback.Stored stored : workspace.feedbackHistory(attempt, InterviewFeedback.Stored::fromJson)) {
-            if (stored.feedback().parsed()) {
+            if (stored.feedback().parsed() && DesignCatalog.normalizeLevel(stored.level()).equals(level)) {
                 return stored.feedback().verdict() + ": " + stored.feedback().summary();
             }
         }

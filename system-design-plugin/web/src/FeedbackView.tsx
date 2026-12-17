@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Alert, Badge, Button, Code, Group, List, Paper, Select, Stack, Table, Text, Textarea } from '@mantine/core';
 import { send } from './bridge';
 import { SectionLabel } from './ProblemView';
+import { levelLabel } from './practiceLevels';
+import { GAP_PREFIX, priorityGap } from './reviewGap';
 import type { Attempt, DimensionSummary, Feedback } from './types';
 
 const VERDICT_COLORS: Record<string, string> = {
@@ -48,6 +50,7 @@ export function FeedbackView({
   reviews,
   dimensionSummary = [],
   onOpenGuide,
+  onDiscuss,
 }: {
   attemptId: string;
   attempts?: Attempt[];
@@ -57,6 +60,7 @@ export function FeedbackView({
   reviews: Feedback[];
   dimensionSummary?: DimensionSummary[];
   onOpenGuide?: (guideId: string) => void;
+  onDiscuss?: () => void;
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [followUpDraft, setFollowUpDraft] = useState('');
@@ -71,6 +75,10 @@ export function FeedbackView({
     .reverse().find((a) => a.latest?.level === level);
   const formattedDate = formatTimestamp(feedback.createdAt);
   const canProbe = index === 0 && attemptId !== '' && feedback.parsed && feedback.followUpQuestions.length > 0;
+  const gap = priorityGap(feedback);
+  const steps = feedback.nextSteps?.filter((step) => step.trim()) ?? [];
+  const passing = ['Hire', 'Strong hire'].includes(feedback.verdict);
+  const hasFocus = Boolean(gap || steps.length);
 
   return (
     <Paper withBorder p="sm">
@@ -80,7 +88,7 @@ export function FeedbackView({
             <SectionLabel>Interviewer feedback</SectionLabel>
             {feedback.level !== '' && (
               <Badge size="xs" variant="outline">
-                {feedback.level}
+                {levelLabel(feedback.level)}
               </Badge>
             )}
             {feedback.round === 'follow-up' && (
@@ -118,6 +126,64 @@ export function FeedbackView({
             Viewing an earlier review of this attempt.
           </Text>
         )}
+        {feedback.parsed && <Verdict feedback={feedback} previous={previous} />}
+        {canProbe && level !== targetLevel && (
+          <Text size="xs">
+            Switch to {levelLabel(level)} to continue this interview, or request a new review at {levelLabel(targetLevel)}.
+          </Text>
+        )}
+        <div className="review-actions">
+          {hasFocus && feedback.parsed && (
+            <Stack gap="xs" className="review-focus">
+              {gap && (
+                <Stack gap={4}>
+                  <Text fw={600}>{gap.severity}: {gap.dimension}</Text>
+                  <Text className="review-copy" dir="auto">{gap.text}</Text>
+                </Stack>
+              )}
+              {steps.length > 0 && (
+                <Stack gap={4}>
+                  <SectionLabel>{passing ? 'Stretch goal' : 'Next step'}</SectionLabel>
+                  <Text className="review-copy" dir="auto">{steps[0]}</Text>
+                </Stack>
+              )}
+              {index === 0 && gap && onDiscuss && (
+                <Button size="xs" variant="default" w="fit-content" onClick={onDiscuss}>
+                  Discuss in Coach
+                </Button>
+              )}
+            </Stack>
+          )}
+          {canProbe && level === targetLevel && (
+            <Stack gap="xs">
+              <SectionLabel>Interactive follow-up round</SectionLabel>
+              <Text className="review-copy" dir="auto">{feedback.followUpQuestions[0]}</Text>
+              <Textarea
+                aria-label="Follow-up answers"
+                size="xs"
+                rows={3}
+                placeholder="Defend your choice. The next question will build on your answer."
+                maxLength={40000}
+                value={followUpDraft}
+                disabled={running}
+                onChange={(event) => setFollowUpDraft(event.currentTarget.value)}
+              />
+              <Group gap="xs">
+                <Button
+                  size="xs"
+                  variant="light"
+                  disabled={running || followUpDraft.trim() === ''}
+                  onClick={() => send({ type: 'submitFollowUp', id: attemptId, answers: followUpDraft, trackId })}
+                >
+                  Submit follow-up answers
+                </Button>
+              </Group>
+            </Stack>
+          )}
+        </div>
+        {feedback.parsed && steps.length > 1 && (
+          <Bullets label={passing ? 'More stretch goals' : 'More next steps'} items={steps.slice(1)} />
+        )}
         {feedback.followUpAnswers !== '' && (
           <Stack gap={4}>
             <SectionLabel>Candidate follow-up answers</SectionLabel>
@@ -144,35 +210,6 @@ export function FeedbackView({
         ) : (
           <Raw raw={feedback.raw} />
         )}
-        {canProbe && level !== targetLevel && (
-          <Text size="xs">Switch to {level} to continue this interview, or request a new review at {targetLevel}.</Text>
-        )}
-        {canProbe && level === targetLevel && (
-          <Stack gap="xs">
-            <SectionLabel>Interactive follow-up round</SectionLabel>
-            <Text size="sm">{feedback.followUpQuestions[0]}</Text>
-            <Textarea
-              aria-label="Follow-up answers"
-              size="xs"
-              rows={3}
-              placeholder="Defend your choice. The next question will build on your answer."
-              maxLength={40000}
-              value={followUpDraft}
-              disabled={running}
-              onChange={(event) => setFollowUpDraft(event.currentTarget.value)}
-            />
-            <Group gap="xs">
-              <Button
-                size="xs"
-                variant="light"
-                disabled={running || followUpDraft.trim() === ''}
-                onClick={() => send({ type: 'submitFollowUp', id: attemptId, answers: followUpDraft, trackId })}
-              >
-                Submit follow-up answers
-              </Button>
-            </Group>
-          </Stack>
-        )}
       </Stack>
     </Paper>
   );
@@ -197,6 +234,24 @@ function AttemptComparison({ feedback, label, baseline }: {
   );
 }
 
+function Verdict({ feedback, previous }: { feedback: Feedback; previous?: Feedback }) {
+  return (
+    <Stack gap={4}>
+      <Group gap="xs" align="center">
+        <Badge size="lg" variant="light" color={VERDICT_COLORS[feedback.verdict] ?? 'gray'}>
+          {feedback.verdict}
+        </Badge>
+        {previous?.verdict && feedback.verdict && previous.verdict !== feedback.verdict && (
+          <Text size="xs" c="dimmed" aria-label="Verdict progression">
+            {`${previous.verdict} → ${feedback.verdict}`}
+          </Text>
+        )}
+      </Group>
+      <Text className="review-copy" dir="auto">{feedback.summary}</Text>
+    </Stack>
+  );
+}
+
 function Structured({
   feedback,
   previous,
@@ -210,29 +265,8 @@ function Structured({
 }) {
   const guideByDimension = new Map(dimensionSummary.map((item) => [item.name, item.guideId]));
   const previousScores = new Map(previous?.dimensions.map((item) => [item.name, item.score]) ?? []);
-  const showVerdictProgression =
-    previous !== undefined &&
-    previous.verdict !== '' &&
-    feedback.verdict !== '' &&
-    previous.verdict !== feedback.verdict;
-
   return (
     <Stack gap="sm">
-      <Group gap="xs" align="center">
-        <Badge size="lg" color={VERDICT_COLORS[feedback.verdict] ?? 'gray'}>
-          {feedback.verdict}
-        </Badge>
-        {showVerdictProgression && (
-          <Text size="xs" c="dimmed" aria-label="Verdict progression">
-            {`${previous.verdict} → ${feedback.verdict}`}
-          </Text>
-        )}
-      </Group>
-      <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
-        {feedback.summary}
-      </Text>
-      <Bullets label={['Hire', 'Strong hire'].includes(feedback.verdict) ? 'Stretch goals' : 'Path to Hire'}
-        items={feedback.nextSteps?.slice(0, 3) ?? []} />
       <Table withTableBorder verticalSpacing={6} fz="sm">
         <Table.Thead>
           <Table.Tr>
@@ -263,7 +297,8 @@ function Structured({
                       </Badge>
                     )}
                     {dimension.score <= 2 && onOpenGuide && guideId !== '' && (
-                      <Button size="compact-xs" variant="subtle" onClick={() => onOpenGuide(guideId)}>
+                      <Button size="compact-xs" variant="subtle" aria-label={`Study guide: ${dimension.name}`}
+                        onClick={() => onOpenGuide(guideId)}>
                         Study guide
                       </Button>
                     )}
@@ -287,13 +322,13 @@ function Items({ items, prefix }: { items: string[]; prefix: string }) {
   return (
     <>
       {items.map((item, index) => {
-        const tag = prefix === '−' && /^(Blocker|Important|Optional):\s*/i.exec(item);
+        const tag = prefix === '−' && GAP_PREFIX.exec(item.trim());
         return (
           <Text key={index} size="sm">
             {tag ? (
-              <Badge size="xs" color={tag[1].toLowerCase() === 'blocker' ? 'red' :
+              <Badge size="xs" variant="light" color={tag[1].toLowerCase() === 'blocker' ? 'red' :
                 tag[1].toLowerCase() === 'important' ? 'orange' : 'gray'}>{tag[1]}</Badge>
-            ) : prefix} {tag ? item.slice(tag[0].length) : item}
+            ) : prefix} {tag ? item.trim().slice(tag[0].length) : item}
           </Text>
         );
       })}

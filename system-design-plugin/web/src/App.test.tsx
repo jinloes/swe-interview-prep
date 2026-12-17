@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App, rootFontSizePx } from './App';
 import { render as renderBridge } from './bridge';
 import { formatClock, phaseForElapsedSeconds } from './InterviewTimer';
-import { selfCheckItemsForLevel } from './ProblemView';
+import { selfCheckItemsForLevel } from './practiceLevels';
 import type { PageState } from './types';
 
 function makeState(overrides: Partial<PageState> = {}): PageState {
@@ -41,7 +41,7 @@ function makeState(overrides: Partial<PageState> = {}): PageState {
       fontFamily: 'sans-serif',
       fontSize: 13,
     },
-    levels: ['Mid-Level', 'Senior', 'Staff+'],
+    levels: ['Mid-Level', 'Senior', 'Staff+', 'Senior Staff'],
     targetLevel: 'Senior',
     tracks: [
       {
@@ -190,12 +190,27 @@ describe('App and InterviewTimer', () => {
     renderDom(<App />);
     act(() => renderBridge(makeState()));
 
-    await user.click(screen.getByRole('button', { name: 'Rename' }));
+    const rename = screen.getByRole('button', { name: 'Rename' });
+    const coach = screen.getByRole('tab', { name: 'Coach' });
+    expect(coach.compareDocumentPosition(rename) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(rename);
+    expect(screen.getByLabelText('Attempt name')).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(rename).toHaveFocus();
+    await user.click(rename);
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(rename).toHaveFocus();
+    await user.click(rename);
     const nameInput = screen.getByLabelText('Attempt name');
     await user.type(nameInput, 'Redis + Counter');
     await user.click(screen.getByRole('button', { name: 'Save name' }));
     expect(sent).toContainEqual({ type: 'renameAttempt', id: 'url-shortener-a1', label: 'Redis + Counter' });
 
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('button', { name: 'Keep attempt' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus();
+    expect(sent).not.toContainEqual(expect.objectContaining({ type: 'deleteAttempt' }));
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     await user.click(screen.getByRole('button', { name: 'Confirm delete' }));
     expect(sent).toContainEqual({ type: 'deleteAttempt', id: 'url-shortener-a1' });
@@ -339,7 +354,7 @@ describe('App and InterviewTimer', () => {
     expect(selfCheckItemsForLevel('Senior')).toHaveLength(5);
     expect(selfCheckItemsForLevel('Staff+')).toHaveLength(5);
     expect(selfCheckItemsForLevel('Mid-Level')[4]).not.toEqual(selfCheckItemsForLevel('Senior')[4]);
-    expect(selfCheckItemsForLevel('Staff+')[4]).toContain('multi-region');
+    expect(selfCheckItemsForLevel('Staff+').join(' ')).not.toMatch(/migration|multi-region/);
 
     const user = userEvent.setup();
     renderDom(<App />);
@@ -398,7 +413,10 @@ describe('App and InterviewTimer', () => {
 
     expect(screen.getByText('Pre-review self-check (1/5)')).toBeInTheDocument();
     expect(screen.getByLabelText(/Scoped top 3–4/i)).toBeChecked();
-    expect(screen.getByLabelText(/blast-radius isolation/i)).not.toBeChecked();
+    expect(screen.getByLabelText(/key ambiguity/i)).not.toBeChecked();
+    expect(screen.getByLabelText(/ownership boundaries/i)).not.toBeChecked();
+    expect(screen.getByLabelText(/simplest viable design against an alternative/i)).not.toBeChecked();
+    expect(screen.getByLabelText(/limit impact and recover/i)).not.toBeChecked();
 
     await user.click(screen.getByRole('button', { name: 'Scaling Reads, Writes & Hot Keys' }));
     expect(screen.getByRole('heading', { name: 'Scaling Reads, Writes & Hot Keys' })).toBeInTheDocument();

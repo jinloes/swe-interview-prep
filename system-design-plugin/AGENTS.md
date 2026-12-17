@@ -36,6 +36,12 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
   follow-up submission) fenced same-attempt, same-level questions and answers.
   Never interpolate page-supplied track text. Do not add files, paths,
   project contents, or environment data to the prompt.
+- Keep worked design decisions and interview answers in Coach mode only.
+  Clarify scopes requirements without prescribing an architecture.
+- Keep `Staff+` as the persisted and bridge ID for **Staff**. Never reuse it
+  for **Senior Staff**, which has its own ID, scores and probe history.
+  Keep both `StaffCalibration` rubrics aligned with `DesignCatalog.DIMENSIONS`
+  and `practiceLevels.ts` self-checks. Company tracks do not change the bar.
 - Feedback runs only on an explicit user click. Never trigger it automatically.
 - Never store credentials. Authentication belongs to the user's CLI.
 - Use the Copilot Java SDK only for `CopilotInterviewer.listModels`, always with
@@ -48,9 +54,18 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
 - Pages load nothing from the network. Bundle every asset, and keep
   `WebAssetHandler` cancelling every off-origin request.
 - Never serialize a problem's expectations into `PageState`.
-- Render model output as plain text. Only `MarkdownHtml` output may be inserted
-  as HTML.
+- In ambiguous mode, keep picker summaries, earlier clarifications and
+  question ideas out of the opening. Use `promptHtml` until explicit reveal.
+  Expanding suggestions must not send a request or replace a typed question.
+- Keep **Discuss in Coach** draft-only. Never send automatically, replace
+  a learner draft, or use a stale, historical or different-level review.
+- Only `MarkdownHtml` output may be inserted as HTML. Keep Coach and Clarify
+  quote text and table cells on the escaped inline rendering path. Render
+  other model output as plain text.
 - Keep `web/src/types.ts` in sync with `PageState` and `PageEvent`.
+- Keep tool-window-only styling in `web/src/practice.css`, not in the
+  shared editor stylesheet. Derive the clock ruler from `InterviewTimer`'s
+  phase boundaries; keep phase text and announcements available without color.
 
 ## Build, Test, and Coverage
 

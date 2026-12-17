@@ -1,9 +1,9 @@
-import { act, render as renderDom, screen } from '@testing-library/react';
+import { act, fireEvent, render as renderDom, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { render as renderBridge } from './bridge';
-import type { PageState } from './types';
+import type { CoachTurn, PageState } from './types';
 
 function makeCoachState(overrides: Partial<PageState> = {}): PageState {
   return {
@@ -17,7 +17,7 @@ function makeCoachState(overrides: Partial<PageState> = {}): PageState {
       fontFamily: 'sans-serif',
       fontSize: 13,
     },
-    levels: ['Mid-Level', 'Senior', 'Staff+'],
+    levels: ['Mid-Level', 'Senior', 'Staff+', 'Senior Staff'],
     targetLevel: 'Senior',
     tracks: [],
     guides: [],
@@ -67,6 +67,135 @@ describe('System Design Coach tab', () => {
     Element.prototype.scrollIntoView = vi.fn();
     window.designSend = vi.fn((raw: string) => {
       sent.push(JSON.parse(raw));
+    });
+  });
+
+  describe('Interview opening', () => {
+    it('only sends on explicit input and recognizes repeated questions at the shared history limit', async () => {
+      const user = userEvent.setup();
+      const pair: CoachTurn[] = [
+        { role: 'user', mode: 'clarify', text: 'Retention?', html: '' },
+        { role: 'assistant', mode: 'clarify', text: '30 days', html: '' },
+      ];
+      const coaching: CoachTurn[] = [
+        { role: 'user', mode: 'coach', text: 'Review', html: '' },
+        { role: 'assistant', mode: 'coach', text: 'Coach only', html: '' },
+      ];
+      const update = (messages: CoachTurn[]) => act(() => renderBridge(makeCoachState({
+        coach: { running: false, messages, error: '' },
+      })));
+      renderDom(<App />);
+      const middle = Array(9).fill(coaching).flat();
+      update([...pair, ...middle]);
+      await user.click(screen.getByText('Ambiguous prompt'));
+      const input = screen.getByLabelText('Ask a clarifying question');
+      expect(input).toHaveAttribute('maxlength', '4000');
+      await user.type(input, 'Retention?{Enter}');
+      fireEvent.keyDown(input, { key: 'Enter', ctrlKey: true, isComposing: true });
+      expect(sent).toEqual([]);
+      fireEvent.keyDown(input, { key: 'Enter', metaKey: true });
+      expect(sent).toEqual([{ type: 'askClarify', id: 'url-shortener', message: 'Retention?' }]);
+      update([...pair, ...middle]);
+      expect(input).toHaveValue('Retention?\n');
+      update([...middle, ...pair]);
+      expect(input).toHaveValue('');
+      expect(screen.getByText('30 days')).toBeVisible();
+      await user.click(screen.getByText('Full prompt'));
+      await user.click(screen.getByText('Ambiguous prompt'));
+      expect(screen.queryByText('30 days')).toBeNull();
+      expect(sent).toHaveLength(1);
+    });
+
+    it('chooses the short prompt before selection and keeps it when opening another problem', async () => {
+      const user = userEvent.setup();
+      const state = makeCoachState();
+      const selected = { ...state.selected!, statementHtml: '<p>Full requirements</p>' };
+      renderDom(<App />);
+      act(() => renderBridge({ ...state, selected: null }));
+      expect(screen.getByText(state.problems[0].summary)).toBeVisible();
+      await user.click(screen.getByText('Ambiguous prompt'));
+      expect(screen.queryByText(state.problems[0].summary)).toBeNull();
+      expect(sent).toEqual([]);
+      await user.click(screen.getByRole('button', { name: 'Surprise me' }));
+      expect(sent).toEqual([{ type: 'selectProblem', id: selected.id }]);
+      act(() => renderBridge({ ...state, selected }));
+      expect(screen.getByText('Design a short-link service.')).toBeVisible();
+      expect(screen.queryByText('Full requirements')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Scale & traffic' })).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Reveal requirements & scale' }));
+      expect(screen.getByText('Full requirements')).toBeVisible();
+      expect(document.activeElement).toHaveTextContent('Full requirements');
+      act(() => renderBridge({ ...state, selected: { ...selected, id: 'next-problem' } }));
+      expect(screen.queryByText('Full requirements')).toBeNull();
+      expect(screen.getByLabelText('Ask a clarifying question')).toBeVisible();
+      expect(sent).toHaveLength(1);
+    });
+
+    it('keeps saved answers tucked away and preserves the question through cancellation and retry', async () => {
+      const user = userEvent.setup();
+      const state = makeCoachState();
+      const messages = [
+        { role: 'user', text: 'Old question', html: '', mode: 'clarify' },
+        { role: 'assistant', text: 'Old answer', html: '', mode: 'clarify' },
+      ] as const;
+      const update = (running: boolean, error = '') => act(() => renderBridge({
+        ...state, coach: { running, error, messages: [...messages] },
+      }));
+      renderDom(<App />);
+      update(false);
+      await user.click(screen.getByText('Ambiguous prompt'));
+      const input = screen.getByLabelText('Ask a clarifying question');
+      expect(screen.queryByText('Old answer')).toBeNull();
+      await user.type(input, 'Who creates links?');
+      await user.click(screen.getByRole('button', { name: 'Question ideas' }));
+      expect(sent).toEqual([]);
+      await user.click(screen.getByRole('button', { name: 'Functional scope' }));
+      update(true);
+      expect(input).toBeDisabled();
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
+      update(false);
+      expect(input).toHaveValue('Who creates links?');
+      await user.click(input);
+      await user.keyboard('{Control>}{Enter}{/Control}');
+      update(true);
+      update(false, 'Timed out');
+      expect(screen.getByRole('alert')).toHaveTextContent('Timed out');
+      expect(input).toHaveValue('Who creates links?');
+      await user.click(screen.getByRole('button', { name: 'Ask interviewer' }));
+      update(false);
+      update(true);
+      act(() => renderBridge({ ...state, coach: { running: false, error: '', messages: [
+        ...messages,
+        { role: 'user', text: 'Who creates links?', html: '', mode: 'clarify' },
+        { role: 'assistant', text: 'Registered users', html: '', mode: 'clarify' },
+      ] } }));
+      expect(input).toHaveValue('');
+      expect(screen.getByText('Registered users')).toBeVisible();
+      expect(screen.queryByText('Old answer')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Earlier answers (1)' }));
+      expect(screen.getByText('Old answer')).toBeVisible();
+      expect(sent.slice(1)).toEqual([
+        { type: 'cancelCoach' },
+        { type: 'askClarify', id: 'url-shortener', message: 'Who creates links?' },
+        { type: 'askClarify', id: 'url-shortener', message: 'Who creates links?' },
+      ]);
+    });
+  });
+
+  it('asks for a worked tradeoff and a level-specific before/after critique', async () => {
+    const user = userEvent.setup();
+    renderDom(<App />);
+    act(() => renderBridge(makeCoachState()));
+    await user.click(screen.getByRole('tab', { name: 'Coach' }));
+    await user.click(screen.getByRole('button', { name: 'Deep-dive tradeoffs' }));
+    expect(sent.at(-1)).toMatchObject({
+      type: 'askCoach',
+      message: expect.stringContaining('one request through two alternatives, including a failure'),
+    });
+    await user.click(screen.getByRole('button', { name: 'Critique & level up' }));
+    expect(sent.at(-1)).toMatchObject({
+      type: 'askCoach',
+      message: expect.stringMatching(/Senior.*whiteboard.*same example.*after the change/),
     });
   });
 
@@ -141,6 +270,7 @@ describe('System Design Coach tab', () => {
     // Clarifying questions live directly on the Problem tab (and auto-open in Ambiguous prompt mode).
     await user.click(screen.getByRole('tab', { name: 'Problem' }));
     await user.click(screen.getByText('Ambiguous prompt'));
+    await user.click(screen.getByRole('button', { name: 'Question ideas' }));
     await user.click(screen.getByRole('button', { name: 'Scale & traffic' }));
     expect(sent).toContainEqual(
       expect.objectContaining({

@@ -182,6 +182,20 @@ class DesignSessionTest {
         var staff = session.view(false, ZoneOffset.UTC);
         assertThat(staff.verdicts()).containsEntry("url-shortener", "Lean no hire");
         assertThat(staff.dimensionSummary()).allSatisfy(item -> assertThat(item.averageScore()).isEqualTo(2));
+        session.selectLevel("Senior Staff");
+        assertThat(session.view(false, ZoneOffset.UTC).verdicts()).isEmpty();
+        assertThat(session.prepareCoach("url-shortener", "Senior Staff", "What needs work?").prompt())
+                .doesNotContain("Latest interviewer feedback");
+        clock.incrementAndGet();
+        session.recordCompletedReview(session.preparePrompt(attempt, "Senior Staff", ""),
+                parsedFeedback("Lean hire", 3, List.of("How do clients upgrade?")), "model");
+        assertThat(session.view(false, ZoneOffset.UTC).verdicts()).containsEntry("url-shortener", "Lean hire");
+        assertThat(session.preparePrompt(attempt, "Senior Staff", "Version the API.").prompt())
+                .contains("How do clients upgrade?").doesNotContain("Region failure?");
+        session.selectLevel("Staff+");
+        assertThat(session.view(false, ZoneOffset.UTC).verdicts()).containsEntry("url-shortener", "Lean no hire");
+        assertThat(session.prepareCoach("url-shortener", "Staff+", "What needs work?").prompt())
+                .contains("Lean no hire: Structured review").doesNotContain("Lean hire: Structured review");
         session.selectLevel("Mid-Level");
         assertThat(session.view(false, ZoneOffset.UTC).verdicts()).isEmpty();
     }
@@ -254,7 +268,7 @@ class DesignSessionTest {
         session.selectProblem("url-shortener");
         DesignSession.PreparedCoach beforeAttempt =
                 session.prepareCoach("url-shortener", "Staff+", "What patterns matter here?");
-        assertThat(beforeAttempt.prompt()).contains("Staff+", "What patterns matter here?");
+        assertThat(beforeAttempt.prompt()).contains("`Staff` interview", "What patterns matter here?");
         DesignSession.PreparedCoach clarify = session.prepareCoach(
                 "url-shortener", "Senior", com.jinloes.system_design_plugin.interview.CoachPrompt.Mode.CLARIFY,
                 "Are custom aliases in scope?");

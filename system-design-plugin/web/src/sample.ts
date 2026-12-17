@@ -43,7 +43,7 @@ export function renderSample(): void {
       fontFamily: '"Inter", system-ui, sans-serif',
       fontSize: 13,
     },
-    levels: ['Mid-Level', 'Senior', 'Staff+'],
+    levels: ['Mid-Level', 'Senior', 'Staff+', 'Senior Staff'],
     targetLevel: 'Senior',
     tracks: [
       {

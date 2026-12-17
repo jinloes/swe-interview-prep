@@ -50,7 +50,9 @@ class DesignCatalogTest {
     void exposesTheFixedRubricLevelsAndNotesTemplate() {
         assertThat(DesignCatalog.DIMENSIONS).hasSize(7).doesNotHaveDuplicates();
         assertThat(DesignCatalog.VERDICTS).hasSize(5).doesNotHaveDuplicates();
-        assertThat(DesignCatalog.LEVELS).containsExactly("Mid-Level", "Senior", "Staff+");
+        assertThat(DesignCatalog.LEVELS).containsExactly("Mid-Level", "Senior", "Staff+", "Senior Staff");
+        assertThat(DesignCatalog.LEVELS.stream().map(DesignCatalog::levelLabel))
+                .containsExactly("Mid-Level", "Senior", "Staff", "Senior Staff");
         assertThat(DesignCatalog.normalizeLevel("Staff+")).isEqualTo("Staff+");
         assertThat(DesignCatalog.normalizeLevel(null)).isEqualTo("Senior");
         assertThat(DesignCatalog.normalizeLevel("Principal")).isEqualTo("Senior");

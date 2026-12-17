@@ -25,8 +25,10 @@ import java.util.stream.Collectors;
 public final class DesignCatalog {
     public static final List<String> DIFFICULTIES = List.of("Easy", "Medium", "Hard");
 
-    /** Candidate target levels used to calibrate expectations and rubric strictness. */
-    public static final List<String> LEVELS = List.of("Mid-Level", "Senior", "Staff+");
+    /** Stable IDs used by saved reviews, readiness and page events. */
+    public static final String STAFF = "Staff+";
+    public static final String SENIOR_STAFF = "Senior Staff";
+    public static final List<String> LEVELS = List.of("Mid-Level", "Senior", STAFF, SENIOR_STAFF);
     public static final String DEFAULT_LEVEL = "Senior";
 
     /** The rubric dimensions, in the order feedback reports them. */
@@ -86,6 +88,10 @@ public final class DesignCatalog {
     /** Returns {@code level} when supported, otherwise {@link #DEFAULT_LEVEL}. */
     public static String normalizeLevel(String level) {
         return level != null && LEVELS.contains(level) ? level : DEFAULT_LEVEL;
+    }
+
+    public static String levelLabel(String level) {
+        return STAFF.equals(level) ? "Staff" : normalizeLevel(level);
     }
 
     /** The starting content of a new attempt's {@code notes.md}. */
