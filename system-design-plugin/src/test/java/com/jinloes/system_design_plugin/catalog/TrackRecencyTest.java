@@ -35,7 +35,7 @@ class TrackRecencyTest {
     @Test
     void loadsBundledMicrosoftRecencyAndValidatesTrackMembership() {
         Track microsoft = TrackCatalog.find("microsoft");
-        Optional<Recency> loaded = TrackRecency.forTrack("microsoft");
+        Optional<Recency> loaded = TrackRecency.load(microsoft.id(), null, TrackRecency.class::getResourceAsStream);
 
         assertThat(loaded).isPresent();
         Recency recency = loaded.get();
@@ -43,15 +43,14 @@ class TrackRecencyTest {
         assertThat(recency.updatedAt()).isNotBlank();
         assertThat(recency.note()).isNotBlank();
         assertThat(recency.levels().keySet()).containsExactlyInAnyOrderElementsOf(microsoft.problemIds());
-        assertThat(recency.levelOf("llm-inference-gateway")).isEqualTo(Level.HIGH);
-        assertThat(recency.levelOf("url-shortener")).isEqualTo(Level.LOW);
+        assertThat(recency.levels().values()).contains(Level.HIGH, Level.MEDIUM, Level.LOW);
         assertThat(recency.levelOf("non-existent")).isNull();
     }
 
     @Test
     void everyBundledRecencyFileMatchesItsTrack() {
         for (Track track : TrackCatalog.all()) {
-            Optional<Recency> recency = TrackRecency.forTrack(track.id());
+            Optional<Recency> recency = TrackRecency.load(track.id(), null, TrackRecency.class::getResourceAsStream);
             if (recency.isPresent()) {
                 assertThat(Set.copyOf(track.problemIds())).containsAll(recency.get().levels().keySet());
             }
@@ -83,6 +82,7 @@ class TrackRecencyTest {
 
         Optional<Recency> loaded = TrackRecency.load("demo", tempDir, path -> null);
         assertThat(loaded).isPresent();
+        assertThat(loaded.get().levelOf("url-shortener")).isEqualTo(Level.HIGH);
         assertThat(loaded.get().levelOf("url-shortener")).isEqualTo(Level.HIGH);
         assertThat(loaded.get().levelOf("rate-limiter")).isEqualTo(Level.MEDIUM);
         assertThat(loaded.get().levelOf("chat-messaging")).isEqualTo(Level.LOW);

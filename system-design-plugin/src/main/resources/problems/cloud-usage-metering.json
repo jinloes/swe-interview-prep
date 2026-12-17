@@ -1,0 +1,20 @@
+{
+  "id": "cloud-usage-metering",
+  "title": "Cloud Usage Metering and Billing",
+  "difficulty": "Hard",
+  "summary": "Turn delayed regional usage records into a timely cost dashboard and an auditable monthly bill.",
+  "statement": "Design a metering platform for a cloud analytics service. Customers want to see spending during a large data import and later explain why an invoice differs from the estimate they saw that day.\n\n## Requirements\n- Collect compute seconds and bytes scanned from regional workers. A job can span midnight, fail over or be retried.\n- Show hourly costs by subscription and resource. Apply the contracted price in effect when usage occurred, including mid-month rate changes.\n- Close monthly invoices, support disputes down to individual usage records and correct late mistakes without rewriting an issued invoice. Collecting payment is out of scope.\n\n## Scale and constraints\n- Ingest 2 million records per second at peak from 30 regions. Records may arrive twice or up to 48 hours late.\n- Reflect 99% of received usage in estimates within five minutes. Publish invoices within 24 hours of month end and retain supporting records for seven years.",
+  "hints": [
+    "Can the first invoice possibly contain all valid usage given the two deadlines?",
+    "Distinguish a retransmitted measurement from two real periods of compute for a retried job.",
+    "Trace a corrected record across a price boundary after the month has closed. What needs to remain reproducible?"
+  ],
+  "expectations": [
+    "Defines billable units and stable measurement identities that separate duplicate delivery from legitimate retries.",
+    "Partitions ingestion and aggregation for skewed subscriptions, with a capacity estimate and a plan for regional backlog.",
+    "Uses usage time, explicit interval boundaries and versioned rates with deterministic monetary precision.",
+    "Separates provisional aggregates from immutable invoice inputs and identifies the cutoff used for each bill.",
+    "Posts traceable adjustments for late or corrected records and prevents replay from applying them twice.",
+    "Reconciles producer totals with billed usage and provides tenant-scoped audit retrieval without keeping seven years of data in the serving tier."
+  ]
+}

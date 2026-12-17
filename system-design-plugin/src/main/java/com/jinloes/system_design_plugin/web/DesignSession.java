@@ -31,6 +31,7 @@ import java.util.function.Consumer;
 public final class DesignSession {
     private final DesignWorkspace workspace;
     private final DesignProgress progress;
+    private final LevelReadiness readiness = new LevelReadiness();
     private volatile String selectedProblem = "";
     private volatile String error = "";
     private volatile String coachError = "";
@@ -154,14 +155,20 @@ public final class DesignSession {
 
     public PreparedReview preparePrompt(Attempt attempt, String targetLevel, String followUpAnswers)
             throws IOException {
+        return preparePrompt(attempt, targetLevel, followUpAnswers, "");
+    }
+
+    public PreparedReview preparePrompt(Attempt attempt, String targetLevel, String followUpAnswers, String trackId)
+            throws IOException {
         Attempt stored = workspace.read(attempt.id());
         Problem problem = DesignCatalog.find(stored.problemId());
         String normalizedLevel = DesignCatalog.normalizeLevel(targetLevel);
         DesignWorkspace.ReviewInput input = workspace.reviewInput(stored);
         String summary = DiagramSummary.summarize(input.diagram());
         String answers = followUpAnswers == null ? "" : followUpAnswers;
-        List<String> priorFollowUps = answers.isBlank() ? List.of() : latestParsedFollowUpQuestions(stored);
-        String prompt = InterviewPrompt.build(problem, normalizedLevel, input.notes(), summary, priorFollowUps, answers);
+        List<String> priorFollowUps = answers.isBlank() ? List.of() : probeHistory(stored, normalizedLevel);
+        String prompt = InterviewPrompt.build(problem, normalizedLevel, input.notes(), summary, priorFollowUps,
+                answers, trackId);
         return new PreparedReview(stored, problem, normalizedLevel, input.fingerprint(), answers, prompt);
     }
 
@@ -248,13 +255,15 @@ public final class DesignSession {
                         boolean coachRunning, String currentCoachError, ZoneId zone,
                         ToolWindowView.AttemptStore store) {
         backfillProblemAttemptScores(problemId, store);
+        var data = progress.getState();
+        var snapshot = readiness.snapshot(data, workspace, currentError);
         PageState.View base = ToolWindowView.build(
                 problemId,
                 running,
-                currentError,
-                progress.bestVerdicts(),
-                progress.problemDimensionScores(),
-                progress.targetLevel(),
+                snapshot.error(),
+                snapshot.verdicts(),
+                snapshot.scores(),
+                data.targetLevel,
                 progress::selectedAttempt,
                 progress::attemptLabel,
                 progress::hintsRevealed,
@@ -270,7 +279,8 @@ public final class DesignSession {
                         "assistant".equals(turn.role) ? MarkdownHtml.toHtml(turn.text) : "",
                         turn.mode))
                 .toList();
-        return base.withCoach(new PageState.Coach(coachRunning, messages, currentCoachError));
+        return base.withCoach(new PageState.Coach(coachRunning, messages, currentCoachError),
+                snapshot.latestByAttempt());
     }
 
     private ToolWindowView.AttemptStore workspaceStore() {
@@ -308,13 +318,20 @@ public final class DesignSession {
         }
     }
 
-    private List<String> latestParsedFollowUpQuestions(Attempt attempt) throws IOException {
+    private List<String> probeHistory(Attempt attempt, String level) throws IOException {
+        List<String> turns = new java.util.ArrayList<>();
         for (InterviewFeedback.Stored stored : workspace.feedbackHistory(attempt, InterviewFeedback.Stored::fromJson)) {
-            if (stored.feedback().parsed() && !stored.feedback().followUpQuestions().isEmpty()) {
-                return stored.feedback().followUpQuestions();
+            if (!DesignCatalog.normalizeLevel(stored.level()).equals(level)
+                    || stored.feedback().followUpQuestions().isEmpty()) {
+                continue;
             }
+            turns.add(stored.feedback().followUpQuestions().getFirst());
+            if (stored.round().equals(InterviewFeedback.ROUND_INITIAL)) {
+                break;
+            }
+            turns.add("Earlier candidate answer: " + stored.followUpAnswers());
         }
-        return List.of();
+        return turns;
     }
 
     private String latestFeedbackSummary(Attempt attempt) throws IOException {

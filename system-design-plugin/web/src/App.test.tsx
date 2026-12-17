@@ -122,6 +122,34 @@ describe('App and InterviewTimer', () => {
     });
   });
 
+  it('connects weak areas to practice, compares attempts and requests references only on click', async () => {
+    const user = userEvent.setup();
+    const state = makeState();
+    state.dimensionSummary = [{ name: 'Requirements and scope', averageScore: 2, reviewedCount: 2,
+      guideId: 'delivery-framework', guideTitle: 'Delivery' }];
+    state.selected!.attempts.unshift({ id: 'first', label: 'First pass', customLabel: '',
+      latest: { level: 'Senior', verdict: 'Lean hire', scores: { 'Requirements and scope': 2 }, createdAt: 't1' } });
+    state.reviews[0].nextSteps = ['Measure latency'];
+    state.reviews[0].dimensions[0].gaps = ['Optional: Model retention'];
+    state.reviews[0].followUpQuestions.push('Second question?');
+    renderDom(<App />);
+    act(() => renderBridge(state));
+    await user.click(screen.getByRole('button', { name: 'Next: Social News Feed' }));
+    expect(sent).toContainEqual({ type: 'selectProblem', id: 'news-feed' });
+    await user.click(screen.getByRole('tab', { name: /Feedback/ }));
+    expect(screen.getByText(/Now meets bar: Requirements and scope/)).toBeVisible();
+    expect(screen.getByText('Optional')).toBeVisible();
+    expect(screen.getByText('Measure latency')).toBeVisible();
+    expect(screen.queryByText('Second question?')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Coach' }));
+    expect(sent).not.toContainEqual(expect.objectContaining({ type: 'askCoach' }));
+    await user.click(screen.getByRole('button', { name: 'Compare two reference designs' }));
+    expect(sent).toContainEqual({ type: 'askCoach', id: 'url-shortener',
+      message: expect.stringContaining('two contrasting Senior reference designs') });
+    act(() => renderBridge(makeState({ reviews: [], feedback: null })));
+    expect(screen.queryByText('Compare two reference designs')).not.toBeInTheDocument();
+  });
+
   it('filters problems by search query and switches between Guides and Problems', async () => {
     const user = userEvent.setup();
     renderDom(<App />);
@@ -385,7 +413,7 @@ describe('App and InterviewTimer', () => {
           tracks: [
             {
               id: 'microsoft',
-              title: 'Microsoft & CoreAI',
+              title: 'Microsoft',
               summary: 'Microsoft system design patterns.',
               problemIds: ['url-shortener', 'news-feed'],
               recency: {
@@ -429,7 +457,7 @@ describe('App and InterviewTimer', () => {
     expect(sortInput).toBeDisabled();
 
     await user.click(screen.getByDisplayValue('All tracks'));
-    await user.click(screen.getByText('Microsoft & CoreAI'));
+    await user.click(screen.getByText('Microsoft'));
 
     expect(sortInput).toBeEnabled();
     expect(screen.getByLabelText('Track recency note')).toHaveTextContent('Approximate study signal.');

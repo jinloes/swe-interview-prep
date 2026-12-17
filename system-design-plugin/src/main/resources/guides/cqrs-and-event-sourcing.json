@@ -9,6 +9,8 @@
     "news-feed",
     "issue-tracker-board",
     "multi-tenant-crm-search",
-    "collaborative-document-editor"
+    "collaborative-document-editor",
+    "enterprise-license-seats",
+    "cloud-usage-metering"
   ]
 }

@@ -73,6 +73,30 @@ describe('Editor save status indicator', () => {
     delete window.designTheme;
   });
 
+  it('refreshes a stale 944px frame before replacing it and waits for a successful save', () => {
+    render(<Editor />);
+    act(() => window.designLoad?.('{"elements":[],"files":{}}', false));
+    const probe = () => window.designCheckDisplay?.(725, 1202);
+    vi.stubGlobal('innerWidth', 944);
+    vi.stubGlobal('innerHeight', 1202);
+    try {
+      sceneVersion++;
+      serializedElements = [{ id: 'pending' }];
+      act(() => latestOnChange?.());
+      expect(probe()).toBe('refresh');
+      expect(probe()).toBe('busy');
+      act(() => vi.advanceTimersByTime(350));
+      expect(probe()).toBe('busy');
+      act(() => window.designSaveResult?.(1, 'Conflict'));
+      expect(probe()).toBe('busy');
+      act(() => window.designFlush?.(1));
+      act(() => window.designSaveResult?.(2, ''));
+      expect(probe()).toBe('replace');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('transitions save status from All changes saved to Saving and back, and hides status on error', () => {
     render(<Editor />);
 

@@ -51,6 +51,7 @@ export type Attempt = {
   id: string;
   label: string;
   customLabel: string;
+  latest?: { level: string; verdict: string; scores: Record<string, number>; createdAt: string } | null;
 };
 
 export type SelectedProblem = {
@@ -84,6 +85,7 @@ export type Feedback = {
   summary: string;
   dimensions: Dimension[];
   followUpQuestions: string[];
+  nextSteps?: string[];
   missedExpectations: string[];
   raw: string;
   model: string;
@@ -133,12 +135,12 @@ export type PageEvent =
         | 'openAttempt'
         | 'deleteAttempt'
         | 'revealHint'
-        | 'requestFeedback'
         | 'clearCoach';
       id: string;
     }
   | { type: 'renameAttempt'; id: string; label: string }
-  | { type: 'submitFollowUp'; id: string; answers: string }
+  | { type: 'requestFeedback'; id: string; trackId?: string }
+  | { type: 'submitFollowUp'; id: string; answers: string; trackId?: string }
   | { type: 'askCoach' | 'askClarify'; id: string; message: string }
   | { type: 'selectLevel'; level: string }
   | { type: 'cancelFeedback' | 'cancelCoach' | 'openSettings' };

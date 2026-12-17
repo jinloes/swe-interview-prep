@@ -159,6 +159,41 @@ class DesignSessionTest {
     }
 
     @Test
+    void separatesLevelScoresAndRetainsOnlyRelevantProbeContext() throws IOException {
+        Attempt attempt = session.createAttempt("url-shortener");
+        var initial = session.preparePrompt(attempt, "Senior", "", "google");
+        assertThat(initial.prompt()).contains("Practice focus:", "Never change the bar", "Blocker:",
+                "Optional:", "nextSteps", "exactly one focused", "Budget 45 minutes");
+        session.recordCompletedReview(initial, parsedFeedback("Hire", 4, List.of("Shard?", "Extra?")), "model");
+        assertThat(session.view(false, ZoneOffset.UTC).verdicts()).containsEntry("url-shortener", "Hire");
+        clock.incrementAndGet();
+        var probe = session.preparePrompt(attempt, "Senior", "Hash by tenant.", "unknown-track");
+        assertThat(probe.prompt()).contains("Shard?").doesNotContain("Extra?", "unknown-track", "Practice focus:");
+        session.recordCompletedReview(probe, parsedFeedback("Hire", 3, List.of("Hot tenant?")), "model");
+        clock.incrementAndGet();
+        session.recordCompletedReview(session.preparePrompt(attempt, "Staff+", ""),
+                parsedFeedback("Lean no hire", 2, List.of("Region failure?")), "model");
+        assertThat(session.preparePrompt(attempt, "Senior", "Split keys.").prompt())
+                .contains("Hot tenant?", "Hash by tenant.", "Shard?").doesNotContain("Region failure?");
+        var senior = session.view(false, ZoneOffset.UTC);
+        assertThat(senior.dimensionSummary()).allSatisfy(item -> assertThat(item.averageScore()).isEqualTo(4));
+        assertThat(senior.attempts().getFirst().latest().scores().values()).containsOnly(3);
+        session.selectLevel("Staff+");
+        var staff = session.view(false, ZoneOffset.UTC);
+        assertThat(staff.verdicts()).containsEntry("url-shortener", "Lean no hire");
+        assertThat(staff.dimensionSummary()).allSatisfy(item -> assertThat(item.averageScore()).isEqualTo(2));
+        session.selectLevel("Mid-Level");
+        assertThat(session.view(false, ZoneOffset.UTC).verdicts()).isEmpty();
+    }
+
+    @Test
+    void reportsMissingReviewSourcesWithoutMaskingEarlierErrors() {
+        progress.recordReview("missing", "url-shortener", "Hire", java.util.Map.of());
+        assertThat(session.view(false, ZoneOffset.UTC).error()).contains("Readiness incomplete");
+        assertThat(session.view(null, false, "earlier", ZoneOffset.UTC).error()).isEqualTo("earlier");
+    }
+
+    @Test
     void preparesPromptsUsingNewestParsedFollowUpsAndRecordsCompletedReviews() throws IOException {
         Attempt attempt = session.createAttempt("url-shortener");
 

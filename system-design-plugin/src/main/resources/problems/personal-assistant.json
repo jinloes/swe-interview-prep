@@ -1,0 +1,21 @@
+{
+  "id": "personal-assistant",
+  "title": "Personal Assistant",
+  "difficulty": "Hard",
+  "summary": "Coordinate a recurring lesson across calendars and a studio booking system as plans change.",
+  "statement": "Design a personal assistant that arranges weekly music lessons. A user might say, `Find four evenings next month when my teacher and I can use a piano room, but keep Wednesdays free.`\n\n## Requirements\n- Combine calendar availability, travel time, room inventory and user preferences. Ask about missing constraints and explain the compromises in a proposed schedule.\n- Support one-time exceptions without silently changing saved preferences. Let users inspect and forget preferences.\n- Show the exact dates, local times, prices and cancellation terms before approval. Only then reserve rooms and send invitations. Never reveal private calendar titles to other participants.\n- If only some dates succeed, show the status of each and let the user choose how to proceed. Accept changes and cancellations from another device.\n\n## Scale and constraints\n- Serve 2 million users and 200,000 planning requests per day. Return an initial proposal or a progress update within 8 seconds at p95.\n- Approvals may arrive hours later. Providers have independent quotas, do not share a transaction and may deliver notifications out of order. A series may cross a daylight saving boundary.",
+  "hints": [
+    "What does the word evening mean when the calendar and the studio use different time zones?",
+    "Which parts of the conversation remain valid if tomorrow's availability or price changes?",
+    "Trace a four-date plan where the third reservation succeeds but its reply is lost and the user cancels from a phone."
+  ],
+  "expectations": [
+    "Separates interpretation of natural language from a feasibility check over free time, travel, local recurrence and inventory.",
+    "Distinguishes temporary constraints from consented durable memory and propagates preference removal to future context.",
+    "Uses participant-scoped availability and sends only the information needed by each provider.",
+    "Versions proposals and binds approval to dates, cost and terms; rechecks availability and obtains fresh consent for material changes.",
+    "Records per-date booking and invitation states, reconciling uncertain results before retrying or cancelling.",
+    "Handles concurrent user changes and stale provider events without reviving cancelled bookings or sending premature invitations.",
+    "Bounds provider calls and model turns, returns progress under throttling and evaluates completed schedules against hard constraints and unauthorized actions."
+  ]
+}

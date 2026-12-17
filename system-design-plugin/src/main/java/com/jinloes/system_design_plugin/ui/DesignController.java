@@ -121,8 +121,8 @@ final class DesignController implements Disposable {
                 case DELETE_ATTEMPT -> session.deleteAttempt(
                         event.id(), running || CopilotInterviewer.isRunning(), this::closeAttemptEditors);
                 case REVEAL_HINT -> session.revealHint(event.id());
-                case REQUEST_FEEDBACK -> requestFeedback(session.readAttempt(event.id()), "");
-                case SUBMIT_FOLLOW_UP -> requestFeedback(session.readAttempt(event.id()), event.text());
+                case REQUEST_FEEDBACK, SUBMIT_FOLLOW_UP ->
+                        requestFeedback(session.readAttempt(event.id()), event.text(), event.trackId());
                 case ASK_COACH -> askCoach(event.id(), CoachPrompt.Mode.COACH, event.text());
                 case ASK_CLARIFY -> askCoach(event.id(), CoachPrompt.Mode.CLARIFY, event.text());
                 case CLEAR_COACH -> session.clearCoach(event.id());
@@ -174,7 +174,7 @@ final class DesignController implements Disposable {
         }
     }
 
-    private void requestFeedback(Attempt attempt, String followUpAnswers) {
+    private void requestFeedback(Attempt attempt, String followUpAnswers, String trackId) {
         if (running || CopilotInterviewer.isRunning()) {
             session.setError("A feedback request is already running.");
             return;
@@ -224,7 +224,7 @@ final class DesignController implements Disposable {
                 }
                 try {
                     DesignSession.PreparedReview prepared =
-                            session.preparePrompt(attempt, targetLevel, followUpAnswers);
+                            session.preparePrompt(attempt, targetLevel, followUpAnswers, trackId);
                     InterviewFeedback feedback = new CopilotInterviewer().run(
                             prepared.prompt(), run, () -> cancel.get() || progressIndicator.isCanceled());
                     session.recordCompletedReview(prepared, feedback, run.model());

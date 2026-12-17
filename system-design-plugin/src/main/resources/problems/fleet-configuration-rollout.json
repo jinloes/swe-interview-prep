@@ -1,0 +1,20 @@
+{
+  "id": "fleet-configuration-rollout",
+  "title": "Fleet Configuration Rollout",
+  "difficulty": "Medium",
+  "summary": "Distribute compatible routing policies to a global fleet and roll back a bad release without restarting gateways.",
+  "statement": "Design a configuration service for a cloud provider's edge gateways. Operators need to change where traffic goes while gateways keep serving requests, even if they lose contact with headquarters.\n\n## Requirements\n- Publish a bundle of routes, backend pools and timeouts. A route must never point to a pool missing from the active bundle.\n- Preview the impact of a change, deploy it to one region in stages and pause or reverse the rollout if errors rise.\n- Show which gateways applied a change, rejected it or stopped reporting. Gateways run two software generations with different capabilities.\n\n## Scale and constraints\n- Support 250,000 gateways in 40 regions. Each region publishes up to 30 bundles per hour, each up to 2 MB.\n- Reach 99% of connected gateways in a targeted stage within 60 seconds. An isolated region may reconnect all at once after six hours.",
+  "hints": [
+    "Which decisions belong on the request path while the control service is down?",
+    "Compare what an operator intends to run with what a particular gateway has actually loaded.",
+    "Trace a rollback followed by a late delivery of the rejected release. Does the order of commands have to match the age of their contents?"
+  ],
+  "expectations": [
+    "Checks bundle references and compatibility with targeted gateway versions before advancing a rollout.",
+    "Publishes a complete revision and switches the local serving view atomically, retaining a usable previous version.",
+    "Estimates transfer volume and spreads downloads across regional distribution points or an equivalent bounded path.",
+    "Defines stage membership, health criteria and a stop condition when telemetry is absent or shows a regression.",
+    "Makes rollback supersede delayed commands and reconciles disconnected gateways to the current target without replaying every intermediate bundle.",
+    "Distinguishes applied, failed and unknown states using revision-specific reports with freshness information."
+  ]
+}

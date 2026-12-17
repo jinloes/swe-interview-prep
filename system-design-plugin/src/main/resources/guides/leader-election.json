@@ -8,6 +8,7 @@
     "key-value-store",
     "distributed-cache",
     "collaborative-document-editor",
-    "unique-id-generator"
+    "unique-id-generator",
+    "ordered-message-queue"
   ]
 }

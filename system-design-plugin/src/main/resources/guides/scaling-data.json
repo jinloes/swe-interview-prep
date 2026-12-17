@@ -12,6 +12,9 @@
     "multi-tenant-crm-search",
     "search-autocomplete",
     "enterprise-rag-search",
-    "ai-evaluation-platform"
+    "ai-evaluation-platform",
+    "team-presence",
+    "managed-disk-snapshots",
+    "cloud-usage-metering"
   ]
 }

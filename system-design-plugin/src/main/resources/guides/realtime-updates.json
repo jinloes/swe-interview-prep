@@ -9,6 +9,8 @@
     "news-feed",
     "live-reactions-comments",
     "collaborative-document-editor",
-    "delivery-service"
+    "delivery-service",
+    "team-presence",
+    "meeting-recap"
   ]
 }

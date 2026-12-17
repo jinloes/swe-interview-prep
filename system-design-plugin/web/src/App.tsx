@@ -150,6 +150,15 @@ export function App() {
   const showProblemList = !state.selected || pickerOpen;
   const reviewedCount = state.problems.filter((problem) => problem.reviewed).length;
   const passingCount = state.problems.filter((problem) => PASSING_VERDICTS.has(problem.verdict)).length;
+  const focusAreas = state.dimensionSummary
+    .filter((item) => item.reviewedCount > 0 && item.averageScore < 3)
+    .sort((a, b) => a.averageScore - b.averageScore);
+  const practicePool = filteredProblems.filter((problem) => !problem.selected && !PASSING_VERDICTS.has(problem.verdict));
+  const suggestions = focusAreas.flatMap((focus) => {
+    const related = state.guides.find((guide) => guide.id === focus.guideId)?.relatedProblemIds ?? [];
+    return practicePool.filter((problem) => related.includes(problem.id)).map((problem) => ({ focus, problem }));
+  });
+  const suggestion = suggestions.find(({ problem }) => !problem.reviewed) ?? suggestions[0];
 
   const selectProblem = (id: string) => {
     setPickerOpen(false);
@@ -204,7 +213,7 @@ export function App() {
 
           <Group justify="space-between" align="center" gap="xs" wrap="wrap">
             <Text size="xs" c="dimmed" aria-label="Readiness summary">
-              {`Reviewed ${reviewedCount} / ${state.problems.length} · Passing (Hire+): ${passingCount}`}
+              {`${state.targetLevel} · Reviewed ${reviewedCount} / ${state.problems.length} · Passing (Hire+): ${passingCount}`}
             </Text>
             {tab === 'practice' && (
               <Group gap="xs" align="center">
@@ -228,6 +237,16 @@ export function App() {
           </Group>
 
           <ReadinessPanel dimensionSummary={state.dimensionSummary} onOpenGuide={openGuide} />
+          {tab === 'practice' && suggestion && (
+            <Group gap="xs">
+              <Text size="xs">
+                {`Practice ${suggestion.focus.name} (${suggestion.focus.averageScore.toFixed(1)}/4 across ${suggestion.focus.reviewedCount} problems)`}
+              </Text>
+              <Button size="compact-xs" variant="light" onClick={() => selectProblem(suggestion.problem.id)}>
+                Next: {suggestion.problem.title}
+              </Button>
+            </Group>
+          )}
 
           {tab === 'guides' && (
             <GuideView
@@ -334,7 +353,8 @@ export function App() {
               )}
 
               {state.selected ? (
-                <ProblemView key={state.selected.id} state={state} problem={state.selected} onOpenGuide={openGuide} />
+                <ProblemView key={state.selected.id} state={state} problem={state.selected} onOpenGuide={openGuide}
+                  track={activeTrack?.problemIds.includes(state.selected.id) ? activeTrack : undefined} />
               ) : (
                 <Text c="dimmed" size="sm">
                   Choose a problem to start a design attempt.

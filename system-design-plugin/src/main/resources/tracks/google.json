@@ -1,0 +1,18 @@
+{
+  "id": "google",
+  "title": "Google",
+  "summary": "Practice crawling and serving fresh search results, then scaling storage, media delivery, and aggregation. Unofficial study track.",
+  "problemIds": [
+    "url-shortener",
+    "web-crawler",
+    "distributed-cache",
+    "search-autocomplete",
+    "proximity-search",
+    "metrics-monitoring",
+    "video-streaming",
+    "key-value-store",
+    "top-k-trending",
+    "ad-click-aggregation",
+    "distributed-job-scheduler"
+  ]
+}

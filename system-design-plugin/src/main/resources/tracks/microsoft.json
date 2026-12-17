@@ -1,7 +1,7 @@
 {
   "id": "microsoft",
-  "title": "Microsoft & CoreAI",
-  "summary": "Approximate hand-curated system design problems reflecting Microsoft, Azure, M365, and CoreAI platform patterns (not an official question list).",
+  "title": "Microsoft",
+  "summary": "Practice Azure reliability and tenant isolation, Microsoft 365 collaboration, and safe Copilot and CoreAI workflows. Unofficial study track.",
   "problemIds": [
     "url-shortener",
     "feature-flag-service",
@@ -11,9 +11,16 @@
     "cloud-file-storage",
     "metrics-monitoring",
     "audit-log-pipeline",
+    "incident-alerting-escalation",
     "cicd-build-pipeline",
     "cloud-secrets-vault",
     "ai-evaluation-platform",
+    "customer-support-agent",
+    "ai-code-review-bot",
+    "fleet-configuration-rollout",
+    "meeting-room-scheduler",
+    "enterprise-license-seats",
+    "team-presence",
     "chat-messaging",
     "key-value-store",
     "ticket-booking",
@@ -23,6 +30,12 @@
     "hierarchical-permissions",
     "llm-inference-gateway",
     "ai-agent-orchestrator",
-    "enterprise-rag-search"
+    "enterprise-rag-search",
+    "personal-assistant",
+    "incident-investigation-agent",
+    "managed-disk-snapshots",
+    "ordered-message-queue",
+    "cloud-usage-metering",
+    "meeting-recap"
   ]
 }

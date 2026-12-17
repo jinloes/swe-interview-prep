@@ -39,7 +39,10 @@ public final class PageState {
                         String accent, String fontFamily, int fontSize) {
     }
 
-    public record AttemptInfo(String id, String label, String customLabel) {
+    public record AttemptInfo(String id, String label, String customLabel, LevelReadiness.Score latest) {
+        public AttemptInfo(String id, String label, String customLabel) {
+            this(id, label, customLabel, null);
+        }
         public AttemptInfo(String id, String label) {
             this(id, label, "");
         }
@@ -136,7 +139,13 @@ public final class PageState {
         }
 
         public View withCoach(Coach nextCoach) {
-            return new View(verdicts, dimensionSummary, selected, attempts, selectedAttempt,
+            return withCoach(nextCoach, Map.of());
+        }
+
+        View withCoach(Coach nextCoach, Map<String, LevelReadiness.Score> latest) {
+            List<AttemptInfo> scored = attempts.stream().map(a -> new AttemptInfo(
+                    a.id(), a.label(), a.customLabel(), latest.getOrDefault(a.id(), a.latest()))).toList();
+            return new View(verdicts, dimensionSummary, selected, scored, selectedAttempt,
                     hintsRevealed, targetLevel, running, reviews, error, nextCoach);
         }
 
@@ -273,6 +282,7 @@ public final class PageState {
             item.addProperty("id", attempt.id());
             item.addProperty("label", attempt.label());
             item.addProperty("customLabel", attempt.customLabel());
+            item.add("latest", GSON.toJsonTree(attempt.latest()));
             attempts.add(item);
         }
         selected.add("attempts", attempts);
@@ -298,6 +308,7 @@ public final class PageState {
         }
         json.add("dimensions", dimensions);
         json.add("followUpQuestions", GSON.toJsonTree(feedback.followUpQuestions()));
+        json.add("nextSteps", GSON.toJsonTree(feedback.nextSteps()));
         json.add("missedExpectations", GSON.toJsonTree(feedback.missedExpectations()));
         json.addProperty("raw", feedback.raw());
         json.addProperty("model", stored.model());

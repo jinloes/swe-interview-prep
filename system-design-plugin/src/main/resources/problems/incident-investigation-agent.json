@@ -1,0 +1,21 @@
+{
+  "id": "incident-investigation-agent",
+  "title": "Incident Investigation Agent",
+  "difficulty": "Hard",
+  "summary": "Investigate service degradation with bounded telemetry queries and revise a shared incident timeline as evidence arrives.",
+  "statement": "Design a read-only investigation agent for a live captioning service. During a broadcast, some viewers report subtitles arriving half a minute late even though the video plays normally. The on-call team needs a useful first assessment, not an automatic fix.\n\n## Requirements\n- Start from an alert or an operator question. Group related reports, estimate affected streams and regions, and keep a shared timeline.\n- Consult metrics, sampled traces, deployment records and runbooks. Do not access audio or transcript content, change production settings or execute remediation.\n- Show competing explanations, links to supporting and conflicting observations, and the next measurement that could distinguish them. Say when the evidence is insufficient.\n- Let responders ask follow-ups, correct assumptions and stop an investigation. Preserve earlier conclusions when an update changes the assessment.\n\n## Scale and constraints\n- A widespread outage can generate 6,000 alerts in five minutes. The telemetry service allows 60 investigation queries per second across all incidents.\n- Publish an initial assessment within 60 seconds and update active incidents every two minutes. Traces can arrive five minutes late and a regional metrics source may be unavailable.",
+  "hints": [
+    "Which observations could separate slow caption generation from delayed delivery?",
+    "How would you compare a struggling stream with a healthy one without issuing a query per viewer report?",
+    "Revisit a suspected deployment regression when late traces show that delays began before the rollout."
+  ],
+  "expectations": [
+    "Correlates alerts into incident work units while avoiding accidental merging of independent regional failures.",
+    "Restricts tools to authorized, bounded telemetry queries and keeps raw media, transcripts and write operations outside the agent's reach.",
+    "Chooses discriminating queries using affected and healthy cohorts, with per-incident budgets and fair sharing of the global quota.",
+    "Distinguishes event time from arrival time and unavailable data from evidence of normal behavior.",
+    "Links claims to reproducible observations and separates confirmed impact, tentative hypotheses and disconfirming facts.",
+    "Persists versioned findings and responder input, supports cancellation and stops unproductive model loops while publishing partial updates on time.",
+    "Replays past incidents with only evidence available at each simulated time and measures time to useful assessment, unsupported claims and query load."
+  ]
+}

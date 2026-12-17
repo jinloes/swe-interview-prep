@@ -1,0 +1,20 @@
+{
+  "id": "enterprise-license-seats",
+  "title": "Enterprise License Allocation",
+  "difficulty": "Medium",
+  "summary": "Assign a limited pool of software licenses through direct grants and changing directory groups.",
+  "statement": "Design a license service for an enterprise productivity suite. A school district buys a fixed number of premium seats and wants teachers to get access automatically when they join a department.\n\n## Requirements\n- Allow direct assignments and grants through multiple directory groups. Each person consumes at most one seat per product in the district.\n- Never exceed the purchased limit. Show administrators who is waiting for a seat and why an assignment is active.\n- Reclaim a seat when the last grant disappears and give it to the longest-waiting eligible person. An application must be able to check current access.\n\n## Scale and constraints\n- Support 200,000 organizations and 150 million active seats. One directory import can change 50,000 memberships, with duplicate and out-of-order updates.\n- Handle 100,000 access checks per second at p99 under 50 ms. Reflect removal of the last grant in access checks within two minutes of receiving the change.",
+  "hints": [
+    "What happens when a teacher leaves one department but still belongs to another?",
+    "Separate the reasons someone qualifies from the scarce resource they actually occupy.",
+    "Race a direct assignment against a waitlist promotion for the last seat, then deliver an old group event."
+  ],
+  "expectations": [
+    "Models tenant, product and user identity separately from the set of qualifying grant sources.",
+    "Enforces a unique allocation per person and a hard pool limit in the same concurrency boundary.",
+    "Applies versioned membership changes or reconciles against authoritative directory state to handle reordering.",
+    "Orders waiting users fairly and rechecks eligibility before promoting a user exactly once.",
+    "Explains how the read path meets latency and revocation bounds, including behavior when cached data expires during an outage.",
+    "Isolates large imports from interactive checks and retains enough provenance to explain each allocation."
+  ]
+}

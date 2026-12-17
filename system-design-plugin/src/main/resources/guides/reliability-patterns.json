@@ -12,6 +12,10 @@
     "audit-log-pipeline",
     "web-crawler",
     "ai-agent-orchestrator",
-    "ai-evaluation-platform"
+    "ai-evaluation-platform",
+    "fleet-configuration-rollout",
+    "meeting-room-scheduler",
+    "enterprise-license-seats",
+    "ordered-message-queue"
   ]
 }

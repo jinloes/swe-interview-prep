@@ -1,0 +1,17 @@
+{
+  "id": "atlassian",
+  "title": "Atlassian",
+  "summary": "Practice connecting team workspaces without leaking search results, issue updates, or documents across permission boundaries. Unofficial study track.",
+  "problemIds": [
+    "webhook-delivery",
+    "notification-service",
+    "audit-log-pipeline",
+    "cross-product-tagging",
+    "incident-alerting-escalation",
+    "cicd-build-pipeline",
+    "collaborative-document-editor",
+    "multi-tenant-crm-search",
+    "issue-tracker-board",
+    "hierarchical-permissions"
+  ]
+}

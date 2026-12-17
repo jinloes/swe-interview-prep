@@ -5,12 +5,45 @@ import com.google.gson.JsonObject;
 import com.jinloes.system_design_plugin.catalog.DesignCatalog;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class InterviewFeedbackTest {
+    @Test
+    void keepsActionsAcrossSavedReviewsAndAcceptsLegacyReplies() {
+        var review = InterviewFeedback.parse(with(json -> json.add("nextSteps", strings("Trace a retry"))));
+        var stored = new InterviewFeedback.Stored(review, "fp", "model", "now");
+        assertThat(InterviewFeedback.Stored.fromJson(stored.toJson()).feedback().nextSteps())
+                .containsExactly("Trace a retry");
+        assertThat(InterviewFeedback.parse(valid().toString()).nextSteps()).isEmpty();
+    }
+
+    @Test
+    void normalizesTypographicDashesOnlyInDimensionNames() {
+        String canonical = with(json -> {
+            json.addProperty("verdict", "Lean hire");
+            json.addProperty("summary", "High\u2011level feedback");
+        });
+        InterviewFeedback expected = InterviewFeedback.parse(canonical);
+        assertThat(expected.parsed()).isTrue();
+        for (String dash : List.of("\u2010", "\u2011", "\u2013", "\u2014")) {
+            String reply = canonical.replace("High-level", "High" + dash + "level");
+            assertThat(InterviewFeedback.parse(reply)).isEqualTo(expected);
+        }
+    }
+
+    @Test
+    void recoversSavedRawReviewsWithNonBreakingHyphens() {
+        String canonical = valid().toString();
+        String reply = canonical.replace("High-level", "High\u2011level");
+        var stored = new InterviewFeedback.Stored(InterviewFeedback.unparsed(reply), "fp", "model", "time");
+        assertThat(InterviewFeedback.Stored.fromJson(stored.toJson()).feedback())
+                .isEqualTo(InterviewFeedback.parse(canonical));
+    }
+
     static JsonObject valid() {
         JsonObject json = new JsonObject();
         json.addProperty("verdict", "Hire");

@@ -1,0 +1,20 @@
+{
+  "id": "meeting-room-scheduler",
+  "title": "Calendar and Meeting Room Scheduler",
+  "difficulty": "Medium",
+  "summary": "Find shared calendar availability and reserve rooms for recurring meetings without double bookings.",
+  "statement": "Design the scheduling backend for a workplace calendar. An organizer wants to arrange a weekly design review with colleagues in several time zones and a suitable room at the main office.\n\n## Requirements\n- Suggest time slots using working hours, attendee availability, room capacity and equipment. Show busy intervals without revealing private event details.\n- Book up to 12 weekly occurrences in the organizer's local time. Report conflicting dates and let the organizer explicitly accept a partial series.\n- Move or cancel one occurrence without changing the others. Deliver invitations and updates even if a recipient's mail service is offline.\n\n## Scale and constraints\n- Serve 25 million calendars and 300,000 rooms. Peak demand is 15,000 searches and 1,500 booking requests per second.\n- Return suggestions for 30 people within 500 ms at p95. Suggestions may be one minute stale, but confirmed reservations must never overlap for the same room.",
+  "hints": [
+    "What promise does a suggested slot make compared with a confirmed reservation?",
+    "Draw a weekly series across a daylight saving change, then move just its third meeting.",
+    "Two organizers request overlapping intervals with different start times. Identify where only one of them can win."
+  ],
+  "expectations": [
+    "Combines permission-filtered free/busy intervals and room attributes without fetching private event bodies.",
+    "Bounds calendar fan-out or precomputes availability to meet the search target and explains stale suggestions.",
+    "Preserves local recurrence rules and identifies individual exceptions across time changes.",
+    "Enforces non-overlap at commit even for unequal intervals and concurrent writers, not just matching start times.",
+    "Defines the confirmation boundary for partial series and handles retries without duplicating reservations.",
+    "Makes invitations recoverable after booking and prevents delayed updates from undoing a newer cancellation."
+  ]
+}

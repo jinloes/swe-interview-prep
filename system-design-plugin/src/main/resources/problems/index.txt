@@ -21,6 +21,12 @@ incident-alerting-escalation
 cicd-build-pipeline
 cloud-secrets-vault
 ai-evaluation-platform
+customer-support-agent
+ai-code-review-bot
+fleet-configuration-rollout
+meeting-room-scheduler
+enterprise-license-seats
+team-presence
 news-feed
 chat-messaging
 video-streaming
@@ -38,3 +44,9 @@ hierarchical-permissions
 llm-inference-gateway
 ai-agent-orchestrator
 enterprise-rag-search
+personal-assistant
+incident-investigation-agent
+managed-disk-snapshots
+ordered-message-queue
+cloud-usage-metering
+meeting-recap

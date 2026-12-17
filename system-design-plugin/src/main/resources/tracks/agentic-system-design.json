@@ -1,0 +1,11 @@
+{
+  "id": "agentic-system-design",
+  "title": "Agentic System Design",
+  "summary": "Practice deciding what a model can propose, what software must verify, when to stop, and how to measure the outcome.",
+  "problemIds": [
+    "customer-support-agent",
+    "ai-code-review-bot",
+    "personal-assistant",
+    "incident-investigation-agent"
+  ]
+}

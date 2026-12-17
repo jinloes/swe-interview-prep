@@ -1,0 +1,20 @@
+{
+  "id": "managed-disk-snapshots",
+  "title": "Managed Disk Snapshots and Clones",
+  "difficulty": "Hard",
+  "summary": "Capture live virtual disks, create writable clones quickly and reclaim storage safely when snapshots expire.",
+  "statement": "Design a cloud disk service for development labs. Instructors capture a running virtual machine's disk and give each student an independent writable copy. Labs must start without waiting for a full disk copy.\n\n## Requirements\n- Create a crash-consistent point-in-time image while writes continue. Application-level consistency is out of scope.\n- Start a writable clone from any retained image. Changes to a clone must not affect its parent or siblings.\n- Allow deletion of any image while existing clones continue to work. Report logical size and physical space reclaimed.\n\n## Scale and constraints\n- Support one million disks of up to 4 TiB each and 96 retained snapshots per disk. A typical disk changes 2% of its blocks per day.\n- Make 1,000 clones of a single image usable within two minutes. Keep the pause for a snapshot under 100 ms and tolerate a storage node failure.",
+  "hints": [
+    "What information really has to be copied before the first student can read a block?",
+    "Draw the ownership of one block before and after two siblings write different values to it.",
+    "Race deletion of the parent with creation of a clone. At what point can the last physical copy be freed?"
+  ],
+  "expectations": [
+    "Defines a snapshot boundary for concurrent writes and durable ordering of data and mapping changes.",
+    "Explains how reads resolve unchanged and overwritten blocks while keeping clones isolated.",
+    "Bounds lookup depth or metadata amplification across many generations of images.",
+    "Accounts for clone startup bandwidth and hot shared blocks rather than assuming instant full copies.",
+    "Protects reachable blocks during concurrent clone creation, deletion and retried reclamation after a crash.",
+    "Recovers data and metadata after losing a node and distinguishes logical deletion from measurable physical reclamation."
+  ]
+}

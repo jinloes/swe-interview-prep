@@ -9,6 +9,8 @@
     "webhook-delivery",
     "multi-tenant-crm-search",
     "cross-product-tagging",
-    "notification-service"
+    "notification-service",
+    "meeting-room-scheduler",
+    "fleet-configuration-rollout"
   ]
 }

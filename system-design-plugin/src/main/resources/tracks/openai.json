@@ -1,0 +1,16 @@
+{
+  "id": "openai",
+  "title": "OpenAI",
+  "summary": "Practice managing inference capacity, evaluating model changes, and coordinating agents with permission-aware retrieval. Unofficial study track.",
+  "problemIds": [
+    "feature-flag-service",
+    "rate-limiter",
+    "metrics-monitoring",
+    "online-code-judge",
+    "ai-evaluation-platform",
+    "distributed-job-scheduler",
+    "llm-inference-gateway",
+    "ai-agent-orchestrator",
+    "enterprise-rag-search"
+  ]
+}

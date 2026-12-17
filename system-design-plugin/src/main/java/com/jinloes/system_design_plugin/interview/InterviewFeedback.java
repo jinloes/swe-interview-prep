@@ -23,7 +23,12 @@ import java.util.regex.Pattern;
  * {@linkplain #parsed() unparsed} and keeps the raw text (bounded to {@value #MAX_RAW_BYTES} UTF-8 bytes).
  */
 public record InterviewFeedback(boolean parsed, String verdict, String summary, List<Dimension> dimensions,
-                                List<String> followUpQuestions, List<String> missedExpectations, String raw) {
+                                List<String> followUpQuestions, List<String> missedExpectations, String raw,
+                                List<String> nextSteps) {
+    public InterviewFeedback(boolean parsed, String verdict, String summary, List<Dimension> dimensions,
+                             List<String> followUpQuestions, List<String> missedExpectations, String raw) {
+        this(parsed, verdict, summary, dimensions, followUpQuestions, missedExpectations, raw, List.of());
+    }
     public static final int MAX_RAW_BYTES = 64 * 1024;
     public static final String ROUND_INITIAL = "initial";
     public static final String ROUND_FOLLOW_UP = "follow-up";
@@ -87,7 +92,7 @@ public record InterviewFeedback(boolean parsed, String verdict, String summary, 
                 if (json.get("parsed") instanceof JsonPrimitive parsed && parsed.isBoolean() && parsed.getAsBoolean()) {
                     feedback = validate(json.getAsJsonObject("feedback"));
                 } else {
-                    feedback = unparsed(requiredString(json, "raw"));
+                    feedback = parse(boundRaw(requiredString(json, "raw")));
                 }
                 return new Stored(feedback, fingerprint, model, createdAt, level, round, followUpAnswers);
             } catch (JsonParseException | IllegalStateException | ClassCastException | NullPointerException exception) {
@@ -101,6 +106,7 @@ public record InterviewFeedback(boolean parsed, String verdict, String summary, 
         summary = Objects.requireNonNullElse(summary, "");
         dimensions = List.copyOf(dimensions);
         followUpQuestions = List.copyOf(followUpQuestions);
+        nextSteps = List.copyOf(nextSteps);
         missedExpectations = List.copyOf(missedExpectations);
         raw = Objects.requireNonNullElse(raw, "");
     }
@@ -153,7 +159,7 @@ public record InterviewFeedback(boolean parsed, String verdict, String summary, 
             if (!(element instanceof JsonObject object)) {
                 throw new IllegalStateException("Dimension must be an object");
             }
-            String name = requiredString(object, "name");
+            String name = requiredString(object, "name").replaceAll("\\p{Pd}", "-");
             if (!DesignCatalog.DIMENSIONS.contains(name) || byName.containsKey(name)) {
                 throw new IllegalStateException("Unknown or repeated dimension: " + name);
             }
@@ -170,7 +176,8 @@ public record InterviewFeedback(boolean parsed, String verdict, String summary, 
         }
         List<Dimension> ordered = DesignCatalog.DIMENSIONS.stream().map(byName::get).toList();
         return new InterviewFeedback(true, verdict, summary, ordered, strings(json, "followUpQuestions"),
-                strings(json, "missedExpectations"), "");
+                strings(json, "missedExpectations"), "",
+                json.get("nextSteps") instanceof JsonArray ? strings(json, "nextSteps") : List.of());
     }
 
     JsonObject toJsonObject() {
@@ -188,6 +195,7 @@ public record InterviewFeedback(boolean parsed, String verdict, String summary, 
         }
         json.add("dimensions", array);
         json.add("followUpQuestions", array(followUpQuestions));
+        json.add("nextSteps", array(nextSteps));
         json.add("missedExpectations", array(missedExpectations));
         return json;
     }

@@ -1,0 +1,12 @@
+{
+  "id": "agentic-system-design",
+  "title": "Agentic System Design",
+  "summary": "Trace a model decision through tools, durable state, human approval and evaluation.",
+  "body": "Start with one user outcome. Name one mistake that would merely waste time and one that would be hard to undo. Those costs should shape how much freedom you give the model.\n\n## Draw one turn\n- Write down what the application already knows, what the model must infer and which missing fact requires a tool. If every next step is predetermined, explain why a workflow might suffice.\n- Give one tool a concrete input, result and failure response. Show where the application checks permissions and validates the proposed arguments.\n- Explain what returns to the model, what stays in durable state and what ends the run. Budget model calls, elapsed time and tool traffic together.\n\n## Change a fact halfway through\nSuppose a user approves a plan while a provider changes its terms. Which version did the user see? Trace the decision again after a timeout. Distinguish what the model said happened from what the external system can confirm.\n\n## Evaluate the outcome\nReplay a normal case, an ambiguous request and a misleading tool result. Grade the final state and the sequence of actions separately. A fluent explanation can accompany a failed task. Compare against a simpler baseline and track cost per successful task, not just cost per model call.",
+  "relatedProblemIds": [
+    "customer-support-agent",
+    "ai-code-review-bot",
+    "personal-assistant",
+    "incident-investigation-agent"
+  ]
+}

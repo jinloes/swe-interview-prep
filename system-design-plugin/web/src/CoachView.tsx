@@ -59,12 +59,14 @@ export function CoachView({
   problemId,
   targetLevel,
   hasAttempt,
+  reviewed,
   feedbackRunning,
   coach = EMPTY_COACH,
 }: {
   problemId: string;
   targetLevel: string;
   hasAttempt: boolean;
+  reviewed?: boolean;
   feedbackRunning: boolean;
   coach?: CoachState;
 }) {
@@ -127,6 +129,12 @@ export function CoachView({
   };
 
   const prompts = quickPrompts(hasAttempt, targetLevel);
+  if (hasAttempt && reviewed) {
+    prompts.push({
+      label: 'Compare two reference designs',
+      prompt: `Give two contrasting ${targetLevel} reference designs for this problem that satisfy the same requirements. For each, trace the critical path, data model, scaling limit and failure recovery. Compare costs and tradeoffs, explain when to choose each, and contrast them with my attempt.`,
+    });
+  }
 
   return (
     <Stack gap="sm">

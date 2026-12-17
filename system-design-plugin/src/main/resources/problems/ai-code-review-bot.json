@@ -1,0 +1,20 @@
+{
+  "id": "ai-code-review-bot",
+  "title": "AI Code Review Bot",
+  "difficulty": "Medium",
+  "summary": "Review changes to published data contracts and leave evidence-backed comments before downstream reports break.",
+  "statement": "Design an AI reviewer for pull requests in a hosted analytics workspace. A small change to a SQL model can silently change the meaning of a metric used by dozens of dashboards.\n\n## Requirements\n- Start a review when a pull request opens or its source revision changes. Review SQL transformations, declared schemas and metric definitions.\n- Investigate potential compatibility issues using the repository, a lineage catalog and existing test results. Never execute submitted code or modify the branch.\n- Post at most three inline comments with a concrete example of the impact and a suggested test. Avoid repeating findings that the author has already addressed.\n- Report partial coverage if a review cannot finish. Authors can mark comments helpful or incorrect.\n\n## Scale and constraints\n- Process 30,000 revisions per day across 8,000 private repositories. Finish 95% of reviews within 90 seconds.\n- A change can span 500 files. Each review has a total budget of 48,000 model input tokens. Events can be duplicated or delayed, and lineage can lag by one release.",
+  "hints": [
+    "Which change is more important to inspect: a file rename or a change in the unit of a price column?",
+    "Trace one candidate finding from a changed expression to a consumer that would produce a different result.",
+    "Consider what happens if a newer revision arrives after the model starts but before the comment is posted."
+  ],
+  "expectations": [
+    "Identifies work by repository, pull request and revision, handling duplicate events and superseded runs.",
+    "Prioritizes affected definitions and consumers under a shared token and latency budget rather than including the whole repository.",
+    "Restricts read tools to permitted artifacts, treats repository text as untrusted data and keeps comment publication outside the model.",
+    "Verifies evidence against the reviewed revision and accounts for missing or outdated lineage before claiming impact.",
+    "Checks that inline locations still match the current revision, ranks and deduplicates findings, and reports skipped scope.",
+    "Evaluates precision and missed regressions using labeled historical changes, including harmless refactors, rather than counting posted comments."
+  ]
+}

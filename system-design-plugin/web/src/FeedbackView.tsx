@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Badge, Button, Code, Group, List, Paper, Select, Stack, Table, Text, Textarea } from '@mantine/core';
 import { send } from './bridge';
 import { SectionLabel } from './ProblemView';
-import type { DimensionSummary, Feedback } from './types';
+import type { Attempt, DimensionSummary, Feedback } from './types';
 
 const VERDICT_COLORS: Record<string, string> = {
   'Strong hire': 'teal',
@@ -41,12 +41,18 @@ function formatTimestamp(createdAt: string): string {
 /** Interviewer feedback. All text is model output or plain learner text and is never inserted as HTML. */
 export function FeedbackView({
   attemptId,
+  attempts = [],
+  targetLevel = 'Senior',
+  trackId,
   running,
   reviews,
   dimensionSummary = [],
   onOpenGuide,
 }: {
   attemptId: string;
+  attempts?: Attempt[];
+  targetLevel?: string;
+  trackId?: string;
   running: boolean;
   reviews: Feedback[];
   dimensionSummary?: DimensionSummary[];
@@ -59,7 +65,10 @@ export function FeedbackView({
   }
   const index = selectedIndex < reviews.length ? selectedIndex : 0;
   const feedback = reviews[index];
-  const previous = reviews.slice(index + 1).find((item) => item.parsed);
+  const level = feedback.level || 'Senior';
+  const previous = reviews.slice(index + 1).find((item) => item.parsed && (item.level || 'Senior') === level);
+  const earlier = attempts.slice(0, Math.max(0, attempts.findIndex((a) => a.id === attemptId)))
+    .reverse().find((a) => a.latest?.level === level);
   const formattedDate = formatTimestamp(feedback.createdAt);
   const canProbe = index === 0 && attemptId !== '' && feedback.parsed && feedback.followUpQuestions.length > 0;
 
@@ -120,26 +129,34 @@ export function FeedbackView({
           </Stack>
         )}
         {feedback.parsed ? (
-          <Structured
-            feedback={feedback}
-            previous={previous}
-            dimensionSummary={dimensionSummary}
-            onOpenGuide={onOpenGuide}
-          />
+          <>
+            {earlier?.latest && index === 0 && (
+              <AttemptComparison feedback={feedback} label={earlier.label} baseline={earlier.latest} />
+            )}
+            <Structured
+              feedback={feedback}
+              previous={previous}
+              dimensionSummary={dimensionSummary}
+              onOpenGuide={onOpenGuide}
+            />
+            {index > 0 && <Bullets label="Follow-up questions" items={feedback.followUpQuestions} />}
+          </>
         ) : (
           <Raw raw={feedback.raw} />
         )}
-        {canProbe && (
+        {canProbe && level !== targetLevel && (
+          <Text size="xs">Switch to {level} to continue this interview, or request a new review at {targetLevel}.</Text>
+        )}
+        {canProbe && level === targetLevel && (
           <Stack gap="xs">
             <SectionLabel>Interactive follow-up round</SectionLabel>
-            <Text size="xs" c="dimmed">
-              Defend your tradeoffs or answer the follow-up questions above (optionally update your diagram or notes first), then submit for a probed debrief.
-            </Text>
+            <Text size="sm">{feedback.followUpQuestions[0]}</Text>
             <Textarea
               aria-label="Follow-up answers"
               size="xs"
               rows={3}
-              placeholder="Write your answers to the interviewer's follow-up questions…"
+              placeholder="Defend your choice. The next question will build on your answer."
+              maxLength={40000}
               value={followUpDraft}
               disabled={running}
               onChange={(event) => setFollowUpDraft(event.currentTarget.value)}
@@ -149,7 +166,7 @@ export function FeedbackView({
                 size="xs"
                 variant="light"
                 disabled={running || followUpDraft.trim() === ''}
-                onClick={() => send({ type: 'submitFollowUp', id: attemptId, answers: followUpDraft })}
+                onClick={() => send({ type: 'submitFollowUp', id: attemptId, answers: followUpDraft, trackId })}
               >
                 Submit follow-up answers
               </Button>
@@ -157,6 +174,25 @@ export function FeedbackView({
           </Stack>
         )}
       </Stack>
+    </Paper>
+  );
+}
+
+function AttemptComparison({ feedback, label, baseline }: {
+  feedback: Feedback;
+  label: string;
+  baseline: NonNullable<Attempt['latest']>;
+}) {
+  const changes = feedback.dimensions.flatMap(({ name, score }) => {
+    const before = baseline.scores[name];
+    if (before === undefined || (before >= 3 && score >= 3)) return [];
+    const status = score >= 3 ? 'Now meets bar' : before < 3 ? 'Still below bar' : 'New focus';
+    return [`${status}: ${name} (${before} → ${score})`];
+  });
+  return (
+    <Paper withBorder p="xs">
+      <Text size="xs" fw={600}>Compared with {label}: {baseline.verdict} → {feedback.verdict}</Text>
+      {changes.map((change) => <Text size="xs" key={change}>{change}</Text>)}
     </Paper>
   );
 }
@@ -195,6 +231,8 @@ function Structured({
       <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
         {feedback.summary}
       </Text>
+      <Bullets label={['Hire', 'Strong hire'].includes(feedback.verdict) ? 'Stretch goals' : 'Path to Hire'}
+        items={feedback.nextSteps?.slice(0, 3) ?? []} />
       <Table withTableBorder verticalSpacing={6} fz="sm">
         <Table.Thead>
           <Table.Tr>
@@ -240,7 +278,6 @@ function Structured({
           })}
         </Table.Tbody>
       </Table>
-      <Bullets label="Follow-up questions" items={feedback.followUpQuestions} />
       <Bullets label="Missed expectations" items={feedback.missedExpectations} />
     </Stack>
   );
@@ -249,11 +286,17 @@ function Structured({
 function Items({ items, prefix }: { items: string[]; prefix: string }) {
   return (
     <>
-      {items.map((item, index) => (
-        <Text key={index} size="sm">
-          {prefix} {item}
-        </Text>
-      ))}
+      {items.map((item, index) => {
+        const tag = prefix === '−' && /^(Blocker|Important|Optional):\s*/i.exec(item);
+        return (
+          <Text key={index} size="sm">
+            {tag ? (
+              <Badge size="xs" color={tag[1].toLowerCase() === 'blocker' ? 'red' :
+                tag[1].toLowerCase() === 'important' ? 'orange' : 'gray'}>{tag[1]}</Badge>
+            ) : prefix} {tag ? item.slice(tag[0].length) : item}
+          </Text>
+        );
+      })}
     </>
   );
 }

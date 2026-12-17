@@ -292,6 +292,12 @@ public final class DesignWorkspace {
         return readFeedbackOwned(read(attemptId), parser, MAX_FEEDBACK_HISTORY);
     }
 
+    /** Project compact scores across all levels, independent of the visible history limit. */
+    public <T> List<T> feedbackScores(Attempt attempt, Function<String, T> projection) throws IOException {
+        requireOwned(attempt);
+        return readFeedbackOwned(attempt, projection, Integer.MAX_VALUE);
+    }
+
     private <T> List<T> readFeedbackOwned(Attempt stored, Function<String, T> parser, int limit) throws IOException {
         Path directory = stored.feedbackDirectory();
         if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {

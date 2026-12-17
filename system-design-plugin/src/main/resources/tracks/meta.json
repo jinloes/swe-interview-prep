@@ -1,0 +1,16 @@
+{
+  "id": "meta",
+  "title": "Meta",
+  "summary": "Practice fan-out on social graphs, from notifications and ranked feeds to live conversations with hot audiences. Unofficial study track.",
+  "problemIds": [
+    "notification-service",
+    "distributed-cache",
+    "social-graph-search",
+    "news-feed",
+    "chat-messaging",
+    "video-streaming",
+    "top-k-trending",
+    "ad-click-aggregation",
+    "live-reactions-comments"
+  ]
+}

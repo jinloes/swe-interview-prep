@@ -1,0 +1,17 @@
+{
+  "id": "amazon",
+  "title": "Amazon",
+  "summary": "Practice keeping a storefront available under load, from product caching to checkout, fulfillment, and retries. Unofficial study track.",
+  "problemIds": [
+    "unique-id-generator",
+    "webhook-delivery",
+    "rate-limiter",
+    "distributed-cache",
+    "delivery-service",
+    "metrics-monitoring",
+    "key-value-store",
+    "ticket-booking",
+    "payment-processing",
+    "distributed-job-scheduler"
+  ]
+}

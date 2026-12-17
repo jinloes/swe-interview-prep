@@ -1,0 +1,15 @@
+{
+  "id": "apple",
+  "title": "Apple",
+  "summary": "Practice syncing files, messages, and shared documents across devices that go offline. Unofficial study track.",
+  "problemIds": [
+    "feature-flag-service",
+    "notification-service",
+    "cloud-file-storage",
+    "proximity-search",
+    "chat-messaging",
+    "video-streaming",
+    "collaborative-document-editor",
+    "hierarchical-permissions"
+  ]
+}

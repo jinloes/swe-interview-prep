@@ -12,6 +12,7 @@ import {
 } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import type { EditorMessage } from '../types';
+import { monitorDisplay } from '../displayRecovery';
 import { saveStatusLabel, SaveTracker, type SaveState } from './saveTracker';
 import { systemDesignStencils } from './stencils';
 
@@ -80,6 +81,11 @@ export function Editor() {
   }, []);
 
   useEffect(() => {
+    const stopMonitoring = monitorDisplay(() => {
+      const state = tracker.current.state();
+      return api.current !== null && !state.dirty && !state.error &&
+        !api.current.getAppState().editingTextElement && !document.querySelector('textarea:focus, [contenteditable]:focus');
+    });
     window.designLoad = (scene, isDark) => {
       let parsed: unknown = null;
       let loadError = '';
@@ -112,6 +118,7 @@ export function Editor() {
       window.addEventListener('designbridge', announce, { once: true });
     }
     return () => {
+      stopMonitoring();
       window.clearTimeout(timer.current);
       window.removeEventListener('designbridge', announce);
     };

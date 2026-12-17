@@ -4,7 +4,7 @@
 
 The plugin has four parts:
 
-- a bundled, read-only catalog of problems, domain tracks, and concept guides;
+- a bundled, read-only catalog of problems, domain and company tracks, and concept guides;
 - a durable attempt workspace in the IDE configuration directory;
 - two React pages served to JCEF from the plugin jar: the tool window and the
   Excalidraw diagram editor (with preloaded offline system-design stencils);
@@ -36,7 +36,7 @@ verified manually with `runLocalIde` or `runIde`.
 
 Problems are ordered by `problems/index.txt`. Each problem has an id, title,
 difficulty, summary, statement, exactly three hints, and at least five
-interviewer-only expectations, and belongs to one or more domain tracks in
+interviewer-only expectations, and belongs to one or more tracks in
 `tracks/`. Concept guides in `guides/` teach interview delivery, estimation
 shortcuts, and core distributed-systems patterns inside the tool window.
 Expectations are sent to the interviewer only; `PageState` never serializes
@@ -73,13 +73,28 @@ locally, and `EXCALIDRAW_ASSET_PATH` points at the origin. Excalidraw's help,
 social, and remote library-browsing links are hidden while the local stencil
 drawer remains available.
 
+`BrowserPage` retains a Swing host and checks visible `BrowserSurface` instances
+every two seconds. `displayRecovery.ts` compares physical viewport dimensions
+with Swing bounds, allowing four pixels of rounding. A mismatch first triggers
+a screen refresh, then a browser replacement if the dimensions stay mismatched.
+On a native wake notification both pages also renew their backing surfaces
+after two stable samples, since Chromium can report correct dimensions while
+painting a stale buffer. Replacement requires a responsive page and a clean
+editor save tracker or draft-free tool window; it reuses the normal ready/load
+path. Checks pause for a minute after replacement unless another wake occurs.
+
 The tool window page renders from `PageState.View` and applies a `16px` root
 font-size floor (`max(16, round(fontSize + 2))`) so Mantine's `rem` scale stays
 readable against compact IDE label fonts. `DesignSession` in `web`
 coordinates problem/attempt selection, chronological attempt ordering (preferring
 `DesignProgress` creation timestamps over filesystem `creationTime`), lazy
 backfill of missing dimension scores across all attempts of the opened problem,
-newest-parsed follow-up question lookup, and off-EDT review recording;
+same-level probe history and off-EDT review recording. `LevelReadiness`
+indexes saved scores by attempt and level, refreshing when `lastReviewedAt`
+changes. Untagged reviews use the original Senior default. The latest score
+per attempt supports comparison; the best verdict per problem (then highest
+score total and newest timestamp) drives status and readiness independently of
+the mixed-level legacy counters and the visible review history limit.
 `ToolWindowView` aggregates per-dimension readiness averages (`DimensionSummary`,
 rounded to 1 decimal place) mapped to concept guides, and `DesignController` in
 `ui` adapts EDT/VFS/JCEF callbacks and cross-project `DesignProgress`
@@ -121,11 +136,15 @@ before feedback.
    connections, and frames as sections.
 3. `InterviewPrompt` embeds the statement, target candidate level (`Mid-Level`,
    `Senior`, or `Staff+`), rubric, expectations, notes, diagram summary, and—on
-   an interactive follow-up round—the newest parsed review's follow-up questions
-   and candidate follow-up answers. Learner content is fenced with markers that
+   an interactive follow-up round—the first question from each relevant review
+   and answers back to the latest initial round within visible history. A
+   matching track ID selects a bundled rubric focus, never arbitrary page text.
+   Learner content is fenced with markers that
    are stripped from the content and bounded to 40,000 characters per section.
 4. `CopilotInterviewer` runs the CLI and parses the JSON reply. Invalid output is
-   kept as a raw fallback (at most 64 KiB) rather than discarded.
+   kept as a raw fallback (at most 64 KiB) rather than discarded. `InterviewFeedback`
+   normalizes Unicode dashes in dimension names before validation and retries
+   saved raw replies on read without modifying the stored record.
 5. `DesignSession.recordCompletedReview` saves the feedback, fingerprint, model,
    target level, round (`initial` or `follow-up`), optional follow-up answers,
    and time under `feedback/` (up to 20 reviews per attempt are surfaced
@@ -136,7 +155,9 @@ before feedback.
 
 ## Privacy and security boundary
 
-Feedback is the plugin's only flow of learner content off the machine. It happens only on an
+Coach and clarification requests include bounded conversation and attempt context
+on explicit submission, including the post-review reference design shortcut.
+Feedback happens only on an
 explicit **Get feedback** or **Submit follow-up answers** click and sends only the problem,
 target level, rubric, expectations, notes, diagram summary, and optional follow-up Q&A, through
 the user's own installed and authenticated Copilot CLI. The plugin stores no credentials. Listing

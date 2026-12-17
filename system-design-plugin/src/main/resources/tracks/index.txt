@@ -2,4 +2,13 @@ core-foundations
 realtime-and-social
 search-and-analytics
 enterprise-saas
+agentic-system-design
 microsoft
+amazon
+apple
+atlassian
+google
+meta
+openai
+stripe
+uber

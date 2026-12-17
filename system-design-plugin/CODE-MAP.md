@@ -9,9 +9,17 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 | `catalog` | `DesignCatalog` (problem order from `problems/index.txt`, `LEVELS`, rubric `DIMENSIONS`, `VERDICTS`, `HINT_COUNT`, manifest validation, notes template), `TrackCatalog` (domain/company tracks and problem-to-track index), `TrackRecency` (optional per-track Green/Yellow/Red recency ratings from `~/.system-design-plugin/recency/<id>.json` or bundled `/recency/<id>.json`), `GuideCatalog` (concept and delivery guides) |
 | `workspace` | `DesignWorkspace` (attempts, symlink-safe `delete` via `plugin-common`'s `OwnedDirectory`, `ownerOfDiagram`, `isAttemptsPath`, immutable `ReviewInput` capture with legacy-byte fingerprint and staleness, feedback history) |
 | `state` | `DesignProgress` (persistent selections, custom attempt labels, creation timestamps, hints, target level, monotonic best verdicts, strongest-verdict per-problem dimension scores paired with `scoresVerdict`, change subscriptions, interviewer settings) |
-| `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `CoachPrompt` (Hello Interview–style technique/tradeoff coaching prompt with fenced learner context), `InterviewFeedback` (schema, parsing, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
+| `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `CoachPrompt` (Hello Interview–style technique/tradeoff coaching prompt with fenced learner context), `InterviewFeedback` (schema, parsing, raw review recovery on read, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
 | `web` | `WebAssets` (private origin and URL mapping), `PageEvent` (tool-window events and sequenced editor messages), `PageState` (tool-window JSON, tracks, guides, dimension readiness summary, and review history), `ToolWindowView` (builds `PageState.View` and `DimensionSummary`), `DesignSession` (testable off-EDT attempt, timestamp, backfill, follow-up lookup, and captured-input review-recording coordinator), `DiagramSaveGuard` (raw-byte load/last-successful-save baseline), `MarkdownHtml` |
 | `ui` | `DesignToolWindowFactory`, `DesignController` (thin EDT/VFS/JCEF adapter over `DesignSession`), `BrowserPage` and `WebAssetHandler` (JCEF page and request filter), `DiagramEditorProvider` and `DiagramEditor`, `InterviewerSettingsDialog`, `IdeTheme` |
+
+`ui/BrowserPage` hosts replaceable `BrowserSurface` instances. Both pages use
+`web/src/displayRecovery.ts` to detect stale dimensions and gate wake recovery.
+
+`web/LevelReadiness` projects the best problem scores and latest attempt scores
+at the selected level. `App.tsx` matches weak dimensions to guide-linked problems;
+`FeedbackView.tsx` displays severity, next steps, comparisons and one probe at
+a time. `CoachView.tsx` offers reference designs after a parsed review.
 
 Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
 `tracks/index.txt`, `tracks/<id>.json`, `recency/<trackId>.json`,
@@ -106,7 +114,9 @@ restating problem content.
    at the position the tool window should list it, and include it in the
    appropriate track manifest under `src/main/resources/tracks/<track>.json` and
    at least one concept guide's `relatedProblemIds` under
-   `src/main/resources/guides/<guide>.json`.
+   `src/main/resources/guides/<guide>.json`. For Microsoft, also update
+   `src/main/resources/recency/microsoft.json` so every track problem has
+   a rating. Catalog tests check the bundle independently of local overrides.
 2. Create `src/main/resources/problems/<id>.json`:
 
    ```json

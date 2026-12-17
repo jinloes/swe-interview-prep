@@ -1,0 +1,16 @@
+{
+  "id": "uber",
+  "title": "Uber",
+  "summary": "Practice finding nearby drivers and coordinating delivery, live updates, and payments during demand spikes. Unofficial study track.",
+  "problemIds": [
+    "unique-id-generator",
+    "notification-service",
+    "distributed-cache",
+    "delivery-service",
+    "proximity-search",
+    "metrics-monitoring",
+    "chat-messaging",
+    "payment-processing",
+    "top-k-trending"
+  ]
+}

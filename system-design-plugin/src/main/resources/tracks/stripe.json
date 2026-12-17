@@ -1,0 +1,15 @@
+{
+  "id": "stripe",
+  "title": "Stripe",
+  "summary": "Practice payment correctness when requests repeat, webhooks arrive late, or background work fails. Unofficial study track.",
+  "problemIds": [
+    "unique-id-generator",
+    "webhook-delivery",
+    "rate-limiter",
+    "metrics-monitoring",
+    "audit-log-pipeline",
+    "incident-alerting-escalation",
+    "payment-processing",
+    "distributed-job-scheduler"
+  ]
+}

@@ -31,9 +31,10 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
   argument list; update it only to make the review more restrictive.
 - The CLI runs in a fresh, empty owned directory and receives the prompt on
   standard input. Never pass learner content as a command-line argument.
-- Send only the problem, target level, rubric, expectations, notes, diagram
-  summary, and (on an explicit follow-up submission) the prior review's
-  follow-up questions and candidate follow-up answers. Do not add files, paths,
+- For grading, send only the problem, target level, rubric (including a matching
+  bundled track focus), expectations, notes, diagram summary, and (on an explicit
+  follow-up submission) fenced same-attempt, same-level questions and answers.
+  Never interpolate page-supplied track text. Do not add files, paths,
   project contents, or environment data to the prompt.
 - Feedback runs only on an explicit user click. Never trigger it automatically.
 - Never store credentials. Authentication belongs to the user's CLI.

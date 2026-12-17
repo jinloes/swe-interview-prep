@@ -1,0 +1,20 @@
+{
+  "id": "ordered-message-queue",
+  "title": "Managed Message Queue with Ordering",
+  "difficulty": "Hard",
+  "summary": "Build a durable cloud queue that preserves per-key ordering while tenants share broker capacity.",
+  "statement": "Design a hosted message queue for enterprise applications. A repair company sends a sequence of work orders for each machine. Different machines can progress independently, but a later order for one machine must not pass an unresolved earlier one.\n\n## Requirements\n- Accept messages with a tenant, queue and ordering key. Producers can retry a send after losing the response.\n- Let competing workers receive, renew, complete or abandon work. Redelivery is allowed if a worker disappears.\n- Quarantine a repeatedly failing message and pause its key until an operator retries or explicitly skips it. Other keys should keep moving.\n\n## Scale and constraints\n- Handle 400,000 messages per second at peak, averaging 2 KiB per message. Retain pending messages for up to seven days and expose expired work for investigation.\n- Keep acknowledged sends durable across a broker failure. Target p99 delivery under 250 ms for ready keys with waiting consumers. One tenant can generate half of peak traffic.",
+  "hints": [
+    "Which messages actually need to agree on a single order?",
+    "A consumer pauses for a minute and a second worker receives the same work. Which completion should the broker accept?",
+    "Track the head of one blocked key separately from the broker's progress through unrelated messages on the same partition."
+  ],
+  "expectations": [
+    "Defines the accepted order per key, the durable send acknowledgement point and the scope and lifetime of producer deduplication.",
+    "Estimates ingress and retained bytes and partitions load without splitting responsibility for one key during migration.",
+    "Recovers ownership after failure and prevents a stale worker from completing a newer delivery.",
+    "Explains why broker acknowledgement cannot by itself prevent duplicate external effects and gives a consumer-side strategy.",
+    "Persists quarantine, expiry and operator decisions without allowing later messages to bypass an unresolved predecessor.",
+    "Schedules ready keys fairly under tenant skew, applies backpressure and measures lag independently of blocked keys."
+  ]
+}

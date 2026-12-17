@@ -15,6 +15,8 @@ class PageEventTest {
 
     @Test
     void parsesEveryToolWindowEvent() {
+        assertThat(PageEvent.parse("{\"type\":\"requestFeedback\",\"id\":\"url-1\",\"trackId\":\"google\"}")
+                .trackId()).isEqualTo("google");
         Map<String, Type> withId = Map.of("selectProblem", Type.SELECT_PROBLEM, "newAttempt", Type.NEW_ATTEMPT,
                 "selectAttempt", Type.SELECT_ATTEMPT, "openAttempt", Type.OPEN_ATTEMPT,
                 "deleteAttempt", Type.DELETE_ATTEMPT,

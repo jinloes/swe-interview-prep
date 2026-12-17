@@ -18,7 +18,10 @@ import java.util.regex.Pattern;
  * messages by {@link #parseEditor}. Anything else is rejected with {@link IllegalArgumentException}. The
  * contract is mirrored in {@code web/src/types.ts}; change both together.
  */
-public record PageEvent(Type type, String id, String text) {
+public record PageEvent(Type type, String id, String text, String trackId) {
+    public PageEvent(Type type, String id, String text) {
+        this(type, id, text, "");
+    }
     public static final int MAX_SCENE_BYTES = 10 * 1024 * 1024;
     private static final int MAX_EVENT_CHARS = InterviewPrompt.MAX_SECTION_CHARS + 4_096;
     private static final int MAX_LABEL_WIRE_CHARS = 200;
@@ -125,7 +128,8 @@ public record PageEvent(Type type, String id, String text) {
                     case FOLLOW_UP -> parseFollowUp(message, json);
                     case COACH_MESSAGE -> parseCoachMessage(message, json);
                 };
-                return new PageEvent(type, id, payload);
+                String track = message.has("trackId") ? string(message, "trackId", json) : "";
+                return new PageEvent(type, id, payload, track);
             }
         }
         throw new IllegalArgumentException("Unknown page event: " + typeName);

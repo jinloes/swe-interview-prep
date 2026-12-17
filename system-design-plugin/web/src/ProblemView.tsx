@@ -84,10 +84,12 @@ export function SectionLabel({ children }: { children: string }) {
 export function ProblemView({
   state,
   problem,
+  track,
   onOpenGuide,
 }: {
   state: PageState;
   problem: SelectedProblem;
+  track?: PageState['tracks'][number];
   onOpenGuide?: (guideId: string) => void;
 }) {
   const attempt = problem.selectedAttempt;
@@ -325,10 +327,10 @@ export function ProblemView({
                   aria-describedby={attempt === '' ? feedbackReasonId : undefined}
                   onClick={() => {
                     setActiveTab('feedback');
-                    send({ type: 'requestFeedback', id: attempt });
+                    send({ type: 'requestFeedback', id: attempt, trackId: track?.id });
                   }}
                 >
-                  {`Get feedback (${state.targetLevel})`}
+                  {`Get feedback (${state.targetLevel}${track ? ` · ${track.title}` : ''})`}
                 </Button>
               )}
               <Button size="xs" variant="subtle" onClick={() => send({ type: 'openSettings' })}>
@@ -498,6 +500,9 @@ export function ProblemView({
             <FeedbackView
               key={`${attempt}:${state.reviews.length}:${state.reviews[0]?.createdAt ?? ''}`}
               attemptId={attempt}
+              attempts={problem.attempts}
+              targetLevel={state.targetLevel}
+              trackId={track?.id}
               running={state.running}
               reviews={state.reviews}
               dimensionSummary={state.dimensionSummary}
@@ -521,6 +526,7 @@ export function ProblemView({
             problemId={problem.id}
             targetLevel={state.targetLevel}
             hasAttempt={attempt !== ''}
+            reviewed={state.reviews.some((review) => review.parsed)}
             feedbackRunning={state.running}
             coach={state.coach}
           />
