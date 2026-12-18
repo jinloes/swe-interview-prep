@@ -107,6 +107,8 @@ helpers into Gradle's immutable platform transform cache on Windows.
 
 ## Coverage
 
+`../gradle/plugin-classes.gradle` points JaCoCo at `sourceSets.main.output.classesDirs`, the same unmodified classes packaged in the sandbox.
+
 `check` enforces 100% line and 100% branch coverage on everything except
 `com/jinloes/system_design_plugin/ui/**`. `ui` is excluded because every class
 there needs a live IDE, the EDT, or JCEF (browser pages, file editors, dialogs,

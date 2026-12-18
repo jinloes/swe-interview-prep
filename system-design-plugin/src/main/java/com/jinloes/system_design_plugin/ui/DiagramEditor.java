@@ -26,6 +26,7 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.WeakHashMap;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
@@ -63,7 +64,7 @@ final class DiagramEditor extends UserDataHolderBase implements FileEditor {
     private DiagramSaveGuard saveGuard;
 
     DiagramEditor(Project project, VirtualFile file) {
-        this.file = file;
+        this.file = Objects.requireNonNull(file, "file");
         page = new BrowserPage(this, WebAssets.EDITOR, this::onMessage, this::pushTheme);
         var connection = project.getMessageBus().connect(this);
         connection.subscribe(FileEditorManagerListener.Before.FILE_EDITOR_MANAGER, new FileEditorManagerListener.Before() {

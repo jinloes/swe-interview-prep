@@ -38,6 +38,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -197,7 +198,7 @@ final class DesignController implements Disposable {
 
             @Override
             public void run(@NotNull ProgressIndicator progressIndicator) {
-                indicator = progressIndicator;
+                indicator = Objects.requireNonNull(progressIndicator, "progressIndicator");
                 try {
                     CompletableFuture.allOf(flushes).get(DiagramEditor.FLUSH_MILLIS + 500, TimeUnit.MILLISECONDS);
                 } catch (InterruptedException interrupted) {
@@ -291,7 +292,7 @@ final class DesignController implements Disposable {
 
             @Override
             public void run(@NotNull ProgressIndicator progressIndicator) {
-                coachIndicator = progressIndicator;
+                coachIndicator = Objects.requireNonNull(progressIndicator, "progressIndicator");
                 if (flushes.length > 0) {
                     try {
                         CompletableFuture.allOf(flushes).get(DiagramEditor.FLUSH_MILLIS + 500, TimeUnit.MILLISECONDS);

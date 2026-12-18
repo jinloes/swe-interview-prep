@@ -93,17 +93,11 @@ jacoco {
     toolVersion = libs.versions.jacoco.get()
 }
 
-def coverageExclusions = [
+ext.coverageExclusions = [
         'com/jinloes/behavioral_plugin/ui/**',
 ]
 
-def coverageClasses = files(tasks.named('instrumentCode')).asFileTree.matching {
-    exclude coverageExclusions
-}
-
-tasks.withType(JacocoReportBase).configureEach {
-    classDirectories.setFrom(coverageClasses)
-}
+apply from: '../gradle/plugin-classes.gradle'
 
 tasks.named('jacocoTestReport', JacocoReport) {
     reports {

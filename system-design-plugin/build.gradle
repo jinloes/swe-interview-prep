@@ -166,17 +166,11 @@ jacoco {
 
 // Coverage is enforced on the logic packages. The ui package needs a running IDE and JCEF;
 // keep logic out of it and justify any further exclusion in CODE-MAP.md.
-def coverageExclusions = [
+ext.coverageExclusions = [
         'com/jinloes/system_design_plugin/ui/**',
 ]
 
-def coverageClasses = files(tasks.named('instrumentCode')).asFileTree.matching {
-    exclude coverageExclusions
-}
-
-tasks.withType(JacocoReportBase).configureEach {
-    classDirectories.setFrom(coverageClasses)
-}
+apply from: '../gradle/plugin-classes.gradle'
 
 tasks.named('jacocoTestReport', JacocoReport) {
     reports {

@@ -126,16 +126,13 @@ jacoco {
 
 // Coverage is enforced on the logic packages. The ui package and the classes below need a running IDE,
 // JCEF, or OS privileges that unit tests do not have; keep this list short and justify each entry in CODE-MAP.md.
-def coverageExclusions = [
+ext.coverageExclusions = [
         'com/jinloes/coding_plugin/ui/**',
 ]
 
-def coverageClasses = files(tasks.named('instrumentCode')).asFileTree.matching {
-    exclude coverageExclusions
-}
+apply from: '../gradle/plugin-classes.gradle'
 
 tasks.named('jacocoTestReport') {
-    classDirectories.setFrom(coverageClasses)
     reports {
         xml.required = true
         html.required = true
@@ -147,7 +144,6 @@ tasks.named('jacocoTestReport') {
 // with --continue. Run it after the full suite; a partial run under-reports coverage.
 def coverageVerification = tasks.named('jacocoTestCoverageVerification') {
     executionData.setFrom(layout.buildDirectory.file('jacoco/test.exec'))
-    classDirectories.setFrom(coverageClasses)
     mustRunAfter 'test'
     violationRules {
         rule {

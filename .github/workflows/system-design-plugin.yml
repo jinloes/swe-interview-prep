@@ -10,6 +10,7 @@ on:
       - 'plugin-common/**'
       - 'gradle/libs.versions.toml'
       - 'gradle/local-sandbox.gradle'
+      - 'gradle/plugin-classes.gradle'
       - '.github/workflows/system-design-plugin.yml'
   pull_request:
     paths:
@@ -17,6 +18,7 @@ on:
       - 'plugin-common/**'
       - 'gradle/libs.versions.toml'
       - 'gradle/local-sandbox.gradle'
+      - 'gradle/plugin-classes.gradle'
       - '.github/workflows/system-design-plugin.yml'
 
 permissions:

@@ -6,6 +6,8 @@ This repository is a multi-module Gradle project for software engineering interv
 
 ## Build System
 
+All three IDE plugins apply `gradle/plugin-classes.gradle` to package ordinary Java compiler output and measure it with JaCoCo. They do not use GUI Designer forms or Javac2-generated null assertions. Use explicit validation for runtime contracts.
+
 - Build tool: Gradle 9.3.1 (`./gradlew` at repository root and in each plugin directory)
 - Multi-module layout in root `settings.gradle` for Java 17/21 modules, plus `includeBuild` composite builds for `plugin-common`, `coding-plugin`, and `system-design-plugin`
 - Shared plugin dependency and toolchain versions live in root `gradle/libs.versions.toml` and are imported by `plugin-common`, `coding-plugin`, and `system-design-plugin` (as well as root `build.gradle` for shared AssertJ/JaCoCo versions)

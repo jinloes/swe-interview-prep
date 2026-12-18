@@ -69,6 +69,9 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
 
 ## Build, Test, and Coverage
 
+`../gradle/plugin-classes.gradle` disables IntelliJ bytecode instrumentation.
+Keep `@NotNull` for inspections; enforce runtime preconditions explicitly.
+
 Run from `system-design-plugin/` with its own wrapper: `./gradlew test`, then
 `./gradlew check` before finishing (delegate full suite runs to a `task`
 subagent or pass `--quiet` to keep build logs out of main context). Coverage is

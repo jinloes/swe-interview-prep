@@ -176,14 +176,13 @@ JaCoCo runs with every `test` task and writes
 is part of `check`. It reads the last run's `build/jacoco/test.exec`, so it can
 also run after test failures with `--continue`.
 
-- **Gated:** every package except `ui`, measured on the instrumented classes
-  (`instrumentCode`). The test IDE loads plugin classes with `PathClassLoader`,
+- **Gated:** every package except `ui`, measured on Java compiler output via
+  `../gradle/plugin-classes.gradle`. The test IDE loads plugin classes with `PathClassLoader`,
   which is why the test task sets `includeNoLocationClasses`.
 - **Minimums:** 100% line (`1.00`) and 100% branch (`1.00`) across all non-`ui`
   packages (Windows requires Developer Mode or symlink privileges so the
-  symlink-safety tests run). Never lower these minimums. Avoid `@NotNull` on
-  gated Java classes because IntelliJ's `instrumentCode` weaves synthetic
-  null-check branches that cannot be reached through normal callers.
+  symlink-safety tests run). Never lower these minimums. `@NotNull` supports
+  static analysis only; enforce runtime preconditions explicitly.
 - **Excluded, with reasons:**
   - `ui/**`: Swing and JCEF components need a live IDE or browser. Its pure
     logic and action wiring are still tested directly (`PageJsonTest`,

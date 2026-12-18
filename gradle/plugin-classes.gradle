@@ -1,0 +1,12 @@
+// These plugins use no GUI Designer forms. Package javac output without Javac2 null checks.
+intellijPlatform {
+    instrumentCode = false
+}
+
+def coverageClasses = sourceSets.main.output.classesDirs.asFileTree.matching {
+    exclude project.coverageExclusions
+}
+
+tasks.withType(JacocoReportBase).configureEach {
+    classDirectories.setFrom(coverageClasses)
+}
