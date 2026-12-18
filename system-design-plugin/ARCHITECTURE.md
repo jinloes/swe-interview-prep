@@ -86,9 +86,10 @@ path. Checks pause for a minute after replacement unless another wake occurs.
 The tool window page renders from `PageState.View` and applies a `16px` root
 font-size floor (`max(16, round(fontSize + 2))`) so Mantine's `rem` scale stays
 readable against compact IDE label fonts. The tool window uses Mantine and
-`practice.css` with contrast-checked secondary and action colors based on the
-IDE theme. The clock ruler uses the current timer's phase boundaries and
-elapsed wall time; it neither controls progression nor requests feedback.
+`practice.css` with `practiceTheme.ts` deriving contrast-checked colors and
+opaque badge and feedback fills from the IDE theme. The clock ruler uses
+the current timer's phase boundaries and elapsed wall time; it neither
+controls progression nor requests feedback.
 Attempt management and readiness follow the tabbed workspace in reading order.
 `App` owns prompt mode for the lifetime of the tool-window page. Ambiguous
 mode hides picker summaries and renders `promptHtml` rather than `statementHtml`

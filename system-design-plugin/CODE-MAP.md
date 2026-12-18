@@ -59,6 +59,7 @@ to Staff. `practiceLevels.ts` also holds the pre-review checklists.
   turns with `MarkdownHtml`; `src/page.css` styles tables and blockquotes
   in both Coach and Clarify. `src/practice.css` is loaded only by the tool
   window and controls responsive layout, typography, focus and the phase ruler.
+  `src/practiceTheme.ts` supplies the IDE palette and feedback colors.
   `src/types.ts` mirrors `PageState` and `PageEvent`; change them together.
 - `editor.html` / `src/editor/main.tsx` / `src/editor/saveTracker.ts` /
   `src/editor/stencils.ts` — the Excalidraw editor with preloaded offline

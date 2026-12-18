@@ -88,7 +88,8 @@ export function CoachView({
   const prevAssistantCountRef = useRef(coachMessages.filter((m) => m.role === 'assistant').length);
   const clearButtonRef = useRef<HTMLButtonElement | null>(null);
   const keepButtonRef = useRef<HTMLButtonElement | null>(null);
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const replyRef = useRef<HTMLDivElement>(null);
+  const latestTurn = coachMessages.at(-1);
 
   const busy = coach.running || feedbackRunning;
   const canClear = coach.messages.length > 0 && !coach.running;
@@ -148,15 +149,16 @@ export function CoachView({
   }, [confirmClear]);
 
   useEffect(() => {
-    if (coachMessages.length === 0) {
+    if (latestTurn?.role !== 'assistant') {
       return;
     }
     const reduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    endRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'end' });
-  }, [coachMessages.length]);
+    replyRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    // At the history limit a new exchange replaces an older one without changing the count.
+  }, [coachMessages.length, latestTurn?.role, latestTurn?.text]);
 
   const submit = (shortcut?: string) => {
     const message = shortcut ?? draft;
@@ -261,7 +263,12 @@ export function CoachView({
       {coachMessages.length > 0 && (
         <Stack gap="xs" aria-label="Coach conversation">
           {coachMessages.map((turn, index) => (
-            <Paper key={`${index}:${turn.role}`} withBorder p="sm">
+            <Paper
+              key={`${index}:${turn.role}`}
+              ref={index === coachMessages.length - 1 && turn.role === 'assistant' ? replyRef : undefined}
+              withBorder
+              p="sm"
+            >
               <Stack gap={4}>
                 <Text size="xs" fw={700} c={turn.role === 'assistant' ? 'var(--practice-action)' : 'dimmed'}>
                   {turn.role === 'assistant' ? 'Coach' : 'You'}
@@ -276,7 +283,6 @@ export function CoachView({
               </Stack>
             </Paper>
           ))}
-          <div ref={endRef} />
         </Stack>
       )}
 

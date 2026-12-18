@@ -182,6 +182,30 @@ describe('System Design Coach tab', () => {
     });
   });
 
+  it('scrolls to the start of the newest reply, even when history rolls over', async () => {
+    const user = userEvent.setup();
+    const scroll = vi.mocked(Element.prototype.scrollIntoView);
+    const exchange = (answer: string): CoachTurn[] => [
+      { role: 'user', text: 'Explain caching', html: '' },
+      { role: 'assistant', text: answer, html: `<p>${answer}</p>` },
+    ];
+    const update = (messages: CoachTurn[]) => act(() => renderBridge(makeCoachState({
+      coach: { running: false, messages, error: '' },
+    })));
+    renderDom(<App />);
+    update([]);
+    await user.click(screen.getByRole('tab', { name: 'Coach' }));
+    const history = Array.from({ length: 9 }, () => exchange('Earlier reply')).flat();
+    for (const answer of ['First explanation', 'Updated explanation']) {
+      scroll.mockClear();
+      update([...history, ...exchange(answer)]);
+      expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+      expect(scroll.mock.contexts.at(-1)).toHaveTextContent(answer);
+      update([...history, ...exchange(answer)]);
+      expect(scroll).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it('asks for a worked tradeoff and a level-specific before/after critique', async () => {
     const user = userEvent.setup();
     renderDom(<App />);

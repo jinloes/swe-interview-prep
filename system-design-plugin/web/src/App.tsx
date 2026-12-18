@@ -5,7 +5,6 @@ import {
   Button,
   createTheme,
   Group,
-  luminance,
   MantineProvider,
   NavLink,
   Paper,
@@ -14,12 +13,12 @@ import {
   Stack,
   Text,
   TextInput,
-  type CSSVariablesResolver,
 } from '@mantine/core';
 import { send, snapshot, subscribe } from './bridge';
 import { GuideView } from './GuideView';
 import { difficultyColor, ProblemView, SectionLabel } from './ProblemView';
 import { levelLabel } from './practiceLevels';
+import { practiceVariables } from './practiceTheme';
 import { ReadinessPanel } from './ReadinessPanel';
 import type { ProblemItem, RecencyLevel, Theme, TrackItem, TrackRecency } from './types';
 
@@ -81,7 +80,7 @@ export function App() {
 
   const theme = state?.theme;
   const mantine = useMemo(() => (theme ? mantineTheme(theme) : undefined), [theme]);
-  const resolver = useMemo(() => (theme ? variables(theme) : undefined), [theme]);
+  const resolver = useMemo(() => (theme ? practiceVariables(theme) : undefined), [theme]);
 
   useEffect(() => {
     if (theme) {
@@ -474,25 +473,4 @@ function mantineTheme(theme: Theme) {
     primaryColor: 'blue',
     defaultRadius: 'sm',
   });
-}
-
-function variables(theme: Theme): CSSVariablesResolver {
-  const panel = luminance(theme.background);
-  const readable = (...options: string[]) => options.find((color) => {
-    const ink = luminance(color);
-    return (Math.max(panel, ink) + 0.05) / (Math.min(panel, ink) + 0.05) >= 4.5;
-  }) ?? theme.foreground;
-  const secondary = readable(theme.secondary, theme.dark ? '#a6abb5' : '#525866');
-  const action = readable(theme.accent, theme.dark ? '#83b5ff' : '#1759ae');
-  const colors = {
-    '--practice-secondary': secondary,
-    '--practice-action': action,
-    '--practice-alert': readable(theme.dark ? '#ff998c' : '#b3261e'),
-    '--mantine-color-body': theme.background,
-    '--mantine-color-text': theme.foreground,
-    '--mantine-color-dimmed': secondary,
-    '--mantine-color-default-border': theme.border,
-    '--mantine-color-anchor': action,
-  };
-  return () => ({ variables: {}, light: colors, dark: colors });
 }

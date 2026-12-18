@@ -134,10 +134,10 @@ export function FeedbackView({
         )}
         <div className="review-actions">
           {hasFocus && feedback.parsed && (
-            <Stack gap="xs" className="review-focus">
+            <Stack gap="xs" className="review-focus" data-severity={gap?.severity}>
               {gap && (
                 <Stack gap={4}>
-                  <Text fw={600}>{gap.severity}: {gap.dimension}</Text>
+                  <Text fw={600} className="review-heading">{gap.severity}: {gap.dimension}</Text>
                   <Text className="review-copy" dir="auto">{gap.text}</Text>
                 </Stack>
               )}
@@ -155,8 +155,8 @@ export function FeedbackView({
             </Stack>
           )}
           {canProbe && level === targetLevel && (
-            <Stack gap="xs">
-              <SectionLabel>Interactive follow-up round</SectionLabel>
+            <Stack gap="xs" className="review-probe">
+              <Text fw={600} className="review-heading">Interactive follow-up round</Text>
               <Text className="review-copy" dir="auto">{feedback.followUpQuestions[0]}</Text>
               <Textarea
                 aria-label="Follow-up answers"
@@ -328,7 +328,9 @@ function Items({ items, prefix }: { items: string[]; prefix: string }) {
             {tag ? (
               <Badge size="xs" variant="light" color={tag[1].toLowerCase() === 'blocker' ? 'red' :
                 tag[1].toLowerCase() === 'important' ? 'orange' : 'gray'}>{tag[1]}</Badge>
-            ) : prefix} {tag ? item.trim().slice(tag[0].length) : item}
+            ) : (
+              <span className="review-mark" data-strength={prefix === '+'}>{prefix}</span>
+            )} {tag ? item.trim().slice(tag[0].length) : item}
           </Text>
         );
       })}

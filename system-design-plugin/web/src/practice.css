@@ -151,11 +151,38 @@
 }
 
 .practice .mantine-Badge-root {
+  --mantine-color-teal-light-color: var(--practice-strength);
+  --mantine-color-green-light-color: var(--practice-strength);
+  --mantine-color-lime-light-color: var(--practice-strength);
+  --mantine-color-teal-light: var(--practice-strength-fill);
+  --mantine-color-green-light: var(--practice-strength-fill);
+  --mantine-color-lime-light: var(--practice-strength-fill);
+  --mantine-color-yellow-light-color: var(--practice-caution);
+  --mantine-color-orange-light-color: var(--practice-caution);
+  --mantine-color-yellow-light: var(--practice-caution-fill);
+  --mantine-color-orange-light: var(--practice-caution-fill);
+  --mantine-color-red-light-color: var(--practice-alert);
+  --mantine-color-red-light: var(--practice-alert-fill);
+  --mantine-color-violet-light-color: var(--practice-probe);
+  --mantine-color-violet-light: var(--practice-probe-fill);
+  --mantine-color-blue-light-color: var(--practice-action);
+  --mantine-color-blue-light: var(--practice-action-fill);
+  --mantine-color-blue-outline: var(--practice-action);
+  --mantine-color-gray-light-color: var(--mantine-color-text);
+  --mantine-color-gray-light: var(--mantine-color-body);
   height: auto;
   font-size: 0.75rem;
   text-transform: none;
   padding-block: 0.125rem;
-  color: var(--mantine-color-text);
+}
+
+.practice .mantine-Badge-root[data-variant='light'] {
+  border-color: color-mix(in srgb, currentColor 36%, var(--mantine-color-body));
+}
+
+.practice .mantine-Button-root[data-variant='light']:not(:disabled),
+.practice .mantine-Tabs-tab[data-active] {
+  background: var(--practice-action-fill);
 }
 
 .practice .mantine-Button-root:is([data-variant='subtle'], [data-variant='light']):not(:disabled),
@@ -230,9 +257,10 @@
 }
 
 .review-actions {
+  --review-ink: var(--practice-action);
+  --review-fill: var(--practice-action-fill);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
   gap: 1rem;
   margin-block: 0.5rem;
 }
@@ -241,9 +269,44 @@
   display: none;
 }
 
-.review-focus {
-  border-inline-start: 3px solid var(--practice-action);
-  padding-inline-start: 0.75rem;
+.review-focus[data-severity] {
+  --review-ink: var(--practice-caution);
+  --review-fill: var(--practice-caution-fill);
+}
+
+.review-focus[data-severity='Blocker'] {
+  --review-ink: var(--practice-alert);
+  --review-fill: var(--practice-alert-fill);
+}
+
+.review-probe {
+  --review-ink: var(--practice-probe);
+  --review-fill: var(--practice-probe-fill);
+}
+
+.review-probe .mantine-Textarea-input {
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+
+.review-focus,
+.review-probe {
+  border-inline-start: 3px solid var(--review-ink);
+  background: var(--review-fill);
+  padding: 0.75rem;
+}
+
+.review-heading {
+  color: var(--review-ink);
+}
+
+.review-mark {
+  font-weight: 700;
+  color: var(--practice-caution);
+}
+
+.review-mark[data-strength='true'] {
+  color: var(--practice-strength);
 }
 
 .practice .review-copy {
@@ -322,7 +385,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .practice :is(.mantine-Alert-root, .mantine-Badge-root, .mantine-NavLink-root[data-active]) {
+  .practice :is(.mantine-Alert-root, .mantine-NavLink-root[data-active]) {
     background: var(--mantine-color-body);
     outline: 1px solid currentColor;
   }
@@ -347,6 +410,10 @@
 }
 
 @media (prefers-contrast: more) {
+  .practice .mantine-Badge-root[data-variant='light'] {
+    border-color: currentColor;
+  }
+
   .practice {
     --mantine-color-default-border: var(--mantine-color-text);
     --mantine-color-dimmed: var(--mantine-color-text);

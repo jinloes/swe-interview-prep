@@ -105,8 +105,9 @@ the web pages.
    "For point 2, what does the cache save if every read still hits Postgres?"
    After a parsed review, use **Coach → Compare two reference designs** to
    request two alternatives and their tradeoffs. These are generated on demand,
-   not official solutions. Coach and Clarify replies support Markdown tables
-   and blockquotes alongside lists, emphasis, and code blocks.
+   not official solutions. Coach scrolls to the beginning of each new reply.
+   Coach and Clarify replies support Markdown tables and blockquotes alongside
+   lists, emphasis, and code blocks.
 
 If another project/editor saves the same diagram first, your stale scene is not
 allowed to overwrite it. The save-conflict banner keeps your local scene dirty:
