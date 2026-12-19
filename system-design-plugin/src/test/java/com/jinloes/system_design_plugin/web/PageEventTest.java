@@ -133,6 +133,8 @@ class PageEventTest {
         assertThat(ask).isEqualTo(new PageEvent(PageEvent.Type.ASK_COACH, "url-shortener", "Why consistent hashing?"));
         PageEvent clarify = PageEvent.parse("{\"type\":\"askClarify\",\"id\":\"url-shortener\",\"message\":\"What is the QPS?\"}");
         assertThat(clarify).isEqualTo(new PageEvent(PageEvent.Type.ASK_CLARIFY, "url-shortener", "What is the QPS?"));
+        assertThat(PageEvent.parse("{\"type\":\"newCoach\",\"id\":\"url-shortener\"}"))
+                .isEqualTo(new PageEvent(PageEvent.Type.NEW_COACH, "url-shortener", ""));
         assertThat(PageEvent.parse("{\"type\":\"clearCoach\",\"id\":\"url-shortener\"}"))
                 .isEqualTo(new PageEvent(PageEvent.Type.CLEAR_COACH, "url-shortener", ""));
         assertThat(PageEvent.parse("{\"type\":\"cancelCoach\"}"))

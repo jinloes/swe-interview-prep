@@ -295,7 +295,7 @@ class DesignSessionTest {
 
         clock.set(1_700_000_600_000L);
         workspace.saveFeedback(attempt, new InterviewFeedback.Stored(
-                parsedFeedback("Hire", 3, List.of()), "fp", "m", "t2").toJson());
+                parsedFeedback("Hire", 3, List.of("What if Redis fails?")), "fp", "m", "t2").toJson());
         session.recordCoachExchange("url-shortener", "How to shard?", "## Sharding\n\n- Hash by `short_code`");
         session.recordCoachExchange(
                 "url-shortener", com.jinloes.system_design_plugin.interview.CoachPrompt.Mode.CLARIFY,
@@ -315,9 +315,30 @@ class DesignSessionTest {
         assertThat(view.coach().messages().get(2).mode()).isEqualTo("clarify");
         assertThat(view.coach().messages().get(3).mode()).isEqualTo("clarify");
 
+        assertThat(withHistory.prompt()).contains("score=3", "What if Redis fails?", "Design changed since review: true");
+        var clarifyOnly = session.prepareCoach("url-shortener", "Senior",
+                com.jinloes.system_design_plugin.interview.CoachPrompt.Mode.CLARIFY, "Scale?");
+        assertThat(clarifyOnly.prompt()).contains("Optional TTL").doesNotContain("Hash by", "Structured review");
+        clock.incrementAndGet();
+        Attempt other = session.createAttempt("url-shortener");
+        assertThat(session.prepareCoach("url-shortener", "Senior", "Next?").prompt())
+                .doesNotContain("Hash by", "Structured review");
+        session.recordCoachExchange("url-shortener", "Other attempt", "Different solution");
+        session.selectAttempt(attempt.id());
+        assertThat(session.prepareCoach("url-shortener", "Senior", "Next?").prompt())
+                .contains("Hash by").doesNotContain("Different solution");
+        session.newCoach("url-shortener");
+        progress.loadState(progress.getState());
+        assertThat(session.prepareCoach("url-shortener", "Senior", "Again?").prompt())
+                .contains("Structured review", "Use base62 counter", "Optional TTL").doesNotContain("Hash by");
+        assertThat(session.view(false, ZoneOffset.UTC).coach().messages())
+                .extracting(PageState.CoachTurn::archived).containsExactly(true, true, false, false);
         session.clearCoach("url-shortener");
         assertThat(session.coachError()).isEmpty();
-        assertThat(session.view(false, ZoneOffset.UTC).coach().messages()).isEmpty();
+        assertThat(session.view(false, ZoneOffset.UTC).coach().messages())
+                .extracting(PageState.CoachTurn::mode).containsExactly("clarify", "clarify");
+        session.selectAttempt(other.id());
+        assertThat(session.prepareCoach("url-shortener", "Senior", "Next?").prompt()).contains("Different solution");
     }
 
     @Test

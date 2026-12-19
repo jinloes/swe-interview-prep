@@ -100,7 +100,13 @@ the web pages.
    the same attempt remain available from the review history selector. Each
    probe builds on recent answers at that level. Request fresh feedback to restart.
 6. Use **Coach → Critique & level up** to walk through a gap in your diagram
-   before and after a change. **Deep-dive tradeoffs** compares two choices
+   before and after a change. Coach checks the latest parsed interview review
+   for this attempt and level against your current work, or critiques independently
+   if none exists. **New chat** sets earlier messages aside without losing your
+   design or feedback. Switch attempts to restore their chats. The most recent
+   20 messages per attempt include archived messages. **Clear chat** deletes
+   both current and archived messages after confirmation, not clarifications
+   or feedback. **Deep-dive tradeoffs** compares two choices
    using the same request. You can follow up with a specific objection, like
    "For point 2, what does the cache save if every read still hits Postgres?"
    After a parsed review, use **Coach → Compare two reference designs** to
@@ -151,7 +157,8 @@ expectations, your notes, and a text summary of your diagram (labels and
 connections, not the image) through your installed and signed-in Copilot CLI.
 Follow-ups include recent questions and answers for this attempt and level.
 Coach requests can include your question, problem, target level, notes, diagram
-summary, latest parsed feedback summary at that level, and prior conversation.
+summary, latest parsed review at that level (including scores, strengths, gaps,
+missed expectations, next steps and questions), clarifications and active conversation.
 The CLI runs with every tool disabled, in an empty temporary directory, so it
 cannot read files, run commands, or browse. The plugin stores no tokens, and its
 pages load nothing from the network.

@@ -96,6 +96,12 @@ public final class CoachPrompt {
                     If the reference is unclear, ask for the missing detail rather than inventing it.
                     - Match the scope requested: answer simple questions briefly and honor requests for a plan \
                     or multiple alternatives. For a critique, go deep on the most consequential decision first.
+                    - For critiques with interviewer feedback, start from its highest-impact gap and name the \
+                    dimension and score. Check each finding against the current diagram and notes; credit fixes \
+                    and flag uncertainty rather than assuming earlier gaps still apply. Explain why the remaining \
+                    gap matters at the target level, show a before/after change and how to explain the tradeoff \
+                    aloud. Separate your own observations from the interviewer's. Without a review, critique \
+                    independently and never invent scores or findings.
                     - Treat the Excalidraw whiteboard (components, connections, and free-standing text) as the \
                     primary artifact; do not tell the learner to duplicate whiteboard text into `notes.md` when \
                     `notes.md` is blank. Label assumptions; don't invent diagram details or traffic figures.
@@ -135,8 +141,8 @@ public final class CoachPrompt {
                     .append("\n\n");
         }
         if (latestFeedbackSummary != null && !latestFeedbackSummary.isBlank()) {
-            prompt.append("## Latest interviewer feedback summary\n")
-                    .append(stripMarkers(latestFeedbackSummary.strip())).append("\n\n");
+            prompt.append("## Latest interviewer feedback\n<review>\n")
+                    .append(bounded(latestFeedbackSummary, MAX_CONTEXT_CHARS)).append("\n</review>\n\n");
         }
         if (history != null && !history.isEmpty()) {
             prompt.append("## Prior coaching conversation\n").append(HISTORY_OPEN).append('\n');
@@ -163,6 +169,8 @@ public final class CoachPrompt {
 
     private static String stripMarkers(String text) {
         return text
+                .replace("<review>", "[marker]")
+                .replace("</review>", "[marker]")
                 .replace(NOTES_OPEN, "[marker]")
                 .replace(NOTES_CLOSE, "[marker]")
                 .replace(DIAGRAM_OPEN, "[marker]")

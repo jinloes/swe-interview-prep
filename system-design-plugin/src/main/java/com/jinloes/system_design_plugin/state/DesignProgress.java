@@ -39,6 +39,7 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
         public String role = "";
         public String text = "";
         public String mode = "coach";
+        public boolean archived;
     }
 
     public static final class Data {
@@ -186,6 +187,7 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
         boolean changed;
         synchronized (this) {
             boolean removedEntry = data.attempts.remove(attemptId) != null;
+            data.coachHistory.remove("attempt:" + attemptId);
             boolean removedSelection = data.selectedAttempts.values().removeIf(selected -> selected.equals(attemptId));
             changed = removedEntry || removedSelection;
         }
@@ -440,6 +442,18 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
         notifyListeners();
     }
 
+    public void resetCoach(String key, boolean delete) {
+        synchronized (this) {
+            List<CoachTurn> turns = data.coachHistory.getOrDefault(key, new ArrayList<>());
+            if (delete) {
+                turns.removeIf(turn -> "coach".equals(turn.mode));
+            } else {
+                turns.stream().filter(turn -> "coach".equals(turn.mode)).forEach(turn -> turn.archived = true);
+            }
+        }
+        notifyListeners();
+    }
+
     public void clearCoachHistory(String problemId) {
         boolean changed;
         synchronized (this) {
@@ -528,6 +542,7 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
         copy.role = "assistant".equals(source.role) ? "assistant" : "user";
         copy.text = source.text == null ? "" : source.text;
         copy.mode = "clarify".equals(source.mode) ? "clarify" : "coach";
+        copy.archived = source.archived;
         return copy;
     }
 

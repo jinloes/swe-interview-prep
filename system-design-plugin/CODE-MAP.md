@@ -50,8 +50,9 @@ to Staff. `practiceLevels.ts` also holds the pre-review checklists.
   level-calibrated 5-point pre-review checklist, attempt rename/delete, visible
   disabled-control explanations, review-over-review score deltas, live review
   status announcements, interactive follow-up probe input, and an
-  always-available System Design Coach with quick-start prompts and per-problem
-  chat history). `reviewGap.ts` selects the highlighted review gap and
+  always-available System Design Coach with quick-start prompts, per-attempt
+  history and a read-only archive). `DesignSession` selects the matching structured
+  review and active messages. `reviewGap.ts` selects the highlighted review gap and
   builds the bounded editable question shared by Feedback and Coach.
   `CoachView.quickPrompts` supplies the tradeoff and critique
   questions; `CoachPrompt.build` sets the teaching style for both shortcuts

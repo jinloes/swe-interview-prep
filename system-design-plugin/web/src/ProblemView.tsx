@@ -517,6 +517,7 @@ export function ProblemView({
 
         <Tabs.Panel value="coach" pt="sm">
           <CoachView
+            key={`${problem.id}:${attempt}`}
             gap={gap}
             draftRequested={draftRequested}
             onDraftHandled={() => setDraftRequested(false)}

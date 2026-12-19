@@ -72,7 +72,10 @@ public final class PageState {
     }
 
     /** One turn in the per-problem AI Coach / Clarify conversation. Assistant turns carry escaped HTML from {@link MarkdownHtml}. */
-    public record CoachTurn(String role, String text, String html, String mode) {
+    public record CoachTurn(String role, String text, String html, String mode, boolean archived) {
+        public CoachTurn(String role, String text, String html, String mode) {
+            this(role, text, html, mode, false);
+        }
         public CoachTurn(String role, String text, String html) {
             this(role, text, html, "coach");
         }
@@ -85,7 +88,7 @@ public final class PageState {
         }
     }
 
-    /** Per-problem AI Coach state shown in the Coach tab. */
+    /** Selected conversation and problem clarifications. */
     public record Coach(boolean running, List<CoachTurn> messages, String error) {
         public static final Coach EMPTY = new Coach(false, List.of(), "");
 
@@ -218,6 +221,7 @@ public final class PageState {
             item.addProperty("text", turn.text());
             item.addProperty("html", turn.html());
             item.addProperty("mode", turn.mode());
+            item.addProperty("archived", turn.archived());
             messages.add(item);
         }
         object.add("messages", messages);

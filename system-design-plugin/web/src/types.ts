@@ -101,6 +101,7 @@ export type CoachTurn = {
   text: string;
   html: string;
   mode?: 'coach' | 'clarify';
+  archived?: boolean;
 };
 
 export type CoachState = {
@@ -135,6 +136,7 @@ export type PageEvent =
         | 'openAttempt'
         | 'deleteAttempt'
         | 'revealHint'
+        | 'newCoach'
         | 'clearCoach';
       id: string;
     }

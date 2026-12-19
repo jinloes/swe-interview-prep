@@ -47,7 +47,7 @@ function quickPrompts(hasAttempt: boolean, targetLevel: string): QuickPrompt[] {
     hasAttempt
       ? {
           label: 'Critique & level up',
-          prompt: `Review my diagram and notes against the ${targetLevel} bar. What should I keep? Show the biggest gap with a concrete example, what to change on my whiteboard, and how the same example plays out after the change.`,
+          prompt: `Review my diagram and notes against the ${targetLevel} bar. Start with the latest interviewer feedback if available. What have I already fixed? What should I keep? Show the biggest remaining gap with a concrete example, what to change on my whiteboard, and how the same example plays out after the change. How would I explain the tradeoff in the interview?`,
         }
       : {
           label: `What ${targetLevel} looks like`,
@@ -83,7 +83,8 @@ export function CoachView({
   const pendingDraft = useRef<{ text: string; history: CoachState['messages'] } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [liveStatus, setLiveStatus] = useState(() => (coach.running ? 'Coach is thinking…' : ''));
-  const coachMessages = coach.messages.filter((turn) => turn.mode !== 'clarify');
+  const coachMessages = coach.messages.filter((turn) => turn.mode !== 'clarify' && !turn.archived);
+  const archived = coach.messages.filter((turn) => turn.archived && turn.mode !== 'clarify');
   const prevRunningRef = useRef(coach.running);
   const prevAssistantCountRef = useRef(coachMessages.filter((m) => m.role === 'assistant').length);
   const clearButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -92,7 +93,7 @@ export function CoachView({
   const latestTurn = coachMessages.at(-1);
 
   const busy = coach.running || feedbackRunning;
-  const canClear = coach.messages.length > 0 && !coach.running;
+  const canClear = coachMessages.length + archived.length > 0 && !coach.running;
   const assistantCount = coachMessages.filter((m) => m.role === 'assistant').length;
 
   const suggestedQuestion = gap && !busy ? discussionQuestion(gap) : '';
@@ -189,6 +190,12 @@ export function CoachView({
                 {targetLevel}
               </Badge>
             </Group>
+            {coachMessages.length > 0 && !confirmClear && (
+              <Button size="compact-xs" variant="light" disabled={busy}
+                onClick={() => send({ type: 'newCoach', id: problemId })}>
+                New chat
+              </Button>
+            )}
             {canClear && !confirmClear && (
               <Button
                 ref={clearButtonRef}
@@ -211,6 +218,7 @@ export function CoachView({
 
           {confirmClear && canClear && (
             <Alert color="red" title="Clear coaching conversation?">
+              Delete current and archived Coach messages for this {hasAttempt ? 'attempt' : 'problem'}? Clarifications and reviews will stay.
               <Group gap="xs">
                 <Button
                   size="compact-xs"
@@ -260,6 +268,16 @@ export function CoachView({
         </Alert>
       )}
 
+      {archived.length > 0 && (
+        <details>
+          <summary>Earlier coaching messages (not sent to Coach)</summary>
+          {archived.map((turn, index) => (
+            <Text key={index} size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+              <strong>{turn.role === 'assistant' ? 'Coach' : 'You'}: </strong>{turn.text}
+            </Text>
+          ))}
+        </details>
+      )}
       {coachMessages.length > 0 && (
         <Stack gap="xs" aria-label="Coach conversation">
           {coachMessages.map((turn, index) => (

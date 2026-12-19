@@ -153,8 +153,11 @@ before feedback.
    Each level gets only its own verdict examples. The UI and prompts display
    the persisted `Staff+` ID as `Staff`; `Senior Staff` has a separate ID and
    evaluates cross-team contracts, independent adoption and evolution.
-   Coach uses the selected scope and the latest parsed review summary for
-   that attempt and level. Conversation history remains problem-scoped. Only the grader gets
+   Coach uses the latest parsed structured review for that attempt and level,
+   flagging changed input by fingerprint. Coach history is attempt-scoped;
+   legacy and pre-attempt messages remain problem-scoped. New chat marks
+   previous Coach turns archived within the bounded history, excluding them
+   from prompts. Clarify receives neither Coach turns nor review details. Only the grader gets
    the seven dimension-specific score anchors and verdict rules. It distinguishes
    missing evidence from a demonstrated violation and credits justified corrections.
    Learner content is fenced with markers that

@@ -37,6 +37,8 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
   Never interpolate page-supplied track text. Do not add files, paths,
   project contents, or environment data to the prompt.
 - Keep worked design decisions and interview answers in Coach mode only.
+- Keep archived turns out of prompts. Match Coach reviews by attempt and level;
+  never include Coach replies or review details in Clarify.
   Clarify scopes requirements without prescribing an architecture.
 - Keep `Staff+` as the persisted and bridge ID for **Staff**. Never reuse it
   for **Senior Staff**, which has its own ID, scores and probe history.

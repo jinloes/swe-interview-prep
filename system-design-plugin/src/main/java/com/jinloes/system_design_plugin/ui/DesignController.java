@@ -127,6 +127,7 @@ final class DesignController implements Disposable {
                 case ASK_COACH -> askCoach(event.id(), CoachPrompt.Mode.COACH, event.text());
                 case ASK_CLARIFY -> askCoach(event.id(), CoachPrompt.Mode.CLARIFY, event.text());
                 case CLEAR_COACH -> session.clearCoach(event.id());
+                case NEW_COACH -> session.newCoach(event.id());
                 case CANCEL_COACH -> cancelCoach();
                 case SELECT_LEVEL -> session.selectLevel(event.text());
                 case CANCEL_FEEDBACK -> cancel();
@@ -306,10 +307,10 @@ final class DesignController implements Disposable {
                     }
                 }
                 try {
-                    DesignSession.PreparedCoach prepared = session.prepareCoach(problemId, targetLevel, mode, question);
+                    DesignSession.PreparedCoach prepared = session.prepareCoach(problemId, targetLevel, mode, question, attemptId);
                     String reply = new CopilotInterviewer().runRaw(
                             prepared.prompt(), run, () -> cancel.get() || progressIndicator.isCanceled());
-                    session.recordCoachExchange(prepared.problem().id(), mode, prepared.question(), reply.strip());
+                    session.recordCoachExchange(prepared.problem().id(), mode, prepared.question(), reply.strip(), attemptId);
                 } catch (CopilotInterviewer.InterviewException | IOException | RuntimeException exception) {
                     if (!(exception instanceof CopilotInterviewer.InterviewException)) {
                         LOG.warn("Coach request failed", exception);
