@@ -14,6 +14,7 @@ import com.intellij.openapi.editor.event.DocumentListener;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.Disposer;
 import com.intellij.ui.OnePixelSplitter;
 import com.intellij.ui.components.ActionLink;
 import com.intellij.ui.components.JBLabel;
@@ -37,7 +38,11 @@ import org.jetbrains.annotations.NotNull;
 import javax.swing.DefaultListModel;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
+import java.awt.Desktop;
+import java.awt.desktop.SystemSleepEvent;
+import java.awt.desktop.SystemSleepListener;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -50,7 +55,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
-final class PracticePanel extends JPanel implements Disposable, PracticeActions.RunControls {
+final class PracticePanel extends JPanel implements Disposable, PracticeActions.RunControls, SystemSleepListener {
     static final int WIDE_LAYOUT_THRESHOLD_PX = 720;
     private static final int PROBLEM_TAB = 0;
     private static final int GUIDE_TAB = 1;
@@ -227,6 +232,27 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
             }
         }, this);
         filter();
+        if (Desktop.isDesktopSupported()) {
+            Desktop desktop = Desktop.getDesktop();
+            if (desktop.isSupported(Desktop.Action.APP_EVENT_SYSTEM_SLEEP)) {
+                desktop.addAppEventListener(this);
+                Disposer.register(this, () -> desktop.removeAppEventListener(this));
+            }
+        }
+    }
+
+    @Override
+    public void systemAboutToSleep(SystemSleepEvent event) {
+    }
+
+    @Override
+    public void systemAwoke(SystemSleepEvent event) {
+        // JCEF can keep a stale surface even when the display scale hasn't changed.
+        SwingUtilities.invokeLater(() -> {
+            if (!disposed) {
+                problem.resetView();
+            }
+        });
     }
 
     List<AnAction> titleActions() {

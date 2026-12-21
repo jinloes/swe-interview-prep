@@ -163,6 +163,10 @@ while the timer runs. **Finish and check** submits for normal correctness
 checks; going over time still allows an independent solve. Leaving without
 scoring keeps the file. The countdown does not resume across IDE restarts.
 
+On macOS, the Problem tab reloads after system wake without changing your
+selected exercise or attempt. If the page stays frozen, click **Reset View**
+(the circular arrows in the Coding toolbar) to reload the embedded tabs.
+
 ## Study guides
 
 Pick a topic in the **Guide** selector above the filters to study one interview

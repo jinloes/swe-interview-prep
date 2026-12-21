@@ -70,6 +70,26 @@ class PracticePanelTest {
     }
 
     @Test
+    void wakeRestoresStaleProblemWithoutChangingSelection() {
+        EdtTestUtil.runInEdtAndWait(() -> {
+            PracticePanel panel = new PracticePanel(fixture.getProject());
+            try {
+                PlatformTestUtil.dispatchAllInvocationEventsInIdeEventQueue();
+                var problem = UIUtil.findComponentsOfType(panel, javax.swing.JEditorPane.class).stream()
+                        .filter(pane -> pane.getContentType().equals("text/html"))
+                        .findFirst().orElseThrow();
+                String original = problem.getText();
+                problem.setText("stale problem");
+                panel.systemAwoke(null);
+                PlatformTestUtil.dispatchAllInvocationEventsInIdeEventQueue();
+                assertThat(problem.getText()).isEqualTo(original);
+            } finally {
+                Disposer.dispose(panel);
+            }
+        });
+    }
+
+    @Test
     void deregistersItsRunListenerOnDisposeSoReopeningTheToolWindowDoesNotLeakPanels() {
         EdtTestUtil.runInEdtAndWait(() -> {
             PracticeRunner runner = fixture.getProject().getService(PracticeRunner.class);
