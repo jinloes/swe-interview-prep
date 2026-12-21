@@ -20,7 +20,7 @@ public record Mastery(String label, LocalDate review, boolean independent) {
         entry.studyDay = today.toEpochDay();
         entry.studyOrder = System.currentTimeMillis();
         if (status != Status.PASSED) entry.studyOutcome = "Learning";
-        else if (entry.usedCoach || entry.hintsRevealed > 1) entry.studyOutcome = "Assisted";
+        else if (entry.usedCoach || entry.viewedEditorial || entry.hintsRevealed > 1) entry.studyOutcome = "Assisted";
         else if (entry.hintsRevealed == 1) entry.studyOutcome = "One hint";
         else if (timed && entry.mockElapsedSeconds <= entry.mockLimitSeconds) entry.studyOutcome = "Proficient";
         else entry.studyOutcome = "Independent";

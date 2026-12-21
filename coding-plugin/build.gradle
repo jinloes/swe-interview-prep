@@ -242,6 +242,11 @@ def webUi = tasks.register('webUi', com.github.gradle.node.npm.task.NpmTask) {
 }
 
 tasks.named('processResources') {
+    from('src/test/resources/reference') {
+        include '*/Solution.java'
+        rename 'Solution.java', 'solution.txt'
+        into 'editorials'
+    }
     from(webUi) { into 'web' }
     from(configurations.exampleLibraries) { into 'example-libraries' }
     from(exampleLibrariesIndex) { into 'example-libraries' }

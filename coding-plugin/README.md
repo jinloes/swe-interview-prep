@@ -141,6 +141,12 @@ Open **Coding > Readiness** for independent solves by topic, reviews due,
 on-time mock passes, and up to three fresh attempts to start today. Overdue
 reviews come first, followed by unassessed attempts and new exercises.
 Historical passes remain intact but aren't treated as independent by default.
+Daily suggestions follow the catalog filters and reserve a spot for a new exercise
+when possible. Use **Resume** to reopen an unfinished file instead of starting fresh.
+
+Use **Study** to compare saved attempts or record a mistake and private reflection.
+Save editor changes first if you want them included in the comparison. The optional
+Coach debrief asks about your code without sending the journal.
 
 Full checks schedule practice after 1 day for an unsuccessful attempt, 2 for
 an assisted solve (AI Coach or multiple hints), 4 for one hint, and 7, 14,

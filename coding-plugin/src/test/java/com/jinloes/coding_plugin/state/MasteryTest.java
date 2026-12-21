@@ -13,6 +13,19 @@ class MasteryTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 15);
 
     @Test
+    void editorialAssistsOnlyBeforeFirstPass() {
+        var entry = new Entry();
+        entry.viewedEditorial = true;
+        Mastery.record(entry, Status.PASSED, TODAY);
+        assertThat(entry.studyOutcome).isEqualTo("Assisted");
+        var solved = new Entry();
+        Mastery.record(solved, Status.PASSED, TODAY);
+        solved.viewedEditorial = true;
+        Mastery.record(solved, Status.PASSED, TODAY.plusDays(1));
+        assertThat(solved.studyOutcome).isEqualTo("Independent");
+    }
+
+    @Test
     void ignoresInfrastructureAndKeepsFirstSolve() {
         Entry entry = new Entry();
         for (var status : List.of(Status.CANCELLED, Status.NOT_RUN, Status.RUNNER_ERROR, Status.RUNNING)) {
