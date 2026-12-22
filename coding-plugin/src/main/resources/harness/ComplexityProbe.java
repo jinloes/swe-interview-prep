@@ -19,6 +19,8 @@ public final class ComplexityProbe {
     private static final long WARMUP_MIN_NANOS = 300_000_000L;
     private static final long WARMUP_MAX_NANOS = 2_000_000_000L;
     private static final int MEASURED_REPETITIONS = 7;
+    private static final long TARGET_NANOS = 100_000;
+    private static final int MAX_CALLS = 131_072;
     private static final int SLOW_REPETITIONS = 3;
     private static final long SLOW_CALL_NANOS = 250_000_000L;
     private static final long BUDGET_NANOS = 6_000_000_000L;
@@ -31,24 +33,44 @@ public final class ComplexityProbe {
         try {
             long deadline = System.nanoTime() + BUDGET_NANOS;
             warmUp();
-            int completed = 0;
-            for (int size : Workload.SIZES) {
-                if (System.nanoTime() > deadline) {
-                    message = "Stopped after " + completed + " of " + Workload.SIZES.length
-                            + " sizes to stay within its time budget.";
-                    break;
+            // Interleave sizes so identical inputs do not train different branch histories
+            // at each size. Keep publishing partial results for the timeout reader.
+            List<List<Measurement>> runs = new ArrayList<>();
+            for (int size : Workload.SIZES) runs.add(new ArrayList<>());
+            long firstRoundStart = System.nanoTime();
+            rounds:
+            for (int round = 0; round < MEASURED_REPETITIONS; round++) {
+                for (int i = 0; i < Workload.SIZES.length; i++) {
+                    if (System.nanoTime() > deadline) {
+                        message = "Stopped after " + round + " complete rounds to stay within its time budget.";
+                        break rounds;
+                    }
+                    List<Measurement> samples = runs.get(i);
+                    if (round >= SLOW_REPETITIONS && samples.stream().anyMatch(m -> m.rawNanos() >= SLOW_CALL_NANOS)) {
+                        continue;
+                    }
+                    int size = Workload.SIZES[i];
+                    samples.add(batch(size, Math.max(1, Workload.units(size)), deadline));
+                    if (round == 0 || i == Workload.SIZES.length - 1) {
+                        summarize(runs, measurements);
+                        writeReport(directory, measurements, "failed", "Timed out during measurement.");
+                    }
                 }
-                Measurement measurement = measure(size, deadline);
-                measurements.append("size=").append(size)
-                        .append(" nanos=").append(measurement.nanos())
-                        .append(" bytes=").append(measurement.bytes())
-                        .append(" rawNanos=").append(measurement.rawNanos())
-                        .append(" units=").append(measurement.units())
-                        .append("\n");
-                completed++;
-                writeReport(directory, measurements, "failed",
-                        "Timed out after " + completed + " of " + Workload.SIZES.length + " sizes.");
+                // Larger inputs may trigger compilation paths the smallest warm-up
+                // never reached. Only fast sweeps can afford a full-size warm-up.
+                if (round == 0 && System.nanoTime() - firstRoundStart < WARMUP_MIN_NANOS / 4) {
+                    long until = Math.min(deadline, firstRoundStart + WARMUP_MIN_NANOS);
+                    while (System.nanoTime() < until) {
+                        for (int size : Workload.SIZES) {
+                            if (System.nanoTime() >= until) break;
+                            Workload.run(Workload.prepare(size));
+                        }
+                    }
+                    runs.forEach(List::clear);
+                    round = -1;
+                }
             }
+            summarize(runs, measurements);
         } catch (RuntimeException | StackOverflowError | OutOfMemoryError failure) {
             status = "failed";
             message = failure.getClass().getSimpleName()
@@ -105,31 +127,52 @@ public final class ComplexityProbe {
         }
     }
 
-    private static Measurement measure(int size, long deadline) {
-        long units = Math.max(1, Workload.units(size));
-        List<Long> times = new ArrayList<>();
-        List<Long> rawTimes = new ArrayList<>();
-        List<Long> allocations = new ArrayList<>();
-        int targetRepetitions = MEASURED_REPETITIONS;
-        for (int repetition = 0; repetition < targetRepetitions; repetition++) {
-            if (repetition > 0 && System.nanoTime() > deadline) {
-                break;
-            }
-            Object state = Workload.prepare(size);
-            long allocatedBefore = allocatedBytes();
-            long started = System.nanoTime();
-            Workload.run(state);
-            long elapsed = System.nanoTime() - started;
-            long allocatedAfter = allocatedBytes();
-            times.add(elapsed / units);
-            rawTimes.add(elapsed);
-            allocations.add(allocatedBefore < 0 || allocatedAfter < 0
-                    ? -1 : Math.max(0, allocatedAfter - allocatedBefore) / units);
-            if (elapsed >= SLOW_CALL_NANOS) {
-                targetRepetitions = Math.min(targetRepetitions, SLOW_REPETITIONS);
-            }
+    private static void summarize(List<List<Measurement>> runs, StringBuilder measurements) {
+        measurements.setLength(0);
+        for (int i = 0; i < runs.size(); i++) {
+            List<Measurement> samples = runs.get(i);
+            if (samples.isEmpty()) break;
+            // The lower quartile reduces stalls without relying on a single fastest
+            // run. Keep the median for partial or slow sweeps with fewer samples.
+            samples.sort(java.util.Comparator.comparingDouble(m -> (double) m.rawNanos() / m.units()));
+            Measurement timing = samples.get(samples.size() == MEASURED_REPETITIONS
+                    ? samples.size() / 4 : samples.size() / 2);
+            measurements.append("size=").append(Workload.SIZES[i])
+                    .append(" nanos=").append(timing.nanos())
+                    .append(" bytes=").append(median(samples.stream().map(Measurement::bytes).toList()))
+                    .append(" rawNanos=").append(timing.rawNanos())
+                    .append(" units=").append(timing.units()).append('\n');
         }
-        return new Measurement(median(times), median(allocations), median(rawTimes), units);
+    }
+
+    private static Measurement batch(int size, long units, long deadline) {
+        long elapsed = 0;
+        long bytes = 0;
+        int calls = 0;
+        Object[] states = new Object[64];
+        int chunk = 1;
+        do {
+            // Grow only for cheap inputs. Never time preparation or reuse mutated state.
+            long before = allocatedBytes();
+            for (int i = 0; i < chunk; i++) {
+                states[i] = Workload.prepare(size);
+            }
+            long prepared = allocatedBytes();
+            long started = System.nanoTime();
+            for (int i = 0; i < chunk; i++) {
+                Workload.run(states[i]);
+            }
+            elapsed += System.nanoTime() - started;
+            long after = allocatedBytes();
+            bytes = bytes < 0 || prepared < 0 || after < 0 ? -1 : bytes + Math.max(0, after - prepared);
+            Arrays.fill(states, null);
+            calls += chunk;
+            if (before >= 0 && prepared - before < 1_048_576) {
+                chunk = Math.min(states.length, chunk * 2);
+            }
+        } while (elapsed < TARGET_NANOS && calls + chunk <= MAX_CALLS && System.nanoTime() < deadline);
+        long totalUnits = units * calls;
+        return new Measurement(elapsed / totalUnits, bytes < 0 ? -1 : bytes / totalUnits, elapsed, totalUnits);
     }
 
     private static long median(List<Long> values) {

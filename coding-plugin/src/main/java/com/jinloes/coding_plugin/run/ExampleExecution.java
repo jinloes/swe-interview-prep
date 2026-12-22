@@ -34,7 +34,6 @@ import java.util.function.Consumer;
 
 import static com.jinloes.coding_plugin.run.RunDecisions.exampleFinishedText;
 import static com.jinloes.coding_plugin.run.RunDecisions.exampleInstallPreflight;
-import static com.jinloes.coding_plugin.run.RunDecisions.exampleResultText;
 import static com.jinloes.coding_plugin.run.RunDecisions.exampleRunnerOwned;
 import static com.jinloes.coding_plugin.run.RunDecisions.exampleStart;
 
@@ -46,6 +45,13 @@ import static com.jinloes.coding_plugin.run.RunDecisions.exampleStart;
  * reference remains the single source of truth.
  */
 final class ExampleExecution {
+    private volatile Execution execution;
+    private record Execution(RunSession.RunControl control, java.util.UUID id) {}
+
+    private java.util.UUID identity(RunSession.ExampleSession examples) {
+        Execution current = execution;
+        return current != null && current.control() == examples.control() ? current.id() : null;
+    }
     private final Project project;
     private final ManagedPracticeWorkspace attempts;
     private final AtomicReference<RunSession> session;
@@ -96,18 +102,18 @@ final class ExampleExecution {
             stopOwnedProcess(control, handler);
             return;
         }
-        publish.accept(new RunEvent.Started(RunEvent.attemptId(examples.attempt()), start.message()));
+        publish.accept(new RunEvent.Started(RunEvent.attemptId(examples.attempt()), start.message(), identity(examples)));
     }
 
     void processNotStarted(RunSession.ExampleSession examples) {
         if (examples != null) {
-            finish("Example launch did not complete. See the IDE notification and Run console.");
+            finish(examples, "Example launch did not complete. See the IDE notification and Run console.", null);
         }
     }
 
     void processTerminated(RunSession.ExampleSession examples, int exitCode) {
         if (examples != null) {
-            finish(diagnoseTermination(examples, exitCode));
+            finish(examples, diagnoseTermination(examples, exitCode), exitCode);
         }
     }
 
@@ -127,7 +133,7 @@ final class ExampleExecution {
         return message;
     }
 
-    void launchAfterSave(String attemptId, String input, boolean debug) throws ExecutionException {
+    void launchAfterSave(String attemptId, String input, boolean debug, java.util.UUID id) throws ExecutionException {
         ManagedPracticeWorkspace.Attempt attempt;
         try {
             attempt = attempts.read(attemptId);
@@ -137,21 +143,28 @@ final class ExampleExecution {
         PracticeModuleWorkspace modules = PracticeModuleWorkspace.get(project);
         modules.open(attempt);
         Path runner = modules.prepareExampleHarness(attempt, ExerciseCatalog.find(attempt.exerciseId()));
-        claimSession(modules, attempt, input, debug, () -> attempts.fingerprint(attempt));
-        publish.accept(new RunEvent.Started(attemptId, "Compiling examples."));
+        var claimed = claimSession(modules, attempt, input, debug, () -> attempts.fingerprint(attempt));
+        execution = new Execution(claimed.control(), id);
+        publish.accept(new RunEvent.Started(attemptId, "Compiling examples.", id));
         AppExecutorUtil.getAppExecutorService().execute(() -> {
             try {
                 modules.compileExamples(attempt, runner);
             } catch (ExecutionException exception) {
-                finish(exception.getMessage());
+                finish(claimed, exception.getMessage(), null);
                 return;
             }
             ApplicationManager.getApplication().invokeLaterOnWriteThread(() ->
-                    installConfiguration(attempt, attemptId, runner, input, debug));
+                    installCompiled(claimed, runner));
         });
     }
 
-    void claimSession(PracticeModuleWorkspace modules, ManagedPracticeWorkspace.Attempt attempt,
+    void installCompiled(RunSession.ExampleSession claimed, Path runner) {
+        if (session.get() == claimed) {
+            installConfiguration(claimed.attempt(), claimed.attempt().id(), runner, claimed.input(), claimed.debug());
+        }
+    }
+
+    RunSession.ExampleSession claimSession(PracticeModuleWorkspace modules, ManagedPracticeWorkspace.Attempt attempt,
                       String input, boolean debug, RunDecisions.Fingerprinter fingerprinter)
             throws ExecutionException {
         String fingerprint;
@@ -167,6 +180,7 @@ final class ExampleExecution {
             modules.clearExampleHarness(attempt);
             throw new ExecutionException("A practice run is already active. Stop it before starting another.");
         }
+        return claimed;
     }
 
     void installConfiguration(
@@ -191,41 +205,67 @@ final class ExampleExecution {
                 }
                 RunnerAndConfigurationSettings settings = ExampleRunConfigurations.install(
                         project, attempt, attemptId, javaFile, module, input, debug);
-                session.set(current.installed((ApplicationConfiguration) settings.getConfiguration(), settings));
-                try {
-                    configurationLauncher.accept(settings, debug
-                            ? DefaultDebugExecutor.getDebugExecutorInstance()
-                            : DefaultRunExecutor.getRunExecutorInstance());
-                } catch (RuntimeException failure) {
-                    finish("Example launch failed before execution: " + failure.getMessage());
-                    throw failure;
-                }
+                installAndLaunch(current, settings, debug);
             });
         } catch (ExecutionException exception) {
             finish("Example launch failed before execution: " + exception.getMessage());
         }
     }
 
+    void installAndLaunch(RunSession.ExampleSession current, RunnerAndConfigurationSettings settings, boolean debug) {
+        var installed = current.installed((ApplicationConfiguration) settings.getConfiguration(), settings);
+        if (!session.compareAndSet(current, installed)) {
+            untrackAndRemove.accept(settings);
+            return;
+        }
+        try {
+            configurationLauncher.accept(settings, debug
+                    ? DefaultDebugExecutor.getDebugExecutorInstance()
+                    : DefaultRunExecutor.getRunExecutorInstance());
+        } catch (RuntimeException failure) {
+            finish(installed, "Example launch failed before execution: " + failure.getMessage(), null);
+            throw failure;
+        }
+    }
+
     void finish(String text) {
+        if (session.get() instanceof RunSession.ExampleSession current) finish(current, text, null);
+    }
+
+    private void finish(RunSession.ExampleSession owner, String text, Integer exitCode) {
+        var id = identity(owner);
         ApplicationManager.getApplication().invokeLaterOnWriteThread(() ->
                 WriteIntentReadAction.run(() -> {
+                    var current = session.getAndUpdate(value -> value instanceof RunSession.ExampleSession active
+                            && active.control() == owner.control() ? RunSession.IDLE : value);
+                    if (!(current instanceof RunSession.ExampleSession examples)
+                            || examples.control() != owner.control()) return;
+                    execution = null;
                     String resultText = text;
-                    ManagedPracticeWorkspace.Attempt attempt = null;
-                    String fingerprint = null;
-                    RunnerAndConfigurationSettings settings = null;
-                    if (session.getAndSet(RunSession.IDLE) instanceof RunSession.ExampleSession examples) {
-                        attempt = examples.attempt();
-                        fingerprint = examples.fingerprint();
-                        settings = examples.settings();
+                    var attempt = examples.attempt();
+                    var outcome = exitCode == null ? RunEvent.Outcome.NOT_STARTED
+                            : exitCode == 0 ? RunEvent.Outcome.EXITED : RunEvent.Outcome.FAILED;
+                    if (examples.control().stopReason() != null) {
+                        outcome = RunEvent.Outcome.CANCELLED;
+                        resultText = exitCode == null ? "Example launch cancelled." : "Example run cancelled.";
                     }
-                    untrackAndRemove.accept(settings);
+                    untrackAndRemove.accept(examples.settings());
                     if (attempt != null && !project.isDisposed()) {
-                        ManagedPracticeWorkspace.Attempt finishedAttempt = attempt;
-                        PracticeModuleWorkspace.get(project).clearExampleHarness(finishedAttempt);
-                        resultText = exampleResultText(resultText, fingerprint,
-                                () -> attempts.fingerprint(finishedAttempt));
+                        PracticeModuleWorkspace.get(project).clearExampleHarness(attempt);
+                        if (outcome == RunEvent.Outcome.EXITED || outcome == RunEvent.Outcome.FAILED) {
+                            try {
+                                if (!attempts.fingerprint(attempt).equals(examples.fingerprint())) {
+                                    outcome = RunEvent.Outcome.STALE;
+                                    resultText = "STALE: files changed during the example run; run the current solution again.";
+                                }
+                            } catch (IOException error) {
+                                outcome = RunEvent.Outcome.STALE;
+                                resultText = "Example result is unavailable: " + error.getMessage();
+                            }
+                        }
                     }
-                    publish.accept(new RunEvent.ExampleFinished(RunEvent.attemptId(attempt), resultText));
+                    publish.accept(new RunEvent.ExampleFinished(RunEvent.attemptId(attempt), resultText,
+                            id, outcome, examples.input()));
                 }
         ));
     }

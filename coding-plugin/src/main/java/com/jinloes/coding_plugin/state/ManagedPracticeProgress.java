@@ -37,6 +37,7 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
     public static final int MAX_COACH_TURN_CHARS = 16_000;
 
     public static final class Data {
+        @com.intellij.util.xmlb.annotations.MapAnnotation(sortBeforeSave = false)
         public Map<String, Entry> attempts = new LinkedHashMap<>();
         public Map<String, SavedInputs> inputsByExercise = new LinkedHashMap<>();
         public Map<String, String> selectedAttempts = new LinkedHashMap<>();
@@ -66,6 +67,7 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
     }
 
     public static final class Entry {
+        public String origin = "";
         public String exerciseId = "";
         public String revision = "1";
         public String status = CheckResult.Status.NOT_RUN.name();
@@ -104,6 +106,7 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
     }
 
     public static final class SavedInputs {
+        @com.intellij.util.xmlb.annotations.MapAnnotation(sortBeforeSave = false)
         public Map<String, String> cases = new LinkedHashMap<>();
     }
 
@@ -150,7 +153,9 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
         if (state.heapMb < MIN_HEAP_MB || state.heapMb > MAX_HEAP_MB) {
             state.heapMb = DEFAULT_HEAP_MB;
         }
-        for (Entry entry : state.attempts.values()) {
+        for (var attempt : state.attempts.entrySet()) {
+            Entry entry = attempt.getValue();
+            if (entry.origin == null || entry.origin.isBlank()) entry.origin = attempt.getKey();
             entry.mistake = Objects.requireNonNullElse(entry.mistake, "");
             entry.reflection = Objects.requireNonNullElse(entry.reflection, "");
             if (entry.coachHistory == null) {
@@ -185,6 +190,7 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
     public Entry entry(String attemptId, String exerciseId) {
         Entry entry = data.attempts.computeIfAbsent(attemptId, ignored -> {
             Entry created = new Entry();
+            created.origin = attemptId;
             created.exerciseId = exerciseId;
             return created;
         });

@@ -3,6 +3,7 @@ package com.jinloes.coding_plugin.ui;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.jinloes.coding_plugin.catalog.ExerciseCatalog.Exercise;
+import com.jinloes.coding_plugin.run.RunEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,6 +34,47 @@ final class CustomInputPrompt {
         Request {
             inputs = List.copyOf(inputs);
             if (inputs.isEmpty()) throw new IllegalArgumentException("Save a case first.");
+        }
+
+        static final class Batch {
+            final String attempt;
+            final Request request;
+            private final StringBuilder report = new StringBuilder("Process results (not correctness):\n");
+            private int index;
+            private java.util.UUID token;
+
+            Batch(String attempt, Request request) {
+                this.attempt = attempt;
+                this.request = request;
+            }
+
+            NamedInput current() { return request.inputs().get(index); }
+            String report() { return report.toString(); }
+            java.util.UUID token() { return token; }
+
+            java.util.UUID begin() {
+                if (token != null) throw new IllegalStateException("Case already running.");
+                token = java.util.UUID.randomUUID();
+                return token;
+            }
+
+            boolean matches(RunEvent event) {
+                if (token == null || !token.equals(event.executionId())) return false;
+                return switch (event) {
+                    case RunEvent.Started e -> attempt.equals(e.attemptId());
+                    case RunEvent.FailedToStart e -> attempt.equals(e.attemptId());
+                    case RunEvent.ExampleFinished e -> attempt.equals(e.attemptId());
+                    case RunEvent.CheckFinished ignored -> false;
+                };
+            }
+
+            boolean complete(RunEvent event) {
+                if (!matches(event) || event instanceof RunEvent.Started) return false;
+                token = null;
+                var outcome = event instanceof RunEvent.ExampleFinished e ? e.outcome() : RunEvent.Outcome.NOT_STARTED;
+                report.append(current().name()).append(": ").append(outcome).append('\n');
+                return outcome == RunEvent.Outcome.EXITED && ++index < request.inputs().size();
+            }
         }
 
         static Request all(Map<String, String> cases) {

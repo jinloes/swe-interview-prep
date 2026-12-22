@@ -70,16 +70,35 @@ public final class ManagedPracticeWorkspace {
     }
 
     public Attempt create(Exercise exercise) throws IOException {
+        return create(exercise, ExerciseCatalog.resource(exercise, "Solution.java"));
+    }
+
+    public Attempt create(Exercise exercise, String source) throws IOException {
+        Path parent = attemptsDirectory().resolve(exercise.id());
+        Files.createDirectories(configRoot);
+        Path directory = configRoot;
+        for (Path component : configRoot.relativize(parent)) {
+            directory = directory.resolve(component);
+            try {
+                Files.createDirectory(directory);
+            } catch (java.nio.file.FileAlreadyExistsException exists) {
+                if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+                    throw new IOException("Practice directory is not a local directory: " + directory, exists);
+                }
+            }
+        }
         for (int index = 0; index < 100; index++) {
             String id = exercise.id() + "-" + uuidSupplier.get().toString().replace("-", "");
             Path solution = solutionPath(exercise.id(), id);
-            if (Files.exists(solution, LinkOption.NOFOLLOW_LINKS)) {
+            try {
+                Files.createDirectory(parent.resolve(id));
+            } catch (java.nio.file.FileAlreadyExistsException collision) {
                 continue;
             }
             Files.createDirectories(solution.getParent());
             Path temporary = Files.createTempFile(solution.getParent(), ".solution-", ".tmp");
             try {
-                Files.writeString(temporary, ExerciseCatalog.resource(exercise, "Solution.java"),
+                Files.writeString(temporary, source,
                         StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
                 Files.move(temporary, solution, StandardCopyOption.ATOMIC_MOVE);
             } finally {

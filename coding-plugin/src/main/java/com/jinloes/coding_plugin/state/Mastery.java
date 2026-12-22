@@ -30,8 +30,13 @@ public record Mastery(String label, LocalDate review, boolean independent) {
         return !review.isAfter(today);
     }
 
+    public static List<Entry> assessments(Collection<Entry> attempts) {
+        var seen = new java.util.HashSet<String>();
+        return attempts.stream().filter(e -> e.origin.isEmpty() || seen.add(e.origin)).toList();
+    }
+
     public static Mastery summarize(Collection<Entry> attempts) {
-        List<Entry> ordered = attempts.stream().filter(e -> !e.studyOutcome.isEmpty())
+        List<Entry> ordered = assessments(attempts).stream().filter(e -> !e.studyOutcome.isEmpty())
                 .sorted(Comparator.comparingLong((Entry e) -> e.studyDay).thenComparingLong(e -> e.studyOrder)).toList();
         if (ordered.isEmpty()) return new Mastery("Unassessed", LocalDate.MIN, false);
         int streak = 0;

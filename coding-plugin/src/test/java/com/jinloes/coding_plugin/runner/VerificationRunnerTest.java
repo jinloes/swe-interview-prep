@@ -19,6 +19,35 @@ class VerificationRunnerTest {
     Path tempDir;
 
     @Test
+    void shortProbeBatchesFreshMutableInputsAndNormalizesWork() throws Exception {
+        Path probe = Files.createDirectories(tempDir.resolve("com/jinloes/practice")).resolve("ComplexityProbe.java");
+        try (var source = getClass().getResourceAsStream("/harness/ComplexityProbe.java")) {
+            Files.copy(source, probe);
+        }
+        Files.writeString(probe, """
+
+                class Workload {
+                    static final String UNIT = "operation";
+                    static final int[] SIZES = {1, 2, 4};
+                    static int units(int size) { return 2; }
+                    static Object prepare(int size) { return new int[]{size}; }
+                    static void run(Object state) {
+                        if (((int[]) state)[0]-- <= 0) throw new IllegalStateException("reused input");
+                    }
+                }
+                """, java.nio.file.StandardOpenOption.APPEND);
+        var process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                probe.toString(), tempDir.toString()).inheritIO().start();
+        assertThat(process.waitFor()).isZero();
+        var report = com.jinloes.coding_plugin.run.ComplexityAnalysis.read(tempDir).orElseThrow();
+        assertThat(report.samples()).hasSize(3).allSatisfy(sample -> {
+            assertThat(sample.units()).isGreaterThan(2).isEven();
+            assertThat(sample.rawNanos()).isGreaterThanOrEqualTo(50_000);
+            assertThat(sample.nanos()).isEqualTo(sample.rawNanos() / sample.units());
+        });
+    }
+
+    @Test
     void rejectsWrongArgumentCountAndBuildsIsolatedJvmCommands() throws Exception {
         assertThatThrownBy(() -> VerificationMain.run(tempDir, "only-one"))
                 .isInstanceOf(IllegalArgumentException.class)

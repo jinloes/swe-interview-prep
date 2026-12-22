@@ -106,30 +106,38 @@ final class Readiness extends JPanel {
         rows.removeAll();
         LocalDate today = LocalDate.now();
         var ids = scope.stream().map(Exercise::id).collect(Collectors.toSet());
-        var entries = history.values().stream().filter(e -> ids.contains(e.exerciseId)).toList();
+        var entries = Mastery.assessments(history.values()).stream().filter(e -> ids.contains(e.exerciseId)).toList();
         var items = plan(scope, entries, today);
         var topics = new TreeMap<String, int[]>();
         for (var item : items) {
-            for (String topic : item.exercise.topics()) {
-                var counts = topics.computeIfAbsent(topic, _ -> new int[3]);
-                counts[0]++;
-                if (item.mastery.independent()) counts[1]++;
-                if (!item.mastery.review().equals(LocalDate.MIN)) counts[2]++;
-            }
+            var counts = topics.computeIfAbsent(item.exercise.topic(), _ -> new int[3]);
+            counts[0]++;
+            if (item.mastery.independent()) counts[1]++;
+            if (!item.mastery.review().equals(LocalDate.MIN)) counts[2]++;
         }
         long independent = items.stream().filter(i -> i.mastery.independent()).count();
         long due = items.stream().filter(i -> i.seen && !i.mastery.review().equals(LocalDate.MIN)
                 && i.mastery.due(today)).count();
-        var mocks = entries.stream().filter(e -> !e.mockResult.isEmpty()).toList();
-        long onTime = mocks.stream().filter(e -> e.mockResult.equals("PASSED")
-                && e.mockElapsedSeconds <= e.mockLimitSeconds).count();
+        var score = mockScore(entries);
         rows.add(new JBLabel(independent + "/" + items.size() + " independent · " + due + " due"));
-        rows.add(new JBLabel("Mocks passed on time: " + onTime + "/" + mocks.size()));
+        rows.add(new JBLabel("Mocks passed on time: " + score.passed() + "/" + score.total()));
         items.stream().filter(i -> i.exercise.equals(selected)).findFirst()
-                .ifPresent(i -> rows.add(new JBLabel("Selected: " + i.reason(today))));
+                .ifPresent(i -> {
+                    rows.add(new JBLabel("Selected: " + i.reason(today)));
+                    String next = switch (i.mastery.label()) {
+                        case "Mastered" -> "Maintain with spaced independent practice.";
+                        case "Proficient" -> "Repeat an on-time mock when due.";
+                        case "Independent" -> "Try an on-time mock without assistance.";
+                        default -> "Pass a fresh attempt without hints, editorial or Coach.";
+                    };
+                    rows.add(new JBLabel("Next: " + next));
+                });
         rows.add(new JBLabel("Independent: pass a fresh attempt without help."));
         rows.add(new JBLabel("Proficient: do that in an on-time mock."));
         rows.add(new JBLabel("Mastered: two spaced proficient solves without a setback."));
+        rows.add(new JBLabel("Review after 1 day for Learning, 2 for Assisted, 4 for One hint."));
+        rows.add(new JBLabel("Independent reviews: 7, 14 and 30 days, then every 30 days."));
+        rows.add(new JBLabel("A fresh independent solve on or after the due date advances the interval."));
         history.entrySet().stream().filter(e -> ids.contains(e.getValue().exerciseId)
                 && e.getValue().lastPassedAt.isEmpty()).sorted(Map.Entry.<String, Entry>comparingByValue(
                         Comparator.comparingLong(e -> e.studyOrder)).reversed()).limit(3).forEach(e -> {
@@ -153,6 +161,9 @@ final class Readiness extends JPanel {
             var counts = topics.get(pick.exercise.topic());
             rows.add(new JBLabel(pick.exercise.topic() + " · " + counts[1] + "/" + counts[2]
                     + " assessed solved independently · " + pick.exercise.difficulty()));
+            mistakes.getOrDefault(pick.exercise.topic(), new TreeMap<>()).forEach((category, count) -> {
+                if (count > 1) rows.add(new JBLabel("Watch for: " + category + " (" + count + " attempts)"));
+            });
         }
         rows.add(new JBLabel("Recurring mistakes by topic"));
         mistakes.forEach((topic, categories) -> categories.forEach((name, n) -> {
@@ -162,5 +173,13 @@ final class Readiness extends JPanel {
         topics.forEach((topic, counts) -> rows.add(new JBLabel(topic + ": " + counts[1] + "/" + counts[0])));
         rows.revalidate();
         rows.repaint();
+    }
+
+    record MockScore(long passed, int total) {}
+
+    static MockScore mockScore(Collection<Entry> history) {
+        var mocks = Mastery.assessments(history).stream().filter(e -> !e.mockResult.isEmpty()).toList();
+        return new MockScore(mocks.stream().filter(e -> e.mockResult.equals("PASSED")
+                && e.mockElapsedSeconds <= e.mockLimitSeconds).count(), mocks.size());
     }
 }

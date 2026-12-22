@@ -97,10 +97,13 @@ AssertJ jars for example compilation/execution and bundled JUnit Platform +
 verification runner jars for offline full checks.
 
 Exercise content is data plus Java templates under
-`src/main/resources/exercises/<id>/`. Author-only reference implementations
+`src/main/resources/exercises/<id>/`. Canonical reference implementations
 live under `src/test/resources/reference/<id>/`, and deliberately buggy
 candidates that the shipped tests must reject live under
-`src/test/resources/known-wrong/<id>/`. Neither is shipped.
+`src/test/resources/known-wrong/<id>/`. Only the reference ships, as
+`editorials/<id>/solution.txt`, not compiled code. `StudySession` reads
+editorial resources off the EDT; only the matching, still-active study
+request may reveal an answer. The workspace, runner and Coach do not load it.
 
 ### `ui`
 
@@ -225,6 +228,14 @@ signals such as the live process, watchdog, cancellation reason, and child
 processes are scoped to one `RunControl`, preventing state leakage between
 runs.
 
+Before an example run claims the session, `PracticeRunner` tracks its pending
+save continuation. Cancellation invalidates that exact request. A saved-input
+batch snapshots the cases in insertion order and assigns a fresh execution ID
+per launch. Only an event matching both the attempt and execution can advance
+the batch, and only on `EXITED` (process completion, not correctness).
+Configuration installation checks the claimed session; cleanup checks the
+shared `RunControl` because installation replaces the session record.
+
 `PracticeRunConfiguration` and `PracticeConfigurationType` connect full checks
 to IntelliJ's execution infrastructure. `TestReports`, `FailureText`,
 `CheckResult`, `ComplexityAnalysis`, and `ComplexityReport` translate generated
@@ -260,6 +271,14 @@ fingerprint-keyed AI complexity results, and per-attempt `coachHistory` (capped 
 20 turns / 16,000 chars per turn), hint progress, fingerprints,
 current/previous results, complexity text, historical passes, and legacy
 mappings.
+
+Named inputs belong to the exercise, while mistake categories, reflections
+and editorial assistance belong to an attempt. `PracticeTransfer` exports
+allowlisted history, saved source and inputs as plaintext JSON, excluding
+Coach conversations, AI caches and settings. Import creates new local files
+but preserves each assessment's origin. Mastery and mock scoring count the
+first entry per origin, so XML must retain attempt order as well as case order.
+Legacy entries without an origin use their original attempt ID.
 
 `PracticeProgress` is project-level legacy state retained only to support
 migration.

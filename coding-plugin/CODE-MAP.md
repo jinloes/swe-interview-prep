@@ -223,8 +223,13 @@ also run after test failures with `--continue`.
    - `ExampleRunner.java`: visible-example and custom-input modes;
    - `Workload.java`: representative doubling workload;
    - the manifest already listed above.
-4. Add the author-only reference implementation at
-   `src/test/resources/reference/<id>/Solution.java`.
+4. Add the reference implementation at `src/test/resources/reference/<id>/Solution.java`.
+   `processResources` packages it as read-only editorial text. `verifyEditorialJar`
+   checks byte equality. `ui/StudySession.java` loads explanations from
+   `src/main/resources/editorials/{a,b}.jsonl` for the Study tab.
+   `ui/PracticeTransfer.java` validates versioned backups and separates managed
+   source creation from progress publication. `ui/CustomInputPrompt.java` owns
+   immutable replay requests and matches runner events by execution and attempt.
 5. Add a compile-compatible known-wrong implementation at
    `src/test/resources/known-wrong/<id>/Solution.java`; it must fail at least
    one shipped test. `KnownWrongSolutions` loads it.

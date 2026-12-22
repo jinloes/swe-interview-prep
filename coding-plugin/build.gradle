@@ -255,6 +255,45 @@ tasks.named('processResources') {
     from(verificationLibrariesIndex) { into 'verification-libraries' }
 }
 
+def verifyEditorialJar = tasks.register('verifyEditorialJar') {
+    group = 'verification'
+    def archive = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def index = file('src/main/resources/exercises/index.txt')
+    def references = file('src/test/resources/reference')
+    def partitions = ['editorials/a.jsonl', 'editorials/b.jsonl'].collectEntries { path ->
+        [(path): file("src/main/resources/$path")]
+    }
+    inputs.file(archive)
+    inputs.file(index)
+    inputs.dir(references)
+    inputs.files(partitions.values())
+    doLast {
+        def expected = index.readLines('UTF-8').collect { it.trim() }
+                .findAll { it && !it.startsWith('#') }
+                .collectEntries { id -> [("editorials/${id}/solution.txt".toString()): new File(references, "$id/Solution.java")] }
+        expected.putAll(partitions)
+        new java.util.zip.ZipFile(archive.get().asFile).withCloseable { zip ->
+            zip.entries().each { entry ->
+                def path = entry.name
+                if (path.startsWith('com/jinloes/practice/') && path.endsWith('.class')) {
+                    throw new GradleException("Compiled learner code in plugin: $path")
+                }
+                if (!entry.directory && path.startsWith('editorials/')) {
+                    def source = expected.remove(path)
+                    if (!source) throw new GradleException("Unexpected or duplicate editorial: $path")
+                    zip.getInputStream(entry).withCloseable { stream ->
+                        if (!Arrays.equals(source.bytes, stream.bytes)) {
+                            throw new GradleException("Reference mismatch: $path")
+                        }
+                    }
+                }
+            }
+            if (expected) throw new GradleException("Missing editorial text: ${expected.keySet()}")
+        }
+    }
+}
+tasks.named('check') { dependsOn verifyEditorialJar }
+
 // LegacyWorkspaceFixture reproduces the historical Gradle workspace layout in tests only.
 tasks.named('processTestResources') {
     from('gradlew') { into 'bootstrap' }

@@ -13,6 +13,56 @@ class MasteryTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 15);
 
     @Test
+    void missingSavedInputMapsAndOriginsAreNormalized() {
+        var state = new ManagedPracticeProgress.Data();
+        var progress = new ManagedPracticeProgress();
+        state.inputsByExercise = null;
+        var entry = new Entry();
+        entry.origin = null;
+        state.attempts.put("original", entry);
+        progress.loadState(state);
+        assertThat(entry.origin).isEqualTo("original");
+        assertThat(progress.savedInputs("pair-sum")).isEmpty();
+        state.inputsByExercise.get("pair-sum").cases = null;
+        progress.loadState(state);
+        assertThat(progress.savedInputs("pair-sum")).isEmpty();
+    }
+
+    @Test
+    void legacyOriginAndJournalSurviveXmlWithoutCountingCopiesAsSpacedRecall() {
+        var progress = new ManagedPracticeProgress();
+        String id = "pair-sum-0123456789abcdef0123456789abcdef";
+        var first = progress.entry(id, "pair-sum");
+        first.origin = "";
+        first.mockLimitSeconds = 1800;
+        Mastery.record(first, Status.PASSED, TODAY);
+        var legacy = com.intellij.util.xmlb.XmlSerializer.serialize(progress.getState());
+        var restored = new ManagedPracticeProgress();
+        restored.loadState(com.intellij.util.xmlb.XmlSerializer.deserialize(legacy, ManagedPracticeProgress.Data.class));
+        var original = restored.entry(id, "pair-sum");
+        assertThat(original.origin).isEqualTo(id);
+        var copy = restored.entry("copy", "pair-sum");
+        copy.origin = original.origin;
+        copy.mistake = "Edge case";
+        copy.reflection = "Check duplicates";
+        copy.mockLimitSeconds = 1800;
+        Mastery.record(copy, Status.PASSED, TODAY.plusDays(7));
+        restored.savedInputs("pair-sum").put("z", "1");
+        restored.savedInputs("pair-sum").put("a", "2");
+        var xml = com.intellij.util.xmlb.XmlSerializer.serialize(restored.getState());
+        restored.loadState(com.intellij.util.xmlb.XmlSerializer.deserialize(xml, ManagedPracticeProgress.Data.class));
+        var persisted = restored.entry("copy", "pair-sum");
+        assertThat(restored.getState().attempts.keySet()).containsExactly(id, "copy");
+        assertThat(persisted.origin).isEqualTo(id);
+        assertThat(persisted.reflection).isEqualTo("Check duplicates");
+        assertThat(persisted.mistake).isEqualTo("Edge case");
+        assertThat(restored.savedInputs("pair-sum").keySet()).containsExactly("z", "a");
+        assertThat(Mastery.summarize(List.of(original, persisted)).review()).isEqualTo(TODAY.plusDays(7));
+        persisted.origin = "distinct";
+        assertThat(Mastery.summarize(List.of(original, persisted)).label()).isEqualTo("Mastered");
+    }
+
+    @Test
     void editorialAssistsOnlyBeforeFirstPass() {
         var entry = new Entry();
         entry.viewedEditorial = true;

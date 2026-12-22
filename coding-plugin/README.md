@@ -148,6 +148,23 @@ Use **Study** to compare saved attempts or record a mistake and private reflecti
 Save editor changes first if you want them included in the comparison. The optional
 Coach debrief asks about your code without sending the journal.
 
+**Saved inputs** keeps named cases across attempts on the same exercise. Run all
+uses a snapshot in list order and stops on failure, cancellation or edits.
+An exit code of zero means the process finished, not that the solution passed.
+Debug replays the failed custom argument when available, otherwise the visible examples.
+
+**Export progress** writes saved Java, study history, private notes and inputs to a
+new plaintext JSON file (32 MiB maximum). Save editor buffers first. Protect this
+file like source code. Coach chats, cached AI responses and settings are excluded.
+**Import progress** previews additions, skips conflicting case names and creates
+fresh attempts even on repeat imports. Scores count each original assessment once.
+Review imported Java before running it; import never runs it for you.
+
+**Pattern drill** lets you reason through the selected problem without creating a
+file. **Reveal editorial** shows the explanation and read-only Java solution.
+Revealing the answer before your first pass counts as assistance on that
+attempt. After a pass, **Interview follow-ups** offers two related questions.
+
 Full checks schedule practice after 1 day for an unsuccessful attempt, 2 for
 an assisted solve (AI Coach or multiple hints), 4 for one hint, and 7, 14,
 then 30 for spaced independent solves. Clearing chat doesn't erase assistance.
@@ -366,9 +383,14 @@ examples, `inputSyntax`, `sampleInput`, and intended time/space complexity),
 `ExampleRunner.java`, and `Workload.java` under
 `src/main/resources/exercises/<id>/`. Keep tests deterministic, use individual
 `@Test` methods, validate equivalent legal answers rather than one particular
-implementation, and add an author-only reference fixture under
-`src/test/resources/reference/<id>/Solution.java` plus a deliberately wrong
-candidate under `src/test/resources/known-wrong/<id>/Solution.java`. Tests and
+implementation, and add the tested canonical reference under
+`src/test/resources/reference/<id>/Solution.java`. The plugin packages it separately
+as read-only editorial text, not as learner starter code. Add an independently
+reviewed editorial in `src/main/resources/editorials/` (`a.jsonl` for odd positions,
+`b.jsonl` for even positions, counting indexed IDs from one). Run
+`./gradlew --offline :coding-plugin:verifyEditorialJar` to check packaging.
+Keep the deliberately wrong candidate under
+`src/test/resources/known-wrong/<id>/Solution.java` out of the plugin. Tests and
 the example runner assert with AssertJ; bundled jars in
 `resources/example-libraries/` and `resources/verification-libraries/` come from
 the `exampleLibraries` and `verificationLibraries` configurations in
