@@ -59,9 +59,7 @@ final class FullCheckLaunchCleanup {
                     throw new IOException("The acquired verification process did not exit.");
                 }
                 for (ProcessHandle child : descendants.values()) {
-                    if (child.isAlive()) {
-                        child.onExit().get(Math.max(1, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
-                    }
+                    awaitExit(child, deadline);
                 }
                 control.active(null);
             } catch (InterruptedException exception) {
@@ -79,6 +77,14 @@ final class FullCheckLaunchCleanup {
         }
         if (workspace != null) {
             cleanupLaunchFailure(workspace);
+        }
+    }
+
+    /** Waits until {@code deadline}, in {@link System#nanoTime()} terms. A process that already exited never times out. */
+    static void awaitExit(ProcessHandle process, long deadline)
+            throws InterruptedException, ExecutionException, TimeoutException {
+        if (process.isAlive()) {
+            process.onExit().get(Math.max(1, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
         }
     }
 

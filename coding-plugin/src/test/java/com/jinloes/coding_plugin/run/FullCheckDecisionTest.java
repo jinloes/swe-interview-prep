@@ -62,6 +62,30 @@ class FullCheckDecisionTest {
     }
 
     @Test
+    void launchCleanupWaitsOnlyForLiveProcessesUntilTheDeadline() throws Exception {
+        long expired = System.nanoTime();
+        var running = new java.util.concurrent.CompletableFuture<ProcessHandle>();
+
+        FullCheckLaunchCleanup.awaitExit(processHandle(false, running), expired);
+        FullCheckLaunchCleanup.awaitExit(
+                processHandle(true, java.util.concurrent.CompletableFuture.completedFuture(null)), expired);
+        assertThatThrownBy(() -> FullCheckLaunchCleanup.awaitExit(processHandle(true, running), expired))
+                .isInstanceOf(java.util.concurrent.TimeoutException.class);
+    }
+
+    /** A fixed state, because whether a killed process is still alive depends on operating system timing. */
+    private static ProcessHandle processHandle(
+            boolean alive, java.util.concurrent.CompletableFuture<ProcessHandle> exit) {
+        return (ProcessHandle) java.lang.reflect.Proxy.newProxyInstance(
+                ProcessHandle.class.getClassLoader(), new Class<?>[]{ProcessHandle.class},
+                (proxy, method, arguments) -> switch (method.getName()) {
+                    case "isAlive" -> alive;
+                    case "onExit" -> exit;
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+    }
+
+    @Test
     void advisoryProbeDoesNotConsumeTheCorrectnessSuiteTimeout() throws Exception {
         Files.writeString(tempDir.resolve("phase"), "testing", StandardCharsets.UTF_8);
         Files.writeString(tempDir.resolve("started"), "started", StandardCharsets.UTF_8);
