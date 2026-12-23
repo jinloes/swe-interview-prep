@@ -51,6 +51,18 @@ class CorrectnessTest {
     }
 
     @Test
+    void risingWindowDeltaCanExceedIntegerMaximum() {
+        assertThat(Solution.maxAverage(new int[]{Integer.MIN_VALUE, Integer.MAX_VALUE}, 1))
+                .isEqualTo((double) Integer.MAX_VALUE);
+    }
+
+    @Test
+    void fallingWindowDeltaCannotCreateANewMaximum() {
+        assertThat(Solution.maxAverage(new int[]{Integer.MAX_VALUE, Integer.MIN_VALUE}, 1))
+                .isEqualTo((double) Integer.MAX_VALUE);
+    }
+
+    @Test
     void doesNotModifyInput() {
         int[] numbers = {1, 12, -5, -6, 50, 3};
         Solution.maxAverage(numbers, 4);

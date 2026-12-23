@@ -18,14 +18,23 @@ import java.util.function.Consumer;
 public sealed interface RunEvent {
     String text();
 
-    record Started(String attemptId, String text) implements RunEvent {
+    default java.util.UUID executionId() { return null; }
+
+    record Started(String attemptId, String text, java.util.UUID executionId) implements RunEvent {
+        public Started(String attemptId, String text) { this(attemptId, text, null); }
         public Started {
             attemptId = Objects.requireNonNullElse(attemptId, "");
             text = Objects.requireNonNullElse(text, "");
         }
     }
 
-    record ExampleFinished(String attemptId, String text) implements RunEvent {
+    enum Outcome { EXITED, FAILED, CANCELLED, STALE, NOT_STARTED }
+
+    record ExampleFinished(String attemptId, String text, java.util.UUID executionId,
+                           Outcome outcome, String input) implements RunEvent {
+        public ExampleFinished(String attemptId, String text) {
+            this(attemptId, text, null, Outcome.NOT_STARTED, "");
+        }
         public ExampleFinished {
             attemptId = Objects.requireNonNullElse(attemptId, "");
             text = Objects.requireNonNullElse(text, "");
@@ -40,7 +49,8 @@ public sealed interface RunEvent {
         }
     }
 
-    record FailedToStart(String text) implements RunEvent {
+    record FailedToStart(String text, String attemptId, java.util.UUID executionId) implements RunEvent {
+        public FailedToStart(String text) { this(text, "", null); }
         public FailedToStart {
             text = Objects.requireNonNullElse(text, "");
         }

@@ -153,6 +153,15 @@ src/test/resources/known-wrong/<id>/Solution.java
 The known-wrong candidate compiles against the shipped tests but must fail at
 least one of them; `KnownWrongSolutions` loads it from the test resources.
 
+Under `src/main/resources/editorials`, keep odd one-based exercise index entries
+in `a.jsonl` and even entries in `b.jsonl` in index order, skipping comments
+and blanks. Each UTF-8 object needs `id`, `pattern`, `baseline`, `derivation`
+(including invariant), `walkthrough` tracing a real example, `complexity` tied
+to the reference, `pitfalls`, `alternative` and two tailored `followUps`.
+Require independent review against the statement, examples, tests and canonical
+solution per ID. Run `verifyEditorialJar` and full `check` before delivery.
+Never copy answers into starters, execution harnesses or Coach requests.
+
 - Every `exercise.json` must declare `"topics"` as a non-empty array of unique,
   non-blank topic strings (never a single `"topic"` field). List the primary
   domain or data structure first and include every applicable secondary pattern

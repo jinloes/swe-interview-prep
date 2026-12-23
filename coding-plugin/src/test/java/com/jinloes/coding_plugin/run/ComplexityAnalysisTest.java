@@ -260,7 +260,120 @@ class ComplexityAnalysisTest {
     }
 
     @Test
-    void zeroMeasurementsAndOldRatiosDoNotDriveTheGrowthClass() throws Exception {
+    void fourSizesResistAnIsolatedSlowEndpoint() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                size=2000 nanos=7577 bytes=0 rawNanos=113655 units=15
+                size=4000 nanos=15339 bytes=0 rawNanos=107373 units=7
+                size=8000 nanos=34208 bytes=0 rawNanos=102624 units=3
+                size=16000 nanos=117736 bytes=0 rawNanos=117736 units=1
+                status=ok
+                """);
+        assertThat(report.timeClass()).isEqualTo("O(n) or O(n log n)");
+    }
+
+    @Test
+    void fourSizesCanDistinguishAnInteriorPlateauFromFlatGrowth() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                size=1000 nanos=25946 bytes=0 rawNanos=77838 units=3
+                size=2000 nanos=46736 bytes=0 rawNanos=140208 units=3
+                size=4000 nanos=50333 bytes=0 rawNanos=150999 units=3
+                size=8000 nanos=81111 bytes=0 rawNanos=243333 units=3
+                status=ok
+                """);
+        assertThat(report.timeClass()).isEqualTo("O(n) or O(n log n)");
+    }
+
+    @Test
+    void singleInteriorJumpDoesNotDominateThreeConsistentDoublings() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                size=2000 nanos=14863 bytes=0 rawNanos=14863
+                size=4000 nanos=24208 bytes=0 rawNanos=24208
+                size=8000 nanos=49333 bytes=0 rawNanos=49333
+                size=16000 nanos=170958 bytes=0 rawNanos=170958
+                size=32000 nanos=339959 bytes=0 rawNanos=339959
+                status=ok
+                """);
+        assertThat(report.timeClass()).isEqualTo("O(n) or O(n log n)");
+    }
+
+    @Test
+    void singleBoxingTransitionIsNotSustainedQuadraticGrowth() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                size=4096 nanos=100000 bytes=45680 rawNanos=100000
+                size=8192 nanos=400000 bytes=78712 rawNanos=400000
+                size=16384 nanos=1600000 bytes=144248 rawNanos=1600000
+                size=32768 nanos=6400000 bytes=279416 rawNanos=6400000
+                size=65536 nanos=25600000 bytes=1065848 rawNanos=25600000
+                status=ok
+                """);
+        assertThat(report.spaceClass()).isEqualTo("O(n) or O(n log n)");
+        assertThat(report.timeClass()).isEqualTo("O(n^2)");
+    }
+
+    @Test
+    void largeInputsDetermineGrowthAfterAnEarlyTimingJump() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                size=16384 nanos=615042 bytes=0 rawNanos=615042
+                size=32768 nanos=1996083 bytes=0 rawNanos=1996083
+                size=65536 nanos=4992541 bytes=0 rawNanos=4992541
+                size=131072 nanos=15811541 bytes=0 rawNanos=15811541
+                size=262144 nanos=19100125 bytes=0 rawNanos=19100125
+                status=ok
+                """);
+        assertThat(report.timeClass()).isEqualTo("O(n) or O(n log n)");
+    }
+
+    @Test
+    void slowGrowthWithoutStrongFixedCostEvidenceStaysSublinear() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                size=1 nanos=100000 bytes=10000 rawNanos=100000
+                size=2 nanos=110000 bytes=10500 rawNanos=110000
+                size=4 nanos=120000 bytes=11100 rawNanos=120000
+                size=8 nanos=130000 bytes=11800 rawNanos=130000
+                size=16 nanos=140000 bytes=12600 rawNanos=140000
+                status=ok
+                """);
+        assertThat(report.timeClass()).isEqualTo("O(1) or O(log n)");
+        assertThat(report.spaceClass()).isEqualTo("O(1) or O(log n)");
+    }
+
+    @Test
+    void fixedTableCostDoesNotHideGrowingStorageOrRuntime() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                size=1 nanos=14928 bytes=80283 rawNanos=149280 units=10
+                size=2 nanos=15988 bytes=94875 rawNanos=159880 units=10
+                size=4 nanos=19833 bytes=123984 rawNanos=198330 units=10
+                size=8 nanos=22964 bytes=181832 rawNanos=229640 units=10
+                size=16 nanos=33638 bytes=297784 rawNanos=336380 units=10
+                status=ok
+                """);
+        assertThat(report.timeClass()).isEqualTo("O(n) or O(n log n)");
+        assertThat(report.spaceClass()).isEqualTo("O(n) or O(n log n)");
+    }
+
+    @Test
+    void alternatingTreeTimingsRetainTheirMultiIntervalGrowth() throws Exception {
+        ComplexityReport report = parse("""
+                schema=1
+                size=32768 nanos=24542 bytes=0 rawNanos=24542
+                size=65536 nanos=94750 bytes=0 rawNanos=94750
+                size=131072 nanos=114041 bytes=0 rawNanos=114041
+                size=262144 nanos=396500 bytes=0 rawNanos=396500
+                size=524288 nanos=417125 bytes=0 rawNanos=417125
+                status=ok
+                """);
+        assertThat(report.timeClass()).isEqualTo("O(n) or O(n log n)");
+    }
+
+    @Test
+    void zeroMeasurementsDoNotDriveTheGrowthClass() throws Exception {
         ComplexityReport report = parse("""
                 schema=1
                 unit=call
@@ -275,7 +388,7 @@ class ComplexityAnalysisTest {
                 """);
 
         assertThat(report.timeClass())
-                .as("the initial zero ratio is skipped, and only the last three ratios are classified")
+                .as("the initial zero denominator is skipped")
                 .isEqualTo("O(n) or O(n log n)");
         assertThat(report.note()).isEqualTo("stable enough");
     }

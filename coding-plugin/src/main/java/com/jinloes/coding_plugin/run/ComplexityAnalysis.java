@@ -18,7 +18,7 @@ public final class ComplexityAnalysis {
     private static final long MAX_FILE_BYTES = 64_000;
     private static final int MIN_SAMPLES = 3;
     /**
-     * Below this <em>total</em> measured wall-clock time for one call, timer resolution and
+     * Below this <em>total</em> measured wall-clock time for one batch, timer resolution and
      * scheduling jitter dominate the reading. A tiny per-unit value is trustworthy once the raw
      * call it was divided down from cleared this bar; dividing a reliably measured call by a large
      * unit count can legitimately produce a small per-unit number, and that is not the same failure
@@ -118,12 +118,42 @@ public final class ComplexityAnalysis {
             }
             ratios.add(values.get(i) / previous);
         }
-        return ratios.size() > 3 ? ratios.subList(ratios.size() - 3, ratios.size()) : ratios;
+        // For C + A*r^i, differences between equal spans cancel the fixed cost C.
+        // Require four consecutive increases and a larger second span; otherwise
+        // differencing nearly flat or alternating measurements amplifies jitter.
+        if (ratios.size() >= 4 && ratios.size() == samples.size() - 1 && ratios.stream().allMatch(rate -> rate > 1.0)
+                && median(ratios) < 1.4) {
+            int end = values.size() - 1;
+            double first = values.get(end - 4);
+            double middle = values.get(end - 2);
+            double last = values.get(end);
+            if (middle * middle < first * last && last >= 2 * first) {
+                double fixed = (first * last - middle * middle) / (last - 2 * middle + first);
+                for (int i = end - 4; i < end; i++) {
+                    ratios.set(i, (values.get(i + 1) - fixed) / (values.get(i) - fixed));
+                }
+            }
+        }
+        return ratios;
     }
 
     static double median(List<Double> ratios) {
-        List<Double> sorted = ratios.stream().sorted().toList();
-        return sorted.get(sorted.size() / 2);
+        int end = ratios.size() - 1;
+        if (ratios.size() >= 3) {
+            // A single endpoint transition (e.g. leaving the boxed integer cache)
+            // should not outweigh a consistent trend across the preceding doublings.
+            List<Double> prior = ratios.subList(0, end).stream().sorted().toList();
+            if (band(prior.get(0)).equals(band(prior.get(prior.size() - 1)))) {
+                return prior.get(prior.size() / 2);
+            }
+            // Compare the largest size to three different baselines. Each interior
+            // timing affects only one compounded rate, not both adjacent ratios.
+            double last = ratios.get(end);
+            double pair = last * ratios.get(end - 1);
+            return List.of(last, Math.sqrt(pair), Math.cbrt(pair * ratios.get(end - 2)))
+                    .stream().sorted().toList().get(1);
+        }
+        return Math.sqrt(ratios.get(end - 1) * ratios.get(end));
     }
 
     static String growthBand(String growthClass) {
@@ -145,7 +175,10 @@ public final class ComplexityAnalysis {
         if (spread > 4.0) {
             return ComplexityReport.INCONCLUSIVE;
         }
-        double median = sorted.get(sorted.size() / 2);
+        return band(median(ratios));
+    }
+
+    private static String band(double median) {
         if (median < 1.4) {
             return "O(1) or O(log n)";
         }

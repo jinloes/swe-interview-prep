@@ -14,6 +14,7 @@ import com.intellij.openapi.editor.event.DocumentListener;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.Disposer;
 import com.intellij.ui.OnePixelSplitter;
 import com.intellij.ui.components.ActionLink;
 import com.intellij.ui.components.JBLabel;
@@ -37,7 +38,11 @@ import org.jetbrains.annotations.NotNull;
 import javax.swing.DefaultListModel;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
+import java.awt.Desktop;
+import java.awt.desktop.SystemSleepEvent;
+import java.awt.desktop.SystemSleepListener;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -50,7 +55,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
-final class PracticePanel extends JPanel implements Disposable, PracticeActions.RunControls {
+final class PracticePanel extends JPanel implements Disposable, PracticeActions.RunControls, SystemSleepListener {
     static final int WIDE_LAYOUT_THRESHOLD_PX = 720;
     private static final int PROBLEM_TAB = 0;
     private static final int GUIDE_TAB = 1;
@@ -90,18 +95,32 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     private JPanel footerPanel;
     private final List<AnAction> titleActions = new ArrayList<>();
     private final CustomInputPrompt input = new CustomInputPrompt();
+    @FunctionalInterface
+    interface InputLauncher {
+        void launch(String attempt, String arguments, boolean debug, java.util.UUID execution) throws ExecutionException;
+    }
+
+    private final InputLauncher inputLauncher;
+    private CustomInputPrompt.Request.Batch batch;
+    private String failedInput = "";
     private Set<String> passed = Set.of();
     private Exercise selectedExercise;
     private boolean catalogVisible = true;
     private boolean wideLayout;
     private boolean disposed;
     private int selectionGeneration;
+    private int studyGeneration;
 
     /** Removed on {@link #dispose()} from the project-scoped runner. */
     private final Consumer<RunEvent> runEvents = this::onRunEvent;
 
     PracticePanel(Project project) {
+        this(project, project.getService(PracticeRunner.class)::launchExamples);
+    }
+
+    PracticePanel(Project project, InputLauncher inputLauncher) {
         super(new BorderLayout(0, 6));
+        this.inputLauncher = inputLauncher;
         this.project = project;
         runner = project.getService(PracticeRunner.class);
         tasks = new BackgroundTasks(project, () -> !disposed, this::error, this::onTaskCancelled);
@@ -157,14 +176,60 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         tabs.addTab("Results", results.component());
         tabs.addTab("Coach", coach.component());
         tabs.addTab("Readiness", readiness);
-        splitter = PracticeViews.splitter(catalogPane, tabs);
-        add(splitter, BorderLayout.CENTER);
-
         attemptBar = new AttemptBar(attempt -> AttemptBar.statusOf(progress, attempt),
                 this::showAttempt, () -> guarded(this::startOrResume), () -> guarded(this::newAttempt));
         coachController = new CoachController(
                 project, progress, coach, exercises::getSelectedValue, attemptBar::selected,
                 () -> passed, runner::isRunning, () -> !disposed);
+        var study = PracticeViews.column(new JBLabel("Study the selected exercise"),
+                studyButton("Pattern drill", StudySession.Mode.DRILL),
+                studyButton("Reveal editorial", StudySession.Mode.EDITORIAL),
+                studyButton("Interview follow-ups", StudySession.Mode.QUESTIONS));
+        var journal = new javax.swing.JButton("Mistake journal and debrief");
+        journal.addActionListener(_ -> guarded(() -> {
+            if (!canRun() || attemptBar.isBusy()) throw new IOException("Select an idle attempt first.");
+            var a = attemptBar.selectedOrThrow();
+            var q = ExerciseCatalog.find(a.exerciseId());
+            int generation = ++studyGeneration;
+            StudySession.reflect(this, q, progress.entry(a.id(), q.id()),
+                    () -> activeStudyAttempt(generation, a), message -> {
+                if (!activeStudyAttempt(generation, a)) return;
+                openCoachTab();
+                coachController.ask(CoachPrompt.Mode.FOLLOW_UP, message);
+            });
+        }));
+        study.add(journal);
+        var compare = new javax.swing.JButton("Compare saved attempts");
+        compare.addActionListener(_ -> guarded(() -> {
+            if (!canRun() || attemptBar.isBusy()) throw new IOException("Select an idle attempt first.");
+            var a = attemptBar.selectedOrThrow();
+            int generation = ++studyGeneration;
+            StudySession.compare(this, project, workspace, a, tasks,
+                    () -> activeStudyAttempt(generation, a));
+        }));
+        study.add(compare);
+        var saved = new javax.swing.JButton("Saved inputs");
+        saved.addActionListener(_ -> guarded(this::manageCases));
+        study.add(saved);
+        var replay = new javax.swing.JButton("Debug failed input or visible examples");
+        replay.addActionListener(_ -> {
+            if (!canRun() || attemptBar.isBusy()) {
+                error("Select an idle attempt first.");
+                return;
+            }
+            String value = failedInput;
+            launch(() -> inputLauncher.launch(attemptBar.selectedOrThrow().id(), value, true, null));
+        });
+        study.add(replay);
+        for (boolean importing : List.of(false, true)) {
+            var button = new javax.swing.JButton(importing ? "Import progress" : "Export progress");
+            button.addActionListener(_ -> transfer(importing));
+            study.add(button);
+        }
+        tabs.addTab("Study", study);
+        splitter = PracticeViews.splitter(catalogPane, tabs);
+        add(splitter, BorderLayout.CENTER);
+
         aiComplexity = new AiComplexityController(
                 project, progress, workspace, results, attemptBar::selected, () -> !disposed);
         runStatus = new RunStatusPresenter(project, progress, workspace, attemptBar, results, status, tasks);
@@ -205,6 +270,27 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
             }
         }, this);
         filter();
+        if (Desktop.isDesktopSupported()) {
+            Desktop desktop = Desktop.getDesktop();
+            if (desktop.isSupported(Desktop.Action.APP_EVENT_SYSTEM_SLEEP)) {
+                desktop.addAppEventListener(this);
+                Disposer.register(this, () -> desktop.removeAppEventListener(this));
+            }
+        }
+    }
+
+    @Override
+    public void systemAboutToSleep(SystemSleepEvent event) {
+    }
+
+    @Override
+    public void systemAwoke(SystemSleepEvent event) {
+        // JCEF can keep a stale surface even when the display scale hasn't changed.
+        SwingUtilities.invokeLater(() -> {
+            if (!disposed) {
+                problem.resetView();
+            }
+        });
     }
 
     List<AnAction> titleActions() {
@@ -228,6 +314,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         Exercise previous = exercises.getSelectedValue();
         model.clear();
         filters.visible(passed).forEach(model::addElement);
+        if (tabs.getSelectedComponent() == readiness) refreshPlan();
         updateCount();
         if (previous != null && model.contains(previous)) {
             exercises.setSelectedValue(previous, true);
@@ -292,7 +379,37 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         tabs.setSelectedIndex(PROBLEM_TAB);
     }
 
+    private javax.swing.JButton studyButton(String title, StudySession.Mode mode) {
+        var button = new javax.swing.JButton(title);
+        button.addActionListener(_ -> guarded(() -> {
+            if (disposed || !hasSelectedExercise() || runner.isRunning() || attemptBar.isBusy()) {
+                throw new IOException("Select an idle exercise first.");
+            }
+            var exercise = exercises.getSelectedValue();
+            var attempt = attemptBar.selected();
+            if (attempt != null && !exercise.id().equals(attempt.exerciseId())) {
+                throw new IOException("Wait for attempt selection to finish.");
+            }
+            var entry = attempt == null ? null : progress.entry(attempt.id(), exercise.id());
+            StudySession.reveal(this, exercise, entry, mode, tasks, beginStudy(attempt));
+        }));
+        return button;
+    }
+
+    java.util.function.BooleanSupplier beginStudy(ManagedPracticeWorkspace.Attempt attempt) {
+        int generation = ++studyGeneration;
+        return () -> !disposed && studyGeneration == generation && hasSelectedExercise()
+                && !runner.isRunning() && !attemptBar.isBusy() && attemptBar.selected() == attempt;
+    }
+
+    private boolean activeStudyAttempt(int generation, ManagedPracticeWorkspace.Attempt attempt) {
+        return generation == studyGeneration && canRun() && !attemptBar.isBusy()
+                && attempt.equals(attemptBar.selected());
+    }
+
     private void showExercise() {
+        invalidateCases();
+        studyGeneration++;
         int generation = ++selectionGeneration;
         Exercise exercise = exercises.getSelectedValue();
         boolean changed = exercise != null && !exercise.equals(selectedExercise);
@@ -310,6 +427,8 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     }
 
     private void showAttempt() {
+        invalidateCases();
+        studyGeneration++;
         var attempt = attemptBar.selected();
         Exercise exercise = exercises.getSelectedValue();
         updateButtons();
@@ -335,24 +454,37 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     }
 
     private void startFresh(Exercise exercise, int minutes) {
-        if (runner.isRunning() || attemptBar.isBusy() || preparing || mock != null) {
+        prepareAttempt(exercise, minutes, null);
+    }
+
+    record Prepared(ManagedPracticeWorkspace.Attempt attempt, List<ManagedPracticeWorkspace.Attempt> all,
+                    com.intellij.openapi.vfs.VirtualFile file) {}
+
+    private void prepareAttempt(Exercise exercise, int minutes, String existingId) {
+        if (batch != null || runner.isRunning() || attemptBar.isBusy() || preparing || mock != null) {
             error("Wait for the current operation to finish.");
             return;
         }
         preparing = true;
-        record Prepared(ManagedPracticeWorkspace.Attempt attempt, List<ManagedPracticeWorkspace.Attempt> all,
-                        com.intellij.openapi.vfs.VirtualFile file) {}
         var setup = new BackgroundTasks(project, () -> !disposed, message -> {
             preparing = false;
             error(message);
         }, () -> preparing = false);
-        setup.run("Preparing fresh attempt", () -> {
-            var attempt = workspace.create(exercise);
+        setup.run("Preparing attempt", () -> {
+            var attempt = existingId == null ? workspace.create(exercise) : workspace.read(existingId);
+            if (!exercise.id().equals(attempt.exerciseId())) throw new IOException("Attempt does not match exercise.");
             return new Prepared(attempt, workspace.attempts(exercise.id()), AttemptFiles.prepare(project, attempt));
-        }, ready -> {
+        }, preparedAttempt(exercise, minutes, existingId));
+    }
+
+    java.util.function.Consumer<Prepared> preparedAttempt(Exercise exercise, int minutes, String existingId) {
+        int generation = studyGeneration;
+        return ready -> {
             preparing = false;
+            if (disposed || mock != null || (existingId != null && generation != studyGeneration)) return;
             String id = ready.attempt().id();
             if (minutes > 0) {
+                studyGeneration++;
                 mock = new TimedMock(exercise, minutes, this::runExamples, () -> runWithInput(false),
                         this::stop, elapsed -> endMock(id, minutes, elapsed),
                         () -> endMock(id, minutes, -1));
@@ -366,7 +498,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
             attemptBar.setAttempts(ready.all(), id);
             showAttempt();
             FileEditorManager.getInstance(project).openFile(ready.file(), true);
-        });
+        };
     }
 
     private void endMock(String id, int minutes, int elapsed) {
@@ -431,7 +563,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
 
     @Override
     public boolean canRun() {
-        return !preparing && mock == null && attemptBar.selected() != null && !runner.isRunning();
+        return !disposed && batch == null && !preparing && mock == null && attemptBar.selected() != null && !runner.isRunning();
     }
 
     @Override
@@ -457,7 +589,117 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
 
     @Override
     public void stop() {
+        if (batch != null && !runner.isRunning()) invalidateCases();
         runner.stop();
+    }
+
+    private void invalidateCases() {
+        failedInput = "";
+        if (batch != null && batch.token() != null) runner.cancelPending(batch.token());
+        batch = null;
+    }
+
+    private void transfer(boolean importing) {
+        if (disposed || mock != null || preparing || batch != null || runner.isRunning() || attemptBar.isBusy()) {
+            error("Finish the current operation or mock before transferring progress.");
+            return;
+        }
+        var chooser = new javax.swing.JFileChooser();
+        int choice = importing ? chooser.showOpenDialog(this) : chooser.showSaveDialog(this);
+        if (choice != javax.swing.JFileChooser.APPROVE_OPTION || disposed || mock != null) return;
+        var file = chooser.getSelectedFile().toPath();
+        var io = new BackgroundTasks(project, () -> !disposed, message -> {
+            preparing = false;
+            updateButtons();
+            error(message);
+        }, () -> {
+            preparing = false;
+            updateButtons();
+        });
+        if (!importing && javax.swing.JOptionPane.showConfirmDialog(this,
+                "Save editor changes first. Export saved Java, progress, private notes and inputs as plaintext?\n"
+                        + "Choose a new file. Coach chats and settings are excluded.", "Export progress",
+                javax.swing.JOptionPane.OK_CANCEL_OPTION) != javax.swing.JOptionPane.OK_OPTION) return;
+        preparing = true;
+        updateButtons();
+        if (!importing) {
+            var snapshot = PracticeTransfer.snapshot(progress);
+            io.run("Exporting practice progress", () -> {
+                snapshot.write(workspace, file);
+                return snapshot.history().size();
+            }, count -> {
+                preparing = false;
+                updateButtons();
+                status.setText("Exported " + count + " attempts to " + file);
+            });
+            return;
+        }
+        io.run("Reading practice backup", () -> PracticeTransfer.read(file), archive -> {
+            long skipped = archive.conflicts(progress);
+            if (javax.swing.JOptionPane.showConfirmDialog(this, "Only import trusted plaintext backups. "
+                    + "Review Java before running it.\nAdd " + archive.attempts().size() + " fresh files and "
+                    + (archive.inputs().size() - skipped) + " inputs? Skip " + skipped + " conflicting names.\n"
+                    + "Repeat imports duplicate files, not assessment scores.", "Import progress",
+                    javax.swing.JOptionPane.OK_CANCEL_OPTION) != javax.swing.JOptionPane.OK_OPTION || disposed) {
+                preparing = false;
+                updateButtons();
+                return;
+            }
+            restoreConfirmed(archive);
+        });
+    }
+
+    BackgroundTasks confirmedImportTasks() {
+        // After confirmation, publication belongs to application progress, not the panel.
+        return new BackgroundTasks(null, () -> true, message -> {
+            if (disposed || project.isDisposed()) return;
+            preparing = false;
+            updateButtons();
+            error(message);
+        }, () -> {
+            if (disposed || project.isDisposed()) return;
+            preparing = false;
+            updateButtons();
+        });
+    }
+
+    private void restoreConfirmed(PracticeTransfer.Archive archive) {
+        confirmedImportTasks().run("Restoring saved attempts", () -> archive.restore(workspace), restored -> {
+            String summary = restored.publish(progress);
+            if (disposed || project.isDisposed()) return;
+            preparing = false;
+            filter();
+            updateButtons();
+            results.showMessage(restored.error().isEmpty() ? "Progress imported" : "Incomplete import", summary);
+            tabs.setSelectedComponent(results.component());
+        });
+    }
+
+    private void manageCases() throws IOException {
+        if (!canRun() || attemptBar.isBusy()) throw new IOException("Select an idle attempt first.");
+        var attempt = attemptBar.selectedOrThrow();
+        var exercise = ExerciseCatalog.find(attempt.exerciseId());
+        int generation = studyGeneration;
+        var request = input.manage(this, exercise, progress.savedInputs(exercise.id()));
+        if (request == null || !canRun() || generation != studyGeneration || attempt != attemptBar.selected()) return;
+        runCases(attempt, request);
+    }
+
+    void runCases(ManagedPracticeWorkspace.Attempt attempt, CustomInputPrompt.Request request) {
+        tabs.setSelectedComponent(results.component());
+        batch = new CustomInputPrompt.Request.Batch(attempt.id(), request);
+        startCase();
+    }
+
+    private void startCase() {
+        var active = batch;
+        var id = active.begin();
+        try {
+            inputLauncher.launch(active.attempt, active.current().value(), active.request.debug(), id);
+        } catch (ExecutionException failure) {
+            onRunEvent(new RunEvent.FailedToStart(failure.getMessage(), active.attempt, id));
+        }
+        updateButtons();
     }
 
     @Override
@@ -481,12 +723,14 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     }
 
     private void launch(Action action) {
+        if (batch != null || preparing || disposed) return;
         tabs.setSelectedComponent(results.component());
         guarded(action);
         updateButtons();
     }
 
     private void revealHint() throws IOException {
+        if (mock != null || preparing || disposed) return;
         var attempt = attemptBar.selectedOrThrow();
         Exercise exercise = Objects.requireNonNull(exercises.getSelectedValue());
         var entry = progress.entry(attempt.id(), exercise.id());
@@ -569,6 +813,8 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     }
 
     void onAttemptEdited() {
+        studyGeneration++;
+        invalidateCases();
         var attempt = attemptBar.selected();
         Exercise exercise = exercises.getSelectedValue();
         runStatus.onAttemptEdited(attempt, exercise);
@@ -578,7 +824,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
 
     private void syncActivePageTab() {
         if (tabs.getSelectedComponent() == readiness) {
-            readiness.refresh(progress.getState().attempts.values(), exercises.getSelectedValue());
+            refreshPlan();
         }
         int selected = tabs.getSelectedIndex();
         problem.setActive(selected == PROBLEM_TAB);
@@ -611,8 +857,39 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         runStatus.error(text);
     }
 
-    private void onRunEvent(RunEvent event) {
+    void onRunEvent(RunEvent event) {
         if (!disposed) {
+            if (batch != null && event.executionId() == null) {
+                if (event instanceof RunEvent.CheckFinished finished) {
+                    refreshAfterCheck();
+                    aiComplexity.onCheckFinished(finished.attemptId(), finished.exerciseId());
+                }
+                return;
+            }
+            if (event.executionId() != null) {
+                if (batch == null || !batch.matches(event) || !attemptBar.matches(batch.attempt) || mock != null) {
+                    updateButtons();
+                    return;
+                }
+                if (!(event instanceof RunEvent.Started)) {
+                    var active = batch;
+                    if (active.complete(event)) {
+                        startCase();
+                        return;
+                    }
+                    batch = null;
+                    failedInput = event instanceof RunEvent.ExampleFinished finished
+                            && finished.outcome() == RunEvent.Outcome.FAILED ? finished.input() : "";
+                    results.showMessage("Saved inputs", active.report() + "\n" + event.text());
+                    status.setText("Saved inputs stopped or finished. See Results.");
+                    updateButtons();
+                    return;
+                }
+            }
+            if (event instanceof RunEvent.Started || event instanceof RunEvent.CheckFinished) failedInput = "";
+            if (event instanceof RunEvent.ExampleFinished finished && attemptBar.matches(finished.attemptId())) {
+                failedInput = finished.outcome() == RunEvent.Outcome.FAILED ? finished.input() : "";
+            }
             runStatus.onRunEvent(event, this::refreshAfterCheck, this::updateButtons);
             if (event instanceof RunEvent.CheckFinished finished) {
                 aiComplexity.onCheckFinished(finished.attemptId(), finished.exerciseId());
@@ -622,7 +899,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
 
     private void refreshAfterCheck() {
         if (tabs.getSelectedComponent() == readiness) {
-            readiness.refresh(progress.getState().attempts.values(), exercises.getSelectedValue());
+            refreshPlan();
         }
         passed = progress.passedExerciseIds();
         updateCount();
@@ -630,6 +907,15 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
         refreshGuide();
         attemptBar.component().repaint();
         coachController.onCheckFinished(attemptBar.selected(), exercises.getSelectedValue(), workspace, tasks);
+    }
+
+    private void refreshPlan() {
+        var history = progress.getState().attempts;
+        readiness.refresh(history, exercises.getSelectedValue(), filters.visible(passed), id -> {
+            var entry = history.get(id);
+            if (entry == null) error("Attempt no longer available.");
+            else prepareAttempt(ExerciseCatalog.find(entry.exerciseId), 0, id);
+        });
     }
 
     private void refreshGuide() {
@@ -642,6 +928,7 @@ final class PracticePanel extends JPanel implements Disposable, PracticeActions.
     @Override
     public void dispose() {
         disposed = true;
+        invalidateCases();
         if (mock != null) mock.close();
         coachController.dispose();
         aiComplexity.dispose();

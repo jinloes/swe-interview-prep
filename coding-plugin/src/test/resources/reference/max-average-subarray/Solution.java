@@ -11,7 +11,7 @@ public class Solution {
         }
         long best = window;
         for (int i = k; i < numbers.length; i++) {
-            window += numbers[i] - numbers[i - k];
+            window += (long) numbers[i] - numbers[i - k];
             best = Math.max(best, window);
         }
         return (double) best / k;

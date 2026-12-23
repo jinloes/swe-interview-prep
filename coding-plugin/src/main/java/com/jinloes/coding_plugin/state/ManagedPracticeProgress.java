@@ -37,7 +37,9 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
     public static final int MAX_COACH_TURN_CHARS = 16_000;
 
     public static final class Data {
+        @com.intellij.util.xmlb.annotations.MapAnnotation(sortBeforeSave = false)
         public Map<String, Entry> attempts = new LinkedHashMap<>();
+        public Map<String, SavedInputs> inputsByExercise = new LinkedHashMap<>();
         public Map<String, String> selectedAttempts = new LinkedHashMap<>();
         public Map<String, String> legacyMappings = new LinkedHashMap<>();
         public int testSeconds = DEFAULT_TEST_SECONDS;
@@ -65,6 +67,7 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
     }
 
     public static final class Entry {
+        public String origin = "";
         public String exerciseId = "";
         public String revision = "1";
         public String status = CheckResult.Status.NOT_RUN.name();
@@ -75,6 +78,9 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
         public String complexity = "";
         public int hintsRevealed;
         public boolean usedCoach;
+        public boolean viewedEditorial;
+        public String mistake = "";
+        public String reflection = "";
         public String studyOutcome = "";
         public long studyDay;
         public long studyOrder;
@@ -99,6 +105,15 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
         return ApplicationManager.getApplication().getService(ManagedPracticeProgress.class);
     }
 
+    public static final class SavedInputs {
+        @com.intellij.util.xmlb.annotations.MapAnnotation(sortBeforeSave = false)
+        public Map<String, String> cases = new LinkedHashMap<>();
+    }
+
+    public Map<String, String> savedInputs(String exerciseId) {
+        return data.inputsByExercise.computeIfAbsent(exerciseId, _ -> new SavedInputs()).cases;
+    }
+
     @Override
     public Data getState() {
         return data;
@@ -106,6 +121,11 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
 
     @Override
     public void loadState(Data state) {
+        if (state.inputsByExercise == null) state.inputsByExercise = new LinkedHashMap<>();
+        state.inputsByExercise.values().removeIf(Objects::isNull);
+        for (var inputs : state.inputsByExercise.values()) {
+            if (inputs.cases == null) inputs.cases = new LinkedHashMap<>();
+        }
         if (state.attempts == null) {
             state.attempts = new LinkedHashMap<>();
         }
@@ -133,7 +153,11 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
         if (state.heapMb < MIN_HEAP_MB || state.heapMb > MAX_HEAP_MB) {
             state.heapMb = DEFAULT_HEAP_MB;
         }
-        for (Entry entry : state.attempts.values()) {
+        for (var attempt : state.attempts.entrySet()) {
+            Entry entry = attempt.getValue();
+            if (entry.origin == null || entry.origin.isBlank()) entry.origin = attempt.getKey();
+            entry.mistake = Objects.requireNonNullElse(entry.mistake, "");
+            entry.reflection = Objects.requireNonNullElse(entry.reflection, "");
             if (entry.coachHistory == null) {
                 entry.coachHistory = new ArrayList<>();
             } else {
@@ -166,6 +190,7 @@ public final class ManagedPracticeProgress implements PersistentStateComponent<M
     public Entry entry(String attemptId, String exerciseId) {
         Entry entry = data.attempts.computeIfAbsent(attemptId, ignored -> {
             Entry created = new Entry();
+            created.origin = attemptId;
             created.exerciseId = exerciseId;
             return created;
         });

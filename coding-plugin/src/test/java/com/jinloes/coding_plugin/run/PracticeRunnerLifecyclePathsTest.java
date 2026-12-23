@@ -91,8 +91,10 @@ class PracticeRunnerLifecyclePathsTest {
             }
         });
 
-        runner.examples().processStarted(exampleSession(null), new InMemoryProcessHandler());
-        runner.examples().processNotStarted(exampleSession(null));
+        var owned = exampleSession(null);
+        runner.replaceSessionForTest(owned);
+        runner.examples().processStarted(owned, new InMemoryProcessHandler());
+        runner.examples().processNotStarted(owned);
 
         assertThat(running.await(30, TimeUnit.SECONDS)).as(last.get()).isTrue();
         assertThat(notStarted.await(30, TimeUnit.SECONDS)).as(last.get()).isTrue();
@@ -141,8 +143,11 @@ class PracticeRunnerLifecyclePathsTest {
         assertThat(runner.listenerCount()).isEqualTo(before + 1);
 
         var attempt = ManagedPracticeWorkspace.get().create(ExerciseCatalog.find("pair-sum"));
-        runner.examples().processStarted(exampleSession(attempt), new InMemoryProcessHandler());
-        runner.examples().processNotStarted(exampleSession(attempt));
+        var owned = exampleSession(attempt);
+        runner.replaceSessionForTest(owned);
+        runner.examples().processStarted(owned, new InMemoryProcessHandler());
+        runner.examples().processNotStarted(owned);
+        EdtTestUtil.runInEdtAndWait(com.intellij.testFramework.PlatformTestUtil::dispatchAllInvocationEventsInIdeEventQueue);
         runner.runExamples("missing-attempt");
 
         assertThat(received.await(30, TimeUnit.SECONDS)).isTrue();
@@ -173,8 +178,19 @@ class PracticeRunnerLifecyclePathsTest {
             var installed = ExampleRunConfigurations.install(
                     project, attempt, attempt.id(), psiFile, module, "", false);
             assertThat(manager.getAllSettings()).contains(installed);
-            modules.dispose();
+            var runner = project.getService(PracticeRunner.class);
+            var obsolete = exampleSession(attempt);
+            var replacement = exampleSession(attempt);
+            runner.replaceSessionForTest(replacement);
+            runner.examples().installCompiled(obsolete, runnerPath);
+            runner.examples().installAndLaunch(obsolete, installed, false);
+            assertThat(runner.replaceSessionForTest(RunSession.IDLE)).isSameAs(replacement);
             assertThat(manager.getAllSettings()).doesNotContain(installed);
+            var tracked = ExampleRunConfigurations.install(
+                    project, attempt, attempt.id(), psiFile, module, "", false);
+            assertThat(manager.getAllSettings()).contains(tracked);
+            modules.dispose();
+            assertThat(manager.getAllSettings()).doesNotContain(tracked);
             return null;
         });
     }
@@ -200,6 +216,7 @@ class PracticeRunnerLifecyclePathsTest {
             EdtTestUtil.runInEdtAndWait(() -> {
                 try {
                     runner.runExamples(attempt.id());
+                    runner.examples().processNotStarted(exampleSession(attempt));
                 } catch (ExecutionException exception) {
                     throw new AssertionError(exception);
                 }
@@ -374,6 +391,95 @@ class PracticeRunnerLifecyclePathsTest {
             assertThat(entry.mockResult).isEqualTo(status == CheckResult.Status.PASSED ? "PASSED" : "");
             assertThat(entry.mockElapsedSeconds).isEqualTo(status == CheckResult.Status.PASSED ? 1260 : 0);
         }
+    }
+
+    @Test
+    void stopBeforeSaveCompletesCancelsOnlyItsOwnLaunch() throws Exception {
+        var queue = new java.util.concurrent.LinkedBlockingQueue<Runnable>();
+        var runner = new PracticeRunner(fixture.getProject(), queue::add);
+        var events = new java.util.concurrent.LinkedBlockingQueue<RunEvent>();
+        runner.addEventListener(events::add);
+        try {
+            var token = java.util.UUID.randomUUID();
+            runner.cancelPending(token);
+            runner.launchExamples("missing-attempt", "", false, token);
+            var delayed = queue.poll(30, TimeUnit.SECONDS);
+            runner.cancelPending(java.util.UUID.randomUUID());
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> runner.check("another"))
+                    .isInstanceOf(ExecutionException.class);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> runner.runExamples("another"))
+                    .isInstanceOf(ExecutionException.class);
+            runner.stop();
+            EdtTestUtil.runInEdtAndWait(delayed::run);
+            var event = (RunEvent.ExampleFinished) events.poll(10, TimeUnit.SECONDS);
+            assertThat(event.executionId()).isEqualTo(token);
+            assertThat(event.outcome()).isEqualTo(RunEvent.Outcome.CANCELLED);
+            assertThat(runner.isRunning()).isFalse();
+            assertThat(events).isEmpty();
+        } finally {
+            Disposer.dispose(runner);
+        }
+    }
+
+    @Test
+    void missingSourceInvalidatesProcessResultAndDuplicateTerminationIsIgnored() throws Exception {
+        var runner = fixture.getProject().getService(PracticeRunner.class);
+        var workspace = ManagedPracticeWorkspace.get();
+        var attempt = workspace.create(ExerciseCatalog.find("pair-sum"));
+        var events = new java.util.concurrent.LinkedBlockingQueue<RunEvent>();
+        runner.addEventListener(events::add);
+        for (var expected : List.of(RunEvent.Outcome.FAILED, RunEvent.Outcome.EXITED, RunEvent.Outcome.STALE)) {
+            var owned = new RunSession.ExampleSession(attempt, "123", false, workspace.fingerprint(attempt),
+                    null, null, new RunSession.RunControl());
+            runner.replaceSessionForTest(owned);
+            if (expected == RunEvent.Outcome.STALE) java.nio.file.Files.delete(attempt.solution());
+            runner.examples().processTerminated(owned, expected == RunEvent.Outcome.FAILED ? 1 : 0);
+            var result = (RunEvent.ExampleFinished) events.poll(10, TimeUnit.SECONDS);
+            assertThat(result.outcome()).isEqualTo(expected);
+            assertThat(result.input()).isEqualTo("123");
+            runner.examples().processNotStarted(owned);
+            runner.examples().finish("duplicate");
+            EdtTestUtil.runInEdtAndWait(com.intellij.testFramework.PlatformTestUtil::dispatchAllInvocationEventsInIdeEventQueue);
+            assertThat(events).isEmpty();
+        }
+    }
+
+    @Test
+    void deferredLaunchCannotConsumeAReplacementOrReportItsFailure() throws Exception {
+        var queue = new java.util.concurrent.LinkedBlockingQueue<Runnable>();
+        var runner = new PracticeRunner(fixture.getProject(), queue::add);
+        var events = new java.util.concurrent.LinkedBlockingQueue<RunEvent>();
+        runner.addEventListener(events::add);
+        try {
+            var first = java.util.UUID.randomUUID();
+            var second = java.util.UUID.randomUUID();
+            runner.launchExamples("missing-attempt", "1", false, first);
+            var delayed = queue.poll(30, TimeUnit.SECONDS);
+            runner.cancelPending(first);
+            runner.launchExamples("missing-attempt", "2", true, second);
+            var current = queue.poll(30, TimeUnit.SECONDS);
+            EdtTestUtil.runInEdtAndWait(delayed::run);
+            assertThat(runner.isRunning()).isTrue();
+            assertThat(events).isEmpty();
+            EdtTestUtil.runInEdtAndWait(current::run);
+            var failure = (RunEvent.FailedToStart) events.poll(30, TimeUnit.SECONDS);
+            assertThat(failure.executionId()).isEqualTo(second);
+            assertThat(failure.attemptId()).isEqualTo("missing-attempt");
+            assertThat(runner.isRunning()).isFalse();
+        } finally {
+            Disposer.dispose(runner);
+        }
+    }
+
+    @Test
+    void staleCleanupCannotReleaseNewSession() {
+        var runner = fixture.getProject().getService(PracticeRunner.class);
+        var next = exampleSession(null);
+        runner.replaceSessionForTest(next);
+        runner.examples().processNotStarted(exampleSession(null));
+        EdtTestUtil.runInEdtAndWait(com.intellij.testFramework.PlatformTestUtil::dispatchAllInvocationEventsInIdeEventQueue);
+        assertThat(runner.isRunning()).isTrue();
+        assertThat(runner.replaceSessionForTest(RunSession.IDLE)).isSameAs(next);
     }
 
     private static <T> T inEdtWrite(ThrowableComputable<T, Exception> action) throws Exception {

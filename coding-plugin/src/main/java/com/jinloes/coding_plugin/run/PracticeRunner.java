@@ -34,6 +34,8 @@ public final class PracticeRunner implements Disposable {
     private final AtomicReference<RunSession> session = new AtomicReference<>(RunSession.IDLE);
     private final AtomicReference<RunnerAndConfigurationSettings> pendingCheckSettings = new AtomicReference<>();
     private final ExampleExecution examples;
+    private final AtomicReference<Launch> pending = new AtomicReference<>();
+    private record Launch(String attemptId, java.util.UUID id) {}
     private final Consumer<Runnable> continuationDispatcher;
     private final RunEvent.Listeners listeners = new RunEvent.Listeners();
 
@@ -104,7 +106,7 @@ public final class PracticeRunner implements Disposable {
     }
 
     public boolean isRunning() {
-        return !(session.get() instanceof RunSession.Idle);
+        return pending.get() != null || !(session.get() instanceof RunSession.Idle);
     }
 
     public void runExamples(String attemptId) throws ExecutionException {
@@ -162,12 +164,45 @@ public final class PracticeRunner implements Disposable {
     }
 
     private void launchExamples(String attemptId, String input, boolean debug) throws ExecutionException {
-        ensureIdle();
+        launchExamples(attemptId, input, debug, null);
+    }
+
+    public void launchExamples(String attemptId, String input, boolean debug, java.util.UUID id)
+            throws ExecutionException {
         String argument = normalizedInput(input);
-        runAfterSavingDocuments(() -> examples.launchAfterSave(attemptId, argument, debug));
+        var launch = new Launch(attemptId, id);
+        if (!(session.get() instanceof RunSession.Idle) || !pending.compareAndSet(null, launch)) {
+            throw new ExecutionException("A practice run is already active. Stop it before starting another.");
+        }
+        try {
+            runAfterSavingDocuments(() -> {
+                if (!pending.compareAndSet(launch, null)) return;
+                try {
+                    examples.launchAfterSave(attemptId, argument, debug, id);
+                } catch (ExecutionException failure) {
+                    if (id == null) throw failure;
+                    publish(new RunEvent.FailedToStart("Cannot start practice execution: " + failure.getMessage(),
+                            attemptId, id));
+                }
+            });
+        } catch (ExecutionException | RuntimeException failure) {
+            pending.compareAndSet(launch, null);
+            throw failure;
+        }
+    }
+
+    public void cancelPending(java.util.UUID id) {
+        Launch request = pending.get();
+        if (request != null && id.equals(request.id())) pending.compareAndSet(request, null);
     }
 
     public void stop() {
+        Launch request = pending.getAndSet(null);
+        if (request != null) {
+            publish(new RunEvent.ExampleFinished(request.attemptId(), "Example launch cancelled.", request.id(),
+                    RunEvent.Outcome.CANCELLED, ""));
+            return;
+        }
         if (!(session.get() instanceof RunSession.Active running)) {
             return;
         }
