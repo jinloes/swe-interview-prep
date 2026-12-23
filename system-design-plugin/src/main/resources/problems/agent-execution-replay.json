@@ -1,0 +1,20 @@
+{
+  "id": "agent-execution-replay",
+  "title": "AI Agent Execution Replay and Debugging",
+  "difficulty": "Hard",
+  "summary": "Inspect a failed run and compare a modified agent without repeating customer actions.",
+  "statement": "Design a debugger that lets authorized engineers step through an agent run, branch from a checkpoint and compare a new prompt with the recorded execution.\n\n## Requirements\n- Show parallel tool calls, retries and model outputs. Distinguish recorded evidence from simulated results.\n- Never resend an email or repeat another external effect during replay. Respect revoked access and deleted inputs.\n\n## Scale\n- Record 2 million runs daily, averaging 50 steps of 8 KB each. Keep 14 days of history. Open a timeline in two seconds and support 1,000 concurrent replays.",
+  "hints": [
+    "Which observations cannot be recreated from a prompt and a random seed?",
+    "What should happen if the new branch calls a tool absent from the recording?",
+    "Separate playback from isolated simulation. Bind recorded responses to call identity and inputs, and stop on unmatched effects."
+  ],
+  "expectations": [
+    "Records causal dependencies, attempt IDs and versioned inputs without relying on wall-clock order.",
+    "Distinguishes deterministic playback from nondeterministic model execution.",
+    "Prevents live side effects by construction and handles unmatched calls explicitly.",
+    "Keeps immutable parent history separate from branches and identifies the first divergence.",
+    "Rechecks authorization and propagates redaction and deletion to derived histories.",
+    "Sizes history storage and balances checkpoint frequency against replay latency."
+  ]
+}

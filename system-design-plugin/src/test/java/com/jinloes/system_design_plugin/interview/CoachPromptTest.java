@@ -45,6 +45,22 @@ class CoachPromptTest {
     }
 
     @Test
+    void critiquesTeachTheTopFixesInPlainWordsWithDiagramsThenCoverEveryOtherPoint() {
+        String question = "Critique my design";
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", "", "", "Point 1 [Important] Scope (2/4): Limits", List.of(),
+                question))
+                .contains("Explain like the learner is five", "Never mention a point by its number alone",
+                        "every Blocker, Important and Below target point that no fix covers",
+                        "never invent scores or findings", "tagged `mermaid`",
+                        "Point 1 [Important] Scope (2/4): Limits")
+                .containsSubsequence("`## Why this is a <verdict>`", "one section per top fix",
+                        "`**Today**`, then `**After the fix**`", "`## Everything else the interviewer flagged`",
+                        "`## Answer the follow-up question`", "`## Your redraw checklist`");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
+                .doesNotContain("## Critique and level up", "mermaid");
+    }
+
+    @Test
     void buildsPromptWithOptionalContextHistoryMarkerStrippingAndTruncation() {
         String longNotes = "N".repeat(CoachPrompt.MAX_CONTEXT_CHARS + 50);
         String prompt = CoachPrompt.build(

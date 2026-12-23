@@ -9,6 +9,11 @@
     "rate-limiter",
     "distributed-cache",
     "metrics-monitoring",
+    "opentelemetry-collection",
+    "telemetry-sampling",
+    "slo-error-budgets",
+    "distributed-tracing",
+    "time-series-database",
     "incident-alerting-escalation",
     "key-value-store",
     "distributed-job-scheduler"

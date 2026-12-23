@@ -7,6 +7,9 @@ import com.jinloes.system_design_plugin.interview.CopilotInterviewer.Settings;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -21,6 +24,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+// Reviews are limited to one per application, so classes that start them take turns.
+@Execution(ExecutionMode.CONCURRENT)
+@ResourceLock("copilot-review")
 class CopilotInterviewerTest {
     private static final String MISSING_NAME = "no-such-copilot-cli-for-tests";
 
@@ -66,10 +72,10 @@ class CopilotInterviewerTest {
     void argumentsAreExactAndNeverEnableTools() {
         assertThat(CopilotInterviewer.arguments("copilot", null)).containsExactly("copilot", "-s",
                 "--no-custom-instructions", "--disable-builtin-mcps", "--available-tools=practice_no_tools",
-                "--no-ask-user");
-        assertThat(CopilotInterviewer.arguments("copilot", "  ")).hasSize(6);
+                "--no-ask-user", "--no-auto-update");
+        assertThat(CopilotInterviewer.arguments("copilot", "  ")).hasSize(7);
         List<String> withModel = CopilotInterviewer.arguments("copilot", " gpt-x ");
-        assertThat(withModel).endsWith("--model=gpt-x").hasSize(7);
+        assertThat(withModel).containsOnlyOnce("--no-auto-update").endsWith("--model=gpt-x").hasSize(8);
         assertThat(withModel).noneMatch(argument -> argument.contains("allow") || argument.contains("yolo"));
     }
 

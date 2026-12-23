@@ -9,7 +9,7 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 | `catalog` | `DesignCatalog` (problem order from `problems/index.txt`, `LEVELS`, rubric `DIMENSIONS`, `VERDICTS`, `HINT_COUNT`, manifest validation, notes template), `TrackCatalog` (domain/company tracks and problem-to-track index), `TrackRecency` (optional per-track Green/Yellow/Red recency ratings from `~/.system-design-plugin/recency/<id>.json` or bundled `/recency/<id>.json`), `GuideCatalog` (concept and delivery guides) |
 | `workspace` | `DesignWorkspace` (attempts, symlink-safe `delete` via `plugin-common`'s `OwnedDirectory`, `ownerOfDiagram`, `isAttemptsPath`, immutable `ReviewInput` capture with legacy-byte fingerprint and staleness, feedback history) |
 | `state` | `DesignProgress` (persistent selections, custom attempt labels, creation timestamps, hints, target level, monotonic best verdicts, strongest-verdict per-problem dimension scores paired with `scoresVerdict`, change subscriptions, interviewer settings) |
-| `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `CoachPrompt` (Hello Interview–style technique/tradeoff coaching prompt with fenced learner context), `InterviewFeedback` (schema, parsing, raw review recovery on read, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
+| `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `CoachPrompt` (Hello Interview–style technique/tradeoff coaching prompt with fenced learner context), `ReviewBrief` (review agenda for Coach: low scores and top fixes, then numbered points by severity), `InterviewFeedback` (schema, parsing, raw review recovery on read, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
 | `web` | `WebAssets` (private origin and URL mapping), `PageEvent` (tool-window events and sequenced editor messages), `PageState` (tool-window JSON, tracks, guides, dimension readiness summary, and review history), `ToolWindowView` (builds `PageState.View` and `DimensionSummary`), `DesignSession` (testable off-EDT attempt, timestamp, backfill, follow-up lookup, and captured-input review-recording coordinator), `DiagramSaveGuard` (raw-byte load/last-successful-save baseline), `MarkdownHtml` |
 | `ui` | `DesignToolWindowFactory`, `DesignController` (thin EDT/VFS/JCEF adapter over `DesignSession`), `BrowserPage` and `WebAssetHandler` (JCEF page and request filter), `DiagramEditorProvider` and `DiagramEditor`, `InterviewerSettingsDialog`, `IdeTheme` |
 
@@ -20,6 +20,7 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 at the selected level. `App.tsx` matches weak dimensions to guide-linked problems;
 `FeedbackView.tsx` displays severity, next steps, comparisons and one probe at
 a time. `CoachView.tsx` offers reference designs after a parsed review.
+Coach shortcuts start a fresh chat via `askFreshCoach`; typed questions use `askCoach`.
 
 Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
 `tracks/index.txt`, `tracks/<id>.json`, `recency/<trackId>.json`,
@@ -35,6 +36,7 @@ to Staff. `practiceLevels.ts` also holds the pre-review checklists.
 
 `web/` is a Vite + React + Mantine project with two entry points:
 
+- `src/practiceFirst.ts` (Hard problem learning paths and concept labels).
 - `index.html` / `src/main.tsx` / `src/App.tsx` (`ProblemView.tsx`,
   `ClarifyPanel.tsx`, `FeedbackView.tsx`, `CoachView.tsx`, `GuideView.tsx`,
   `InterviewTimer.tsx`, `ReadinessPanel.tsx`) — the tool window with a 16px root
@@ -55,8 +57,9 @@ to Staff. `practiceLevels.ts` also holds the pre-review checklists.
   review and active messages. `reviewGap.ts` selects the highlighted review gap and
   builds the bounded editable question shared by Feedback and Coach.
   `CoachView.quickPrompts` supplies the tradeoff and critique
-  questions; `CoachPrompt.build` sets the teaching style for both shortcuts
-  and freeform questions. `DesignSession` renders assistant
+  questions; `ReviewBrief` turns the latest review into top fixes and numbered points, and
+  `CoachPrompt.build` sets the teaching style, critique layout and diagram rules for
+  shortcuts and freeform questions. `DiagramHtml.tsx` draws Mermaid blocks in Coach replies. `DesignSession` renders assistant
   turns with `MarkdownHtml`; `src/page.css` styles tables and blockquotes
   in both Coach and Clarify. `src/practice.css` is loaded only by the tool
   window and controls responsive layout, typography, focus and the phase ruler.
@@ -70,7 +73,7 @@ to Staff. `practiceLevels.ts` also holds the pre-review checklists.
 
 The Gradle `webUi` task runs `npm run build` with Gradle-managed Node into
 `build/web/`, which `processResources` copies to `/web` in the jar, and
-`webTest` runs the Vitest frontend unit suite (`App.test.tsx`, `CoachView.test.tsx`,
+`webTest` runs the Vitest frontend unit suite (`App.test.tsx`, `CoachView.test.tsx`, `DiagramHtml.test.tsx`,
 `InterviewTimer.test.tsx`, `ReadinessPanel.test.tsx`, `saveTracker.test.ts`,
 `editor/main.test.tsx`). Any new file type the build emits must have its
 extension added to `WebAssets`, and file names must match its safe-path pattern.
@@ -100,6 +103,11 @@ IntelliJ plugin self-update network check. `buildSearchableOptions` is disabled
 because the plugin registers no IDE Settings configurables, `npmInstall` uses
 `fastNpmInstall`, and `webUi` and `test` normalize path inputs so both cache
 cleanly across `clean` builds. `runLocalIde` and `generateIdeRunConfig` live in the shared root `../gradle/local-sandbox.gradle`.
+`DesignWorkspace` keeps attempts and rolling diagram snapshots outside `build/`
+under `~/.swe-interview-prep/sandbox/system-design-practice/attempts/` for both launchers.
+`ProgressFile` keeps chats and progress in `progress.json` beside them, and `PracticeStorage`
+reports use and trims snapshots (`ui/StorageDialog` is the **Storage** button). Use
+`./gradlew cleanSandbox` to reclaim sandbox IDE space.
 Plugin sandboxes (`build/sandbox`) and the default sandbox workspace
 (`build/sandbox-workspace`) live under `build/`, while `.intellijPlatform/`
 retains cached IDE/platform artifacts across `clean` builds. Forked IDE and test
@@ -150,5 +158,7 @@ restating problem content.
 
 3. Exactly three hints, from a nudge to a near-answer. At least five
    expectations, each a concrete point a strong answer covers.
-4. Run `./gradlew test --tests "com.jinloes.system_design_plugin.catalog.*"`.
+4. For Hard problems, add the **Practice first** links and supporting concepts
+   in `web/src/practiceFirst.ts` as required by `AGENTS.md`.
+5. Run `./gradlew test --tests "com.jinloes.system_design_plugin.catalog.*"`.
    Follow the content rules in `AGENTS.md`.

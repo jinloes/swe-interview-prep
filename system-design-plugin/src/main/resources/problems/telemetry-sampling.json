@@ -1,0 +1,20 @@
+{
+  "id": "telemetry-sampling",
+  "title": "Telemetry Sampling and Cost Optimization",
+  "difficulty": "Medium",
+  "summary": "Preserve diagnostic traces under a hard ingestion budget without biasing service health reports.",
+  "statement": "Design a sampling service that chooses which complete traces to retain for each customer.\n\n## Requirements\n- Favor errors and slow requests while retaining representative successes. Show operators which data was dropped.\n- Respect tenant budgets even during an error storm. Support policy changes without splitting a trace.\n\n## Scale\n- 100,000 traces start per second, averaging 20 KB each. Export at most 100 MB per second. Traces may run for 90 seconds and errors can rise from 1% to 40%.",
+  "hints": [
+    "Which decisions require seeing the end of a request?",
+    "Compare the desired error volume during an outage with the export cap.",
+    "Route spans by trace identity, bound waiting time and reserve part of the byte budget for an unbiased sample."
+  ],
+  "expectations": [
+    "Quantifies the 5% average byte allowance and recognizes that not every error can fit.",
+    "Compares early selection costs with late selection accuracy.",
+    "Keeps a consistent decision per tenant and trace across policy changes.",
+    "Bounds pending state and handles late spans and collector loss.",
+    "Enforces byte fairness during bursts and exposes drop reasons.",
+    "Uses unsampled counters or justified inclusion weights rather than raw retained error ratios."
+  ]
+}

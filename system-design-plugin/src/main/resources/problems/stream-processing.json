@@ -1,0 +1,20 @@
+{
+  "id": "stream-processing",
+  "title": "Distributed Stream Processing Platform",
+  "difficulty": "Hard",
+  "summary": "Run stateful event-time jobs that recover and rescale without corrupting results.",
+  "statement": "Design a managed runtime for teams defining keyed windows and joins over replayable event feeds.\n\n## Requirements\n- Publish provisional counts and correct them as late events arrive. Support a rolling job upgrade and operator-initiated replay.\n- Explain the delivery contract for both a database sink and an external webhook.\n\n## Scale\n- Process 8 million events per second across 2,000 jobs with 12 TB of active state. One key can account for 20% of a job. Recover lost workers within two minutes; inputs can be idle for hours.",
+  "hints": [
+    "When is an event-time window complete if one input stops?",
+    "List what must agree between source progress, operator state and emitted results.",
+    "Fence old owners during reassignment and restore state with source positions. Give external effects stable identities."
+  ],
+  "expectations": [
+    "Separates job coordination from partition execution and isolates overloaded jobs.",
+    "Defines watermark advancement, idle inputs and correction cutoffs.",
+    "Addresses skew without breaking ordering for non-commutative operations.",
+    "Coordinates checkpoints and source replay with sink commit semantics.",
+    "Distinguishes transactional writes from retryable webhook effects.",
+    "Budgets restore bandwidth and handles state schema changes during rollback."
+  ]
+}

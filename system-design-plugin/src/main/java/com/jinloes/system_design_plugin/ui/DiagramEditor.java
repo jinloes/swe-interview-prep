@@ -164,10 +164,9 @@ final class DiagramEditor extends UserDataHolderBase implements FileEditor {
         }
         String error = "";
         try {
-            if (ApplicationManager.getApplication().getService(DesignWorkspace.class)
-                    .ownerOfDiagram(file.toNioPath()).isEmpty()) {
-                throw new IOException("The diagram is no longer inside the practice workspace.");
-            }
+            DesignWorkspace workspace = ApplicationManager.getApplication().getService(DesignWorkspace.class);
+            var owner = workspace.ownerOfDiagram(file.toNioPath()).orElseThrow(
+                    () -> new IOException("The diagram is no longer inside the practice workspace."));
             if (saveGuard == null) {
                 throw new IOException("The diagram has not loaded successfully. Copy your unsaved scene before reopening it.");
             }
@@ -177,6 +176,12 @@ final class DiagramEditor extends UserDataHolderBase implements FileEditor {
                 file.setBinaryContent(sceneBytes, -1, -1, this);
                 saveGuard.recordSaved(sceneBytes);
             });
+            try {
+                workspace.snapshot(owner.id(), pending.scene());
+                StorageDialog.cleanIfDue();
+            } catch (IOException | SecurityException failure) {
+                LOG.warn("Diagram saved but recovery snapshot failed", failure);
+            }
         } catch (IOException | RuntimeException exception) {
             LOG.warn("Could not save " + file.getPath(), exception);
             error = "The diagram was not saved: " + exception.getMessage();

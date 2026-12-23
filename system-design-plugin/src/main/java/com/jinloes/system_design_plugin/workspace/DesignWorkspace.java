@@ -4,6 +4,7 @@ import com.intellij.openapi.application.PathManager;
 import com.intellij.openapi.components.Service;
 import com.jinloes.system_design_plugin.catalog.DesignCatalog;
 import com.jinloes.system_design_plugin.catalog.DesignCatalog.Problem;
+import com.jinloes.system_design_plugin.web.PageEvent;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -54,6 +55,7 @@ public final class DesignWorkspace {
     private final Path configRoot;
     private final Supplier<UUID> uuidSupplier;
     private final LongSupplier clock;
+    private final PracticeStorage storage;
 
     public record Attempt(String id, String problemId, Path directory) {
         public Path diagram() {
@@ -73,7 +75,14 @@ public final class DesignWorkspace {
     }
 
     public DesignWorkspace() {
-        this(Path.of(PathManager.getConfigPath()));
+        this(sandboxRoot().orElseGet(() -> Path.of(PathManager.getConfigPath())));
+    }
+
+    /** Where a development sandbox keeps practice data, outside Gradle's disposable build directory. */
+    public static Optional<Path> sandboxRoot() {
+        return Boolean.getBoolean("system.design.practice.sandbox")
+                ? Optional.of(Path.of(System.getProperty("user.home"), ".swe-interview-prep", "sandbox"))
+                : Optional.empty();
     }
 
     DesignWorkspace(Path configRoot) {
@@ -84,6 +93,11 @@ public final class DesignWorkspace {
         this.configRoot = configRoot.toAbsolutePath().normalize();
         this.uuidSupplier = uuidSupplier;
         this.clock = clock;
+        this.storage = new PracticeStorage(this, clock);
+    }
+
+    public PracticeStorage storage() {
+        return storage;
     }
 
     public Path attemptsDirectory() {
@@ -103,6 +117,10 @@ public final class DesignWorkspace {
     }
 
     public Attempt create(Problem problem) throws IOException {
+        return create(problem, EMPTY_SCENE, DesignCatalog.notesTemplate());
+    }
+
+    private Attempt create(Problem problem, String scene, String notes) throws IOException {
         DesignCatalog.find(problem.id());
         Path problemDirectory = attemptsDirectory().resolve(problem.id());
         Files.createDirectories(problemDirectory);
@@ -116,11 +134,66 @@ public final class DesignWorkspace {
                 continue;
             }
             Files.createDirectory(directory);
-            writeNew(directory.resolve(DIAGRAM), EMPTY_SCENE);
-            writeNew(directory.resolve(NOTES), DesignCatalog.notesTemplate());
+            writeNew(directory.resolve(DIAGRAM), scene);
+            writeNew(directory.resolve(NOTES), notes);
             return read(id);
         }
         throw new IOException("Could not create a unique attempt. Try again.");
+    }
+
+    private static final int SNAPSHOT_LIMIT = 60;
+    private static final Pattern SNAPSHOT = Pattern.compile("(0|[1-9][0-9]{0,17})\\.excalidraw");
+
+    public List<Long> snapshots(String id) throws IOException {
+        Path folder = read(id).directory().resolve("snapshots");
+        if (Files.notExists(folder, LinkOption.NOFOLLOW_LINKS)) {
+            return List.of();
+        }
+        if (!Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Invalid diagram snapshot directory.");
+        }
+        try (var files = Files.list(folder)) {
+            return files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
+                    .map(path -> path.getFileName().toString())
+                    .filter(name -> SNAPSHOT.matcher(name).matches())
+                    .map(name -> Long.parseLong(name.substring(0, name.indexOf('.'))))
+                    .sorted(Comparator.reverseOrder()).toList();
+        }
+    }
+
+    public synchronized void snapshot(String id, String scene) throws IOException {
+        List<Long> history = snapshots(id);
+        long now = clock.getAsLong();
+        Path folder = read(id).directory().resolve("snapshots");
+        if (!history.isEmpty()) {
+            long latest = history.getFirst();
+            Path previous = folder.resolve(latest + ".excalidraw");
+            if (now - latest < 60_000 || (Files.size(previous) <= PageEvent.MAX_SCENE_BYTES
+                    && scene.equals(Files.readString(previous)))) {
+                return;
+            }
+        }
+        if (Files.notExists(folder, LinkOption.NOFOLLOW_LINKS)) {
+            Files.createDirectory(folder);
+        }
+        writeNew(folder.resolve(now + ".excalidraw"), scene);
+        for (long old : history.stream().skip(SNAPSHOT_LIMIT - 1).toList()) {
+            Files.delete(folder.resolve(old + ".excalidraw"));
+        }
+    }
+
+    public Attempt recover(String id, long timestamp) throws IOException {
+        Attempt source = read(id);
+        if (!snapshots(id).contains(timestamp)) {
+            throw new IOException("Diagram snapshot is no longer available.");
+        }
+        Path file = source.directory().resolve("snapshots").resolve(timestamp + ".excalidraw");
+        if (Files.size(file) > PageEvent.MAX_SCENE_BYTES) {
+            throw new IOException("Diagram snapshot exceeds the 10 MiB limit.");
+        }
+        String scene = Files.readString(file);
+        PageEvent.validateScene(scene);
+        return create(DesignCatalog.find(source.problemId()), scene, Files.readString(source.notes()));
     }
 
     /** Owned attempts of one problem, sorted by ID; foreign, redirecting, and incomplete entries are skipped. */

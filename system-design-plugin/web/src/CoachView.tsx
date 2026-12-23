@@ -12,7 +12,8 @@ import {
   VisuallyHidden,
 } from '@mantine/core';
 import { send } from './bridge';
-import { Html, SectionLabel } from './ProblemView';
+import { DiagramHtml } from './DiagramHtml';
+import { SectionLabel } from './ProblemView';
 import { discussionQuestion, type ReviewGap } from './reviewGap';
 import type { CoachState } from './types';
 
@@ -47,7 +48,7 @@ function quickPrompts(hasAttempt: boolean, targetLevel: string): QuickPrompt[] {
     hasAttempt
       ? {
           label: 'Critique & level up',
-          prompt: `Review my diagram and notes against the ${targetLevel} bar. Start with the latest interviewer feedback if available. What have I already fixed? What should I keep? Show the biggest remaining gap with a concrete example, what to change on my whiteboard, and how the same example plays out after the change. How would I explain the tradeoff in the interview?`,
+          prompt: `Critique my design and help me level it up, using my latest interviewer review at the ${targetLevel} bar. Explain it like I'm five. Start with the main reason for my verdict and which scores are holding me back. Then teach me the interviewer's top fixes one at a time, with diagrams of what goes wrong today and after the fix, what to draw on my whiteboard and what to say. Cover every other open point briefly and tell me what I have already fixed. Then answer the interviewer's follow-up question and finish with an ordered list of edits. If there is no review yet, critique the design independently.`,
         }
       : {
           label: `What ${targetLevel} looks like`,
@@ -168,7 +169,7 @@ export function CoachView({
       return;
     }
     pendingDraft.current = shortcut ? null : { text: draft, history: coachMessages };
-    send({ type: 'askCoach', id: problemId, message: trimmed });
+    send({ type: shortcut ? 'askFreshCoach' : 'askCoach', id: problemId, message: trimmed });
   };
 
   const prompts = quickPrompts(hasAttempt, targetLevel);
@@ -292,7 +293,7 @@ export function CoachView({
                   {turn.role === 'assistant' ? 'Coach' : 'You'}
                 </Text>
                 {turn.role === 'assistant' && turn.html !== '' ? (
-                  <Html className="statement" html={turn.html} />
+                  <DiagramHtml className="statement" html={turn.html} />
                 ) : (
                   <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
                     {turn.text}

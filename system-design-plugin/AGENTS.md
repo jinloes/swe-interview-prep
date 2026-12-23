@@ -37,6 +37,9 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
   Never interpolate page-supplied track text. Do not add files, paths,
   project contents, or environment data to the prompt.
 - Keep worked design decisions and interview answers in Coach mode only.
+- Lead critiques with the interviewer's verdict reason, low scores and top fixes, in
+  plain words with diagrams. Cover every other non-optional point, always by name:
+  the learner cannot see `ReviewBrief` point numbers.
 - Keep archived turns out of prompts. Match Coach reviews by attempt and level;
   never include Coach replies or review details in Clarify.
   Clarify scopes requirements without prescribing an architecture.
@@ -61,7 +64,9 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
   Expanding suggestions must not send a request or replace a typed question.
 - Keep **Discuss in Coach** draft-only. Never send automatically, replace
   a learner draft, or use a stale, historical or different-level review.
-- Only `MarkdownHtml` output may be inserted as HTML. Keep Coach and Clarify
+- Only `MarkdownHtml` output, and SVG that `DiagramHtml` gets from Mermaid, may be
+  inserted as HTML. Keep Mermaid in `strict` mode, strip its link targets, and show
+  the source when a diagram fails. Keep Coach and Clarify
   quote text and table cells on the escaped inline rendering path. Render
   other model output as plain text.
 - Keep `web/src/types.ts` in sync with `PageState` and `PageEvent`.
@@ -79,7 +84,10 @@ Run from `system-design-plugin/` with its own wrapper: `./gradlew test`, then
 subagent or pass `--quiet` to keep build logs out of main context). Coverage is
 gated at 100% line and 100% branch outside `ui`; never lower it or add
 exclusions to pass. Use JUnit 5 with AssertJ, keep test classes package-private,
-and do not add JUnit 4 or Hamcrest. Shared plugin dependency versions live in
+and do not add JUnit 4 or Hamcrest. Java tests run sequentially unless a class
+that shares no global state opts in with `@Execution(CONCURRENT)`; web test files
+reuse jsdom workers, so reset any module or window state a test changes, and use
+`user.paste` for long text unless keystrokes are what you are testing. Shared plugin dependency versions live in
 `../gradle/libs.versions.toml`; update `AGENTS.md` alongside any build or
 workflow changes.
 
@@ -100,8 +108,27 @@ problem" in `CODE-MAP.md`.
   reveal the expectations verbatim.
 - At least five expectations, each a specific, checkable point. Expectations are
   interviewer-only and never shown in the UI.
+- Every Hard problem must have a **Practice first** entry in `foundations` in
+  `web/src/practiceFirst.ts`. Link at least two distinct Easy or Medium problems
+  in learning order. For each link, name the specific skill to practice and how
+  it applies to the Hard problem (e.g., `rate-limiter` helps learners enforce
+  per-tenant token budgets in `llm-inference-gateway`). Do not reveal solutions
+  or interviewer-only expectations.
+- When adding, renaming, removing, or changing the difficulty of a problem,
+  update affected links in the same change. Verify that every Hard problem has
+  an entry, every target resolves to an Easy or Medium catalog problem, and
+  each concept label is nonblank and still relevant.
 - Treat problem files as per-problem data: read only the IDs a task names.
 - Tests must not restate problem content; derive checks from the manifests.
+
+## Practice Data Safety
+
+- Keep everything a learner creates outside `build/`. Anything new that sandbox runs
+  persist belongs under `DesignWorkspace.sandboxRoot()`.
+- Automatic cleanup may remove only recovery snapshots, never an attempt's newest one.
+  Deleting diagrams, notes, reviews or chats requires an explicit, confirmed action.
+- Never bypass `SandboxPracticeData` in `../gradle/local-sandbox.gradle`, delete `build/` by hand, or run `clean` to fix a
+  stale build while a sandbox may be open. Use `--rerun-tasks` instead.
 
 ## Repository Hygiene
 

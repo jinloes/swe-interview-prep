@@ -70,6 +70,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('practice');
   const [selectedGuideId, setSelectedGuideId] = useState<string>('');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [detour, setDetour] = useState<{ from: string; to: string } | null>(null);
   const [promptMode, setPromptMode] = useState<'full' | 'ambiguous'>('full');
   const [query, setQuery] = useState(DEFAULT_QUERY);
   const [trackFilter, setTrackFilter] = useState(DEFAULT_TRACK);
@@ -176,7 +177,8 @@ export function App() {
   });
   const suggestion = suggestions.find(({ problem }) => !problem.reviewed) ?? suggestions[0];
 
-  const selectProblem = (id: string) => {
+  const selectProblem = (id: string, from?: string) => {
+    setDetour(from ? { from, to: id } : null);
     setPickerOpen(false);
     send({ type: 'selectProblem', id });
   };
@@ -352,8 +354,14 @@ export function App() {
                 </Paper>
               )}
 
+              {detour && state.selected?.id === detour.to && (
+                <Button size="compact-xs" variant="light" onClick={() => selectProblem(detour.from)}>
+                  Back to {state.problems.find((item) => item.id === detour.from)?.title}
+                </Button>
+              )}
               {state.selected ? (
                 <ProblemView key={state.selected.id} state={state} problem={state.selected} onOpenGuide={openGuide}
+                  onPracticeFirst={selectProblem}
                   ambiguous={ambiguous} promptSelector={showProblemList ? null : promptSelector}
                   track={activeTrack?.problemIds.includes(state.selected.id) ? activeTrack : undefined} />
               ) : (

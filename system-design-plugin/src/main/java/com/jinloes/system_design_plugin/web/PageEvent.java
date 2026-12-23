@@ -47,16 +47,19 @@ public record PageEvent(Type type, String id, String text, String trackId) {
         OPEN_ATTEMPT("openAttempt", true, Payload.NONE),
         RENAME_ATTEMPT("renameAttempt", true, Payload.LABEL),
         DELETE_ATTEMPT("deleteAttempt", true, Payload.NONE),
+        RECOVER_DIAGRAM("recoverDiagram", true, Payload.NONE),
         REVEAL_HINT("revealHint", true, Payload.NONE),
         REQUEST_FEEDBACK("requestFeedback", true, Payload.NONE),
         SUBMIT_FOLLOW_UP("submitFollowUp", true, Payload.FOLLOW_UP),
         ASK_COACH("askCoach", true, Payload.COACH_MESSAGE),
+        ASK_FRESH_COACH("askFreshCoach", true, Payload.COACH_MESSAGE),
         ASK_CLARIFY("askClarify", true, Payload.COACH_MESSAGE),
         CLEAR_COACH("clearCoach", true, Payload.NONE),
         NEW_COACH("newCoach", true, Payload.NONE),
         CANCEL_COACH("cancelCoach", false, Payload.NONE),
         SELECT_LEVEL("selectLevel", false, Payload.LEVEL),
         CANCEL_FEEDBACK("cancelFeedback", false, Payload.NONE),
+        MANAGE_STORAGE("manageStorage", false, Payload.NONE),
         OPEN_SETTINGS("openSettings", false, Payload.NONE);
 
         private final String wire;
@@ -210,6 +213,10 @@ public record PageEvent(Type type, String id, String text, String trackId) {
     static String tooLarge() {
         return "The diagram is larger than " + MAX_SCENE_BYTES / (1024 * 1024)
                 + " MiB and was not saved. Remove large images and try again.";
+    }
+
+    public static void validateScene(String scene) {
+        scene(0, scene);
     }
 
     private static String scene(long seq, String scene) {

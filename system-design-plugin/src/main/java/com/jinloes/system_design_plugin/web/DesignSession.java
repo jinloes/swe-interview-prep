@@ -6,6 +6,7 @@ import com.jinloes.system_design_plugin.interview.CoachPrompt;
 import com.jinloes.system_design_plugin.interview.DiagramSummary;
 import com.jinloes.system_design_plugin.interview.InterviewFeedback;
 import com.jinloes.system_design_plugin.interview.InterviewPrompt;
+import com.jinloes.system_design_plugin.interview.ReviewBrief;
 import com.jinloes.system_design_plugin.state.DesignProgress;
 import com.jinloes.system_design_plugin.workspace.DesignWorkspace;
 import com.jinloes.system_design_plugin.workspace.DesignWorkspace.Attempt;
@@ -368,13 +369,7 @@ public final class DesignSession {
     private String latestFeedbackSummary(Attempt attempt, String level, String fingerprint) throws IOException {
         for (InterviewFeedback.Stored stored : workspace.feedbackHistory(attempt, InterviewFeedback.Stored::fromJson)) {
             if (stored.feedback().parsed() && DesignCatalog.normalizeLevel(stored.level()).equals(level)) {
-                InterviewFeedback review = stored.feedback();
-                return review.verdict() + ": " + review.summary()
-                        + "\nDesign changed since review: " + !fingerprint.equals(stored.fingerprint())
-                        + "\nDimensions: " + review.dimensions()
-                        + "\nMissed expectations: " + review.missedExpectations()
-                        + "\nNext steps: " + review.nextSteps()
-                        + "\nFollow-up questions: " + review.followUpQuestions();
+                return ReviewBrief.format(stored.feedback(), !fingerprint.equals(stored.fingerprint()));
             }
         }
         return "";

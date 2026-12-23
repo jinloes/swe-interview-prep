@@ -1,0 +1,20 @@
+{
+  "id": "anomaly-detection",
+  "title": "Real-Time Anomaly Detection Platform",
+  "difficulty": "Hard",
+  "summary": "Detect unusual service behavior without paging every team during normal demand changes.",
+  "statement": "Design a detector for unexpected changes in latency, traffic and failure rates across customer workloads.\n\n## Requirements\n- Account for daily seasonality, launches and newly deployed services. Explain each alert with a baseline and supporting observations.\n- Group correlated symptoms and collect operator feedback. Distinguish missing data from a real drop to zero.\n\n## Scale\n- Track 5 million series at one-minute resolution. Detect sustained severe changes within five minutes and limit normal-operation false pages to one per team per week.",
+  "hints": [
+    "How does a Monday morning compare with a Sunday night?",
+    "What is the aggregate paging volume of a small per-series false positive rate?",
+    "Backtest by time slice, then shadow a candidate detector against incident labels before routing its pages."
+  ],
+  "expectations": [
+    "Partitions incremental state and quantifies per-minute scoring throughput.",
+    "Explains seasonal baselines, cold starts and protection against learning ongoing outages.",
+    "Treats missing data, small denominators and delayed observations separately.",
+    "Groups related symptoms using service topology or deployment evidence.",
+    "Evaluates detection delay, missed incidents and team-level false pages without future leakage.",
+    "Versions thresholds and provides rollback and an explanation for each alert."
+  ]
+}

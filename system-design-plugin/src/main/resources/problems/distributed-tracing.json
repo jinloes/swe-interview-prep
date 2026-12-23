@@ -1,0 +1,20 @@
+{
+  "id": "distributed-tracing",
+  "title": "Distributed Tracing Platform",
+  "difficulty": "Hard",
+  "summary": "Reconstruct requests across service calls and queues, then find the slow path.",
+  "statement": "Design a tracing backend for engineers investigating slow requests across synchronous services and asynchronous workers.\n\n## Requirements\n- Find traces by service, status and latency, then render the timeline by trace ID.\n- Represent retries, parallel branches, queue handoffs and missing parents without inventing causality.\n- Respect regional boundaries and surface incomplete results.\n\n## Scale\n- Ingest 5 million spans per second averaging 800 bytes. Retain seven days. Spans may arrive five minutes late. Fetch a typical 100-span trace in under two seconds at p95.",
+  "hints": [
+    "Which identifiers survive a queue boundary?",
+    "Consider how the search path differs from loading every span of one trace.",
+    "Use a narrow search index pointing to tenant-scoped trace fragments. Merge late fragments by span identity and label gaps."
+  ],
+  "expectations": [
+    "Propagates context across RPC and messaging and distinguishes parentage from links.",
+    "Deduplicates by tenant, trace and span while retaining distinct retry attempts.",
+    "Sizes storage from 4 GB/s raw traffic and explains retention or sampling costs.",
+    "Separates searchable attributes from trace retrieval and bounds very large traces.",
+    "Handles clock skew, missing roots and overlapping work without summing parallel durations.",
+    "Limits regional reads and enforces access control on both indexes and payloads."
+  ]
+}

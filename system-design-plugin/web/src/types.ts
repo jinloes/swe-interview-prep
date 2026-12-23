@@ -135,6 +135,7 @@ export type PageEvent =
         | 'selectAttempt'
         | 'openAttempt'
         | 'deleteAttempt'
+        | 'recoverDiagram'
         | 'revealHint'
         | 'newCoach'
         | 'clearCoach';
@@ -143,9 +144,9 @@ export type PageEvent =
   | { type: 'renameAttempt'; id: string; label: string }
   | { type: 'requestFeedback'; id: string; trackId?: string }
   | { type: 'submitFollowUp'; id: string; answers: string; trackId?: string }
-  | { type: 'askCoach' | 'askClarify'; id: string; message: string }
+  | { type: 'askCoach' | 'askFreshCoach' | 'askClarify'; id: string; message: string }
   | { type: 'selectLevel'; level: string }
-  | { type: 'cancelFeedback' | 'cancelCoach' | 'openSettings' };
+  | { type: 'cancelFeedback' | 'cancelCoach' | 'openSettings' | 'manageStorage' };
 
 export type EditorMessage =
   | { type: 'ready' }

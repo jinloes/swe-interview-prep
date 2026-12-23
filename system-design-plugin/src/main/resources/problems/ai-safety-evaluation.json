@@ -1,0 +1,20 @@
+{
+  "id": "ai-safety-evaluation",
+  "title": "AI Safety and Content Evaluation Pipeline",
+  "difficulty": "Hard",
+  "summary": "Apply versioned safety policies to streamed answers and measure missed violations.",
+  "statement": "Design a service that checks prompts and streamed model output for policy violations, then routes disputed decisions to authorized reviewers.\n\n## Requirements\n- Apply regional and tenant rules, including some that require the complete answer. Do not release content before its required checks pass.\n- Compare a proposed policy to the active one without changing enforcement. Measure erroneous blocks and missed violations.\n\n## Scale\n- Handle 30,000 new requests per second and 400,000 open streams. Target 40 ms added first-token latency for streaming-compatible policies. Reviewers can inspect 5,000 cases daily.",
+  "hints": [
+    "Which policy decisions become irreversible as soon as bytes reach a client?",
+    "A reviewer sees only blocked answers. What error rate cannot be estimated?",
+    "Pin policy revisions per stream, negotiate buffered responses when necessary and sample both permitted and blocked decisions."
+  ],
+  "expectations": [
+    "Defines policy precedence and records the effective version and reason for every decision.",
+    "Handles cross-chunk context and distinguishes streaming from whole-response enforcement.",
+    "Bounds buffers and specifies safe behavior on timeout, overload and disconnect.",
+    "Separates shadow scores from live enforcement and provides rollback criteria.",
+    "Estimates missed violations and false blocks using reviewed examples with known sampling rates.",
+    "Restricts reviewer access and retention of sensitive evidence by region."
+  ]
+}

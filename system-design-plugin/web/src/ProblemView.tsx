@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
   Alert,
+  Anchor,
   Badge,
   Button,
   Checkbox,
@@ -21,6 +22,7 @@ import { ClarifyPanel } from './ClarifyPanel';
 import { CoachView } from './CoachView';
 import { FeedbackView } from './FeedbackView';
 import { InterviewTimer } from './InterviewTimer';
+import { practiceFirst } from './practiceFirst';
 import { levelLabel, selfCheckItemsForLevel } from './practiceLevels';
 import { priorityGap } from './reviewGap';
 import type { PageState, SelectedProblem } from './types';
@@ -55,6 +57,7 @@ export function ProblemView({
   problem,
   track,
   onOpenGuide,
+  onPracticeFirst,
 }: {
   ambiguous: boolean;
   promptSelector: ReactNode;
@@ -62,6 +65,7 @@ export function ProblemView({
   problem: SelectedProblem;
   track?: PageState['tracks'][number];
   onOpenGuide?: (guideId: string) => void;
+  onPracticeFirst?: (id: string, from: string) => void;
 }) {
   const attempt = problem.selectedAttempt;
   const currentAttempt = problem.attempts.find((item) => item.id === attempt);
@@ -141,6 +145,7 @@ export function ProblemView({
   const selfCheckItems = selfCheckItemsForLevel(state.targetLevel);
   const targetLabel = levelLabel(state.targetLevel);
   const relatedGuides = state.guides.filter((guide) => guide.relatedProblemIds.includes(problem.id));
+  const foundations = problem.difficulty === 'Hard' ? practiceFirst(problem.id, state.problems) : [];
   const hasHintsLeft = problem.hintsHtml.length < problem.hintCount;
   const checkedCount = selfCheckItems.filter((item) => Boolean(checkedItems[item])).length;
   const hideDetailedScope = ambiguous && !scopeRevealed;
@@ -228,6 +233,10 @@ export function ProblemView({
             <Button ref={renameButton} size="xs" variant="subtle" onClick={startRename}>
               Rename
             </Button>
+            <Button size="xs" variant="subtle" disabled={state.running}
+              onClick={() => send({ type: 'recoverDiagram', id: attempt })}>
+              Restore diagram
+            </Button>
             <Button
               ref={deleteButton}
               className="practice-danger"
@@ -246,6 +255,9 @@ export function ProblemView({
         )}
         <Button size="xs" variant="subtle" onClick={() => send({ type: 'openSettings' })}>
           Interviewer settings
+        </Button>
+        <Button size="xs" variant="subtle" onClick={() => send({ type: 'manageStorage' })}>
+          Storage
         </Button>
       </Group>
 
@@ -283,7 +295,7 @@ export function ProblemView({
         <Alert color="red" title="Delete this attempt?">
           <Stack gap="xs">
             <Text size="xs">
-              Permanently deletes this attempt&apos;s diagram, notes, and saved reviews.
+              Permanently deletes this attempt&apos;s diagram, recovery snapshots, notes, and saved reviews.
             </Text>
             <Group gap="xs">
               <Button
@@ -414,6 +426,22 @@ export function ProblemView({
               <Html className="statement" html={hideDetailedScope ? problem.promptHtml : problem.statementHtml} />
             </div>
             {!ambiguous && guideLinks}
+            {!hideDetailedScope && onPracticeFirst && foundations.length > 0 && (
+              <details>
+                <summary style={{ cursor: 'pointer' }}>Practice first ({foundations.length})</summary>
+                <Stack gap="xs" mt="xs">
+                  {foundations.map(({ problem: target, concept }) => (
+                    <Stack key={target.id} gap={2} align="flex-start">
+                      <Anchor component="button" type="button" size="sm" ta="left"
+                        onClick={() => onPracticeFirst(target.id, problem.id)}>
+                        {target.title}
+                      </Anchor>
+                      <Text size="xs">{target.difficulty} · {concept}</Text>
+                    </Stack>
+                  ))}
+                </Stack>
+              </details>
+            )}
             <ClarifyPanel
               problemId={problem.id}
               feedbackRunning={state.running}

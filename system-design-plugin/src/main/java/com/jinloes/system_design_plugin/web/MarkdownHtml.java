@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
  * Converts Markdown used in problem statements, hints, concept guides, and AI Coach / Clarify replies
  * into escaped HTML fragments for the bundled JCEF tool-window page: headings ({@code #}/{@code ##}/{@code ###}),
  * paragraphs, blockquotes, pipe tables, bullet lists ({@code -}/{@code *}), numbered lists ({@code 1.}), fenced code blocks
- * ({@code ```}), inline code ({@code `...`}), bold ({@code **...**}), and italic ({@code *...*}).
+ * ({@code ```}, with {@code mermaid} fences marked for the page to draw), inline code ({@code `...`}), bold ({@code **...**}), and italic ({@code *...*}).
  *
  * <p>Statements are hard-wrapped in their manifests. A single newline inside a paragraph or list item
  * is a soft break and is joined with a space, so the rendered text wraps to the panel width instead
@@ -37,6 +37,7 @@ public final class MarkdownHtml {
         StringBuilder html = new StringBuilder();
         List<String> block = new ArrayList<>();
         List<String> fence = null;
+        boolean mermaid = false;
         for (String line : markdown.strip().lines().toList()) {
             String trimmed = line.strip();
             if (trimmed.startsWith("```")) {
@@ -44,8 +45,9 @@ public final class MarkdownHtml {
                     appendBlock(block, html);
                     block.clear();
                     fence = new ArrayList<>();
+                    mermaid = trimmed.substring(3).strip().equalsIgnoreCase("mermaid");
                 } else {
-                    appendFence(fence, html);
+                    appendFence(fence, mermaid, html);
                     fence = null;
                 }
             } else if (fence != null) {
@@ -58,7 +60,7 @@ public final class MarkdownHtml {
             }
         }
         if (fence != null) {
-            appendFence(fence, html);
+            appendFence(fence, mermaid, html);
         }
         appendBlock(block, html);
         return html.toString();
@@ -142,8 +144,9 @@ public final class MarkdownHtml {
         return out.toString();
     }
 
-    private static void appendFence(List<String> lines, StringBuilder html) {
-        html.append("<pre><code>").append(escape(String.join("\n", lines))).append("</code></pre>");
+    private static void appendFence(List<String> lines, boolean mermaid, StringBuilder html) {
+        html.append(mermaid ? "<pre data-diagram=\"mermaid\"><code>" : "<pre><code>")
+                .append(escape(String.join("\n", lines))).append("</code></pre>");
     }
 
     /** A blank-line-delimited block may contain multiple kinds of Markdown without intervening whitespace. */

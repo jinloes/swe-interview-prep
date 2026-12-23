@@ -5,6 +5,9 @@ import com.jinloes.system_design_plugin.interview.CopilotInterviewer.Settings;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -17,6 +20,9 @@ import java.util.Properties;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+// Reviews are limited to one per application, so classes that start them take turns.
+@Execution(ExecutionMode.CONCURRENT)
+@ResourceLock("copilot-review")
 class CopilotInterviewerStdinTest {
     private static final String MISSING_NAME = "no-such-copilot-cli-for-tests";
 

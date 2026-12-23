@@ -7,7 +7,9 @@ import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
 import com.jinloes.system_design_plugin.catalog.DesignCatalog;
 import com.jinloes.system_design_plugin.interview.CopilotInterviewer;
+import com.jinloes.system_design_plugin.workspace.DesignWorkspace;
 
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -67,14 +69,30 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
 
     private final LongSupplier clock;
     private final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private final Optional<ProgressFile> file;
+    private volatile boolean initialized;
     private Data data = new Data();
 
     public DesignProgress() {
-        this(System::currentTimeMillis);
+        this(System::currentTimeMillis, DesignWorkspace.sandboxRoot()
+                .map(root -> root.resolve("system-design-practice").resolve("progress.json")).orElse(null));
     }
 
     public DesignProgress(LongSupplier clock) {
+        this(clock, null);
+    }
+
+    DesignProgress(LongSupplier clock, Path file) {
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.file = Optional.ofNullable(file).map(ProgressFile::new);
+    }
+
+    /** Runs after the IDE loads its own copy: prefers the external file, or creates it from that copy. */
+    @Override
+    public void initializeComponent() {
+        file.ifPresent(external -> external.read()
+                .ifPresentOrElse(this::loadState, () -> external.write(this::getState)));
+        initialized = true;
     }
 
     public Subscription subscribe(Runnable listener) {
@@ -84,6 +102,9 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
     }
 
     private void notifyListeners() {
+        if (initialized) {
+            file.ifPresent(external -> external.write(this::getState));
+        }
         for (Runnable listener : listeners) {
             listener.run();
         }

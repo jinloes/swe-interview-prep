@@ -1,0 +1,20 @@
+{
+  "id": "log-aggregation-search",
+  "title": "Centralized Log Aggregation and Search",
+  "difficulty": "Hard",
+  "summary": "Search recent structured logs quickly and investigate older incidents affordably.",
+  "statement": "Design a multi-tenant log service where responders search by time, service, field and free text and follow new matches live.\n\n## Requirements\n- Support stable pagination while logs arrive out of order. Make partial results explicit.\n- Redact sensitive values, enforce tenant retention and support deletion across indexes and archives.\n\n## Scale\n- Receive 3 TB per hour with bursts of 4x. Keep seven days interactive and 90 days total. Show new events within 15 seconds and return the first page of a selective last-hour search within two seconds at p95.",
+  "hints": [
+    "Which queries can eliminate entire time ranges before scanning text?",
+    "What happens when one service emits a new field name on every request?",
+    "Bound indexed fields, publish immutable segments and page against a fixed segment view with a deterministic tie breaker."
+  ],
+  "expectations": [
+    "Sizes the hot tier and allows for burst buffering and index overhead.",
+    "Partitions by tenant and time with a strategy for a single dominant service.",
+    "Balances full-text indexes, structured filters and scan cost.",
+    "Defines pagination consistency and a gap-free handoff to live updates.",
+    "Limits fan-out and discloses failed shards and truncated scans.",
+    "Propagates redaction and deletion to archived and rebuilt segments."
+  ]
+}

@@ -94,7 +94,7 @@ public final class CopilotInterviewer {
     /** The exact CLI argument list. Never add allow-tool flags here: the review must stay tool-free. */
     public static List<String> arguments(String executable, String model) {
         List<String> arguments = new ArrayList<>(List.of(executable, "-s", "--no-custom-instructions",
-                "--disable-builtin-mcps", "--available-tools=" + NO_TOOLS, "--no-ask-user"));
+                "--disable-builtin-mcps", "--available-tools=" + NO_TOOLS, "--no-ask-user", "--no-auto-update"));
         if (model != null && !model.isBlank()) {
             arguments.add("--model=" + model.strip());
         }

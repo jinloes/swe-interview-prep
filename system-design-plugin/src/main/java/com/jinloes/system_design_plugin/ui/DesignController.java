@@ -12,6 +12,7 @@ import com.intellij.openapi.progress.ProgressManager;
 import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.project.ProjectManager;
+import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -36,7 +37,9 @@ import org.jetbrains.annotations.NotNull;
 import javax.swing.JComponent;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -66,6 +69,7 @@ final class DesignController implements Disposable {
         DesignWorkspace workspace = workspace();
         DesignProgress progress = progress();
         this.session = new DesignSession(workspace, progress);
+        StorageDialog.cleanIfDue();
         page = new BrowserPage(this, WebAssets.INDEX, this::onMessage, this::push);
         DesignProgress.Subscription subscription = progress.subscribe(() -> {
             refresh.cancelAllRequests();
@@ -118,25 +122,46 @@ final class DesignController implements Disposable {
                 case NEW_ATTEMPT -> open(session.createAttempt(event.id()));
                 case SELECT_ATTEMPT -> session.selectAttempt(event.id());
                 case OPEN_ATTEMPT -> open(session.readAttempt(event.id()));
+                case RECOVER_DIAGRAM -> recoverDiagram(event.id());
                 case RENAME_ATTEMPT -> session.renameAttempt(event.id(), event.text());
                 case DELETE_ATTEMPT -> session.deleteAttempt(
                         event.id(), running || CopilotInterviewer.isRunning(), this::closeAttemptEditors);
                 case REVEAL_HINT -> session.revealHint(event.id());
                 case REQUEST_FEEDBACK, SUBMIT_FOLLOW_UP ->
                         requestFeedback(session.readAttempt(event.id()), event.text(), event.trackId());
-                case ASK_COACH -> askCoach(event.id(), CoachPrompt.Mode.COACH, event.text());
-                case ASK_CLARIFY -> askCoach(event.id(), CoachPrompt.Mode.CLARIFY, event.text());
+                case ASK_COACH, ASK_FRESH_COACH -> askCoach(event, CoachPrompt.Mode.COACH);
+                case ASK_CLARIFY -> askCoach(event, CoachPrompt.Mode.CLARIFY);
                 case CLEAR_COACH -> session.clearCoach(event.id());
                 case NEW_COACH -> session.newCoach(event.id());
                 case CANCEL_COACH -> cancelCoach();
                 case SELECT_LEVEL -> session.selectLevel(event.text());
                 case CANCEL_FEEDBACK -> cancel();
+                case MANAGE_STORAGE -> StorageDialog.show(project);
                 case OPEN_SETTINGS -> InterviewerSettingsDialog.edit(project, progress());
             }
         } catch (IOException | IllegalArgumentException exception) {
             session.setError(exception.getMessage());
         }
         push();
+    }
+
+    private void recoverDiagram(String id) throws IOException {
+        List<Long> versions = workspace().snapshots(id);
+        if (versions.isEmpty()) {
+            session.setError("No recovery snapshots yet. Edit the diagram and let it autosave first.");
+            return;
+        }
+        var format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss XXX").withZone(ZoneId.systemDefault());
+        String[] labels = versions.stream().map(time -> format.format(Instant.ofEpochMilli(time)))
+                .toArray(String[]::new);
+        int index = Messages.showChooseDialog(project,
+                "Open a saved diagram with the latest saved notes in a new attempt. The original stays unchanged.",
+                "Restore Diagram", Messages.getQuestionIcon(), labels, labels[0]);
+        if (index >= 0) {
+            Attempt copy = workspace().recover(id, versions.get(index));
+            session.renameAttempt(copy.id(), "Recovered " + labels[index]);
+            open(session.selectAttempt(copy.id()));
+        }
     }
 
     // VFS refresh is a slow operation that is prohibited on the EDT, so resolve files on a pooled thread.
@@ -259,15 +284,19 @@ final class DesignController implements Disposable {
         });
     }
 
-    private void askCoach(String problemId, CoachPrompt.Mode mode, String question) {
+    private void askCoach(PageEvent event, CoachPrompt.Mode mode) {
         session.clearCoachError();
         if (running || coachRunning || CopilotInterviewer.isRunning()) {
             session.setCoachError("Another AI request is already running. Wait for it or cancel it.");
             return;
         }
+        String problemId = event.id();
         FileDocumentManager.getInstance().saveAllDocuments();
         DesignProgress progress = progress();
         String attemptId = progress.selectedAttempt(problemId);
+        if (event.type() == PageEvent.Type.ASK_FRESH_COACH) {
+            session.newCoach(problemId);
+        }
         List<DiagramEditor> editors = List.of();
         if (attemptId != null && !attemptId.isEmpty()) {
             try {
@@ -307,7 +336,7 @@ final class DesignController implements Disposable {
                     }
                 }
                 try {
-                    DesignSession.PreparedCoach prepared = session.prepareCoach(problemId, targetLevel, mode, question, attemptId);
+                    DesignSession.PreparedCoach prepared = session.prepareCoach(problemId, targetLevel, mode, event.text(), attemptId);
                     String reply = new CopilotInterviewer().runRaw(
                             prepared.prompt(), run, () -> cancel.get() || progressIndicator.isCanceled());
                     session.recordCoachExchange(prepared.problem().id(), mode, prepared.question(), reply.strip(), attemptId);

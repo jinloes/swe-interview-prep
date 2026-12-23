@@ -20,6 +20,7 @@ class PageEventTest {
         Map<String, Type> withId = Map.of("selectProblem", Type.SELECT_PROBLEM, "newAttempt", Type.NEW_ATTEMPT,
                 "selectAttempt", Type.SELECT_ATTEMPT, "openAttempt", Type.OPEN_ATTEMPT,
                 "deleteAttempt", Type.DELETE_ATTEMPT,
+                "recoverDiagram", Type.RECOVER_DIAGRAM,
                 "revealHint", Type.REVEAL_HINT, "requestFeedback", Type.REQUEST_FEEDBACK);
         withId.forEach((wire, type) -> assertThat(PageEvent.parse("{\"type\":\"" + wire + "\",\"id\":\"url-1\"}"))
                 .isEqualTo(new PageEvent(type, "url-1")));
@@ -32,6 +33,7 @@ class PageEventTest {
         assertThat(PageEvent.parse("{\"type\":\"selectLevel\",\"level\":\"Senior Staff\"}"))
                 .isEqualTo(new PageEvent(Type.SELECT_LEVEL, "", "Senior Staff"));
         assertThat(PageEvent.parse("{\"type\":\"cancelFeedback\"}")).isEqualTo(new PageEvent(Type.CANCEL_FEEDBACK, ""));
+        assertThat(PageEvent.parse("{\"type\":\"manageStorage\"}").type()).isEqualTo(Type.MANAGE_STORAGE);
         assertThat(PageEvent.parse("{\"type\":\"openSettings\",\"id\":7}"))
                 .isEqualTo(new PageEvent(Type.OPEN_SETTINGS, ""));
     }
@@ -129,6 +131,8 @@ class PageEventTest {
 
     @Test
     void parsesAndValidatesCoachEvents() {
+        assertThat(PageEvent.parse("{\"type\":\"askFreshCoach\",\"id\":\"url-shortener\",\"message\":\" Critique \"}"))
+                .isEqualTo(new PageEvent(PageEvent.Type.ASK_FRESH_COACH, "url-shortener", "Critique"));
         PageEvent ask = PageEvent.parse("{\"type\":\"askCoach\",\"id\":\"url-shortener\",\"message\":\"  Why consistent hashing?  \"}");
         assertThat(ask).isEqualTo(new PageEvent(PageEvent.Type.ASK_COACH, "url-shortener", "Why consistent hashing?"));
         PageEvent clarify = PageEvent.parse("{\"type\":\"askClarify\",\"id\":\"url-shortener\",\"message\":\"What is the QPS?\"}");

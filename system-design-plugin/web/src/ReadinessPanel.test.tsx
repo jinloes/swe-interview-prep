@@ -154,13 +154,13 @@ describe('ReadinessPanel and FeedbackView coaching loop', () => {
     await user.click(screen.getByRole('tab', { name: 'Coach' }));
     const critique = screen.getByRole('button', { name: 'Critique & level up' });
     await user.click(critique);
-    expect(window.designSend).toHaveBeenLastCalledWith(expect.stringContaining('against the Staff bar'));
+    expect(window.designSend).toHaveBeenLastCalledWith(expect.stringContaining('at the Staff bar'));
     await user.click(selector);
     await user.click(screen.getByText('Senior Staff'));
     expect(window.designSend).toHaveBeenCalledWith(JSON.stringify({ type: 'selectLevel', level: 'Senior Staff' }));
     act(() => renderBridge({ ...state, targetLevel: 'Senior Staff' }));
     await user.click(critique);
-    expect(window.designSend).toHaveBeenLastCalledWith(expect.stringContaining('against the Senior Staff bar'));
+    expect(window.designSend).toHaveBeenLastCalledWith(expect.stringContaining('at the Senior Staff bar'));
     await user.click(screen.getByRole('tab', { name: /Feedback/ }));
     expect(screen.getByText(/Switch to Staff to continue .* at Senior Staff\./)).toBeVisible();
     expect(screen.queryByLabelText('Follow-up answers')).toBeNull();
@@ -214,7 +214,8 @@ describe('ReadinessPanel and FeedbackView coaching loop', () => {
     await user.click(screen.getByRole('button', { name: 'Draft a question' }));
     expect(input).toHaveDisplayValue(/Lost writes/);
     await user.clear(input);
-    await user.type(input, 'What about retries?');
+    await user.click(input);
+    await user.paste('What about retries?');
     await user.click(feedback);
     expect(answer).toHaveValue('Retry safely');
     await user.click(screen.getByRole('button', { name: 'Discuss in Coach' }));

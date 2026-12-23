@@ -21,6 +21,9 @@
     "meeting-room-scheduler",
     "enterprise-license-seats",
     "team-presence",
+    "opentelemetry-collection",
+    "telemetry-sampling",
+    "slo-error-budgets",
     "chat-messaging",
     "key-value-store",
     "ticket-booking",
@@ -36,6 +39,15 @@
     "managed-disk-snapshots",
     "ordered-message-queue",
     "cloud-usage-metering",
-    "meeting-recap"
+    "meeting-recap",
+    "distributed-tracing",
+    "log-aggregation-search",
+    "time-series-database",
+    "stream-processing",
+    "anomaly-detection",
+    "llm-regression-detection",
+    "agent-execution-replay",
+    "ai-safety-evaluation",
+    "agent-observability"
   ]
 }

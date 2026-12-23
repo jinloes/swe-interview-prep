@@ -146,7 +146,8 @@ describe('System Design Coach tab', () => {
       await user.click(screen.getByText('Ambiguous prompt'));
       const input = screen.getByLabelText('Ask a clarifying question');
       expect(screen.queryByText('Old answer')).toBeNull();
-      await user.type(input, 'Who creates links?');
+      await user.click(input);
+      await user.paste('Who creates links?');
       await user.click(screen.getByRole('button', { name: 'Question ideas' }));
       expect(sent).toEqual([]);
       await user.click(screen.getByRole('button', { name: 'Functional scope' }));
@@ -206,20 +207,20 @@ describe('System Design Coach tab', () => {
     }
   });
 
-  it('asks for a worked tradeoff and a level-specific before/after critique', async () => {
+  it('asks for a worked tradeoff and a plain-language critique led by the interviewer’s top fixes', async () => {
     const user = userEvent.setup();
     renderDom(<App />);
     act(() => renderBridge(makeCoachState()));
     await user.click(screen.getByRole('tab', { name: 'Coach' }));
     await user.click(screen.getByRole('button', { name: 'Deep-dive tradeoffs' }));
     expect(sent.at(-1)).toMatchObject({
-      type: 'askCoach',
+      type: 'askFreshCoach',
       message: expect.stringContaining('one request through two alternatives, including a failure'),
     });
     await user.click(screen.getByRole('button', { name: 'Critique & level up' }));
     expect(sent.at(-1)).toMatchObject({
-      type: 'askCoach',
-      message: expect.stringMatching(/Senior.*interviewer feedback.*already fixed.*whiteboard.*same example.*after the change/),
+      type: 'askFreshCoach',
+      message: expect.stringMatching(/latest interviewer review.*Senior.*like I'm five.*main reason.*top fixes.*diagrams.*after the fix.*whiteboard.*every other open point.*already fixed.*follow-up question.*ordered list of edits.*no review/),
     });
   });
 
@@ -232,7 +233,7 @@ describe('System Design Coach tab', () => {
     await user.click(screen.getByRole('button', { name: 'Key patterns & techniques' }));
     expect(sent).toContainEqual(
       expect.objectContaining({
-        type: 'askCoach',
+        type: 'askFreshCoach',
         id: 'url-shortener',
         message: expect.stringContaining('core system design patterns'),
       }),
@@ -315,7 +316,8 @@ describe('System Design Coach tab', () => {
     );
 
     const clarifyInput = screen.getByLabelText('Ask a clarifying question');
-    await user.type(clarifyInput, 'Do links expire?');
+    await user.click(clarifyInput);
+    await user.paste('Do links expire?');
     await user.click(screen.getByRole('button', { name: 'Ask interviewer' }));
     expect(sent).toContainEqual({
       type: 'askClarify',

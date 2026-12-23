@@ -34,6 +34,10 @@ verified manually with `runLocalIde` or `runIde`.
 
 ## Problems, tracks, guides, and attempts
 
+`practiceFirst.ts` maps Hard problem IDs to ordered Easy/Medium prerequisites and
+concepts. Links use the full catalog and the ordinary `selectProblem` event;
+the return link is local to the current practice detour.
+
 Problems are ordered by `problems/index.txt`. Each problem has an id, title,
 difficulty, summary, statement, exactly three hints, and at least five
 interviewer-only expectations, and belongs to one or more tracks in
@@ -42,6 +46,18 @@ shortcuts, and core distributed-systems patterns inside the tool window.
 Expectations are sent to the interviewer only; `PageState` never serializes
 them, and feedback paraphrases missed expectations as topic-level gaps rather
 than quoting them verbatim.
+
+The two Gradle sandbox launchers set `system.design.practice.sandbox=true`.
+This replaces `<config>` with `~/.swe-interview-prep/sandbox` for attempts, and makes
+`DesignProgress` mirror its state to `progress.json` there through `ProgressFile`. After the
+IDE loads its own XML, an existing `progress.json` wins; otherwise it is created from that
+XML. Malformed files are set aside and unreadable ones are never overwritten.
+`PracticeStorage` trims snapshots by age and total size at most daily, keeping each
+attempt's newest. `SandboxPracticeData` in
+`../gradle/local-sandbox.gradle` protects `clean` and `cleanSandbox`.
+Each attempt owns up to 60 timestamped `snapshots/*.excalidraw` files. Successful
+saves checkpoint changed scenes at least 60 seconds apart. Recovery validates a
+listed snapshot and creates a separate attempt, never replacing the open scene.
 
 An attempt is `<config>/system-design-practice/attempts/<problem>/<attempt>/` with
 `design.excalidraw`, `notes.md`, and `feedback/`. Attempt IDs are random; users
@@ -154,8 +170,12 @@ before feedback.
    the persisted `Staff+` ID as `Staff`; `Senior Staff` has a separate ID and
    evaluates cross-team contracts, independent adoption and evolution.
    Coach uses the latest parsed structured review for that attempt and level,
-   flagging changed input by fingerprint. Coach history is attempt-scoped;
-   legacy and pre-attempt messages remain problem-scoped. New chat marks
+   flagging changed input by fingerprint. `ReviewBrief` leads with the verdict, scores
+   below target and the interviewer's top fixes, then numbers every gap by severity and
+   lowest score. Critiques are organized around those fixes and must cover every other
+   non-optional point in a table. Coach history is attempt-scoped;
+   legacy and pre-attempt messages remain problem-scoped. New chat and accepted
+   Coach shortcuts (`askFreshCoach`, unlike typed `askCoach` follow-ups) mark
    previous Coach turns archived within the bounded history, excluding them
    from prompts. Clarify receives neither Coach turns nor review details. Only the grader gets
    the seven dimension-specific score anchors and verdict rules. It distinguishes
@@ -182,7 +202,10 @@ Discussion drafts quote the current gap locally and only use the existing
 `CoachPrompt` uses the current question to focus a follow-up on a prior point.
 For design decisions it asks for a worked example before and after the change,
 failure behavior, the cost of the recommendation, and when to prefer an
-alternative. Clarify mode remains limited to requirements and constraints.
+alternative. It explains in everyday words first and defines technical terms on first
+use. Its critique guide fixes the section order, and its diagram guide limits Mermaid to
+small sequence, flow and state diagrams. Clarify mode remains limited to requirements
+and constraints and gets neither guide.
 
 ## Privacy and security boundary
 
@@ -196,7 +219,7 @@ models (see below) also contacts GitHub through the CLI but carries no learner c
 
 The CLI must never act on the machine. It runs with every tool disabled: the
 argument list is fixed (`-s`, `--no-custom-instructions`, `--disable-builtin-mcps`,
-`--available-tools` set to a non-existent tool, `--no-ask-user`, and an optional
+`--available-tools` set to a non-existent tool, `--no-ask-user`, `--no-auto-update`, and an optional
 `--model`; never an allow flag), the prompt goes
 through standard input, and the working directory is a fresh empty owned
 directory that is deleted afterwards (abandoned ones are cleaned up on the next
@@ -225,3 +248,8 @@ The pages load no network resources and never see expectations. `MarkdownHtml`
 escapes statements, hints, guides, and Coach and Clarify replies before the page
 inserts them as HTML. It recognizes blockquotes and pipe tables before joining
 paragraph lines. Other model output is rendered as plain text.
+
+`MarkdownHtml` marks escaped `mermaid` fences with `data-diagram`. In Coach replies,
+`DiagramHtml` passes that text to the bundled Mermaid library, loaded on first use in
+strict mode, and inserts the SVG it returns with link targets removed. It redraws when
+the IDE palette changes. A diagram that fails to parse stays visible as text.

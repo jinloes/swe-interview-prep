@@ -170,6 +170,23 @@ class MarkdownHtmlTest {
     }
 
     @Test
+    void marksMermaidFencesForThePageAndKeepsTheirSourceEscaped() {
+        assertThat(MarkdownHtml.toHtml("""
+                ``` Mermaid
+                sequenceDiagram
+                  A->>B: <img src=x>
+                ```
+                ```text
+                plain
+                ```
+                ```mermaid
+                flowchart TD"""))
+                .isEqualTo("<pre data-diagram=\"mermaid\"><code>sequenceDiagram\n  A-&gt;&gt;B: &lt;img src=x&gt;</code></pre>"
+                        + "<pre><code>plain</code></pre>"
+                        + "<pre data-diagram=\"mermaid\"><code>flowchart TD</code></pre>");
+    }
+
+    @Test
     void rendersInlineLatexMathCleanlyWithoutBreakingCurrency() {
         assertThat(MarkdownHtml.toHtml(
                 "Costs $5 to $10, with $62^6 \\approx 56.8\\text{B}$ and $\\sqrt{56.8\\text{B}} \\approx 240\\text{K}$ and $\\sim 2.3\\text{M} \\times 500\\text{B}$."))

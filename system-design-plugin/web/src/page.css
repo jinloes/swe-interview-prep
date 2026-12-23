@@ -36,6 +36,26 @@
   padding: 0;
 }
 
+.statement .diagram {
+  margin: 0.75rem 0;
+}
+
+.statement .diagram > [role='img'] {
+  overflow-x: auto;
+  padding-block-end: 0.5rem;
+}
+
+.statement .diagram svg {
+  display: block;
+  margin-inline: auto;
+}
+
+.statement .diagram summary {
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+
 .statement blockquote {
   margin: 0.75rem 0;
   padding-inline-start: 0.75rem;

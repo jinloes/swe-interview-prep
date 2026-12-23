@@ -144,6 +144,10 @@ tasks.withType(JavaExec).configureEach {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // Tests stay sequential unless they opt in with @Execution(CONCURRENT); some change system properties.
+    systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
+    systemProperty 'junit.jupiter.execution.parallel.config.strategy', 'fixed'
+    systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism', '4'
     jvmArgumentProviders.add(winpArgumentProvider)
     jvmArgumentProviders.add(new DesignTestArgumentProvider(
             layout.projectDirectory.dir('src/main/resources/problems'),
@@ -266,5 +270,10 @@ tasks.named('processResources', ProcessResources) {
 ext {
     sandboxProjectName = 'System Design Sandbox'
     sandboxToolWindowId = 'System Design'
+    sandboxPracticeData = [
+            systemProperty: 'system.design.practice.sandbox',
+            attempts      : 'system-design-practice/attempts',
+            progress      : 'options/system-design-practice.xml',
+    ]
 }
 apply from: '../gradle/local-sandbox.gradle'

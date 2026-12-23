@@ -1,0 +1,20 @@
+{
+  "id": "time-series-database",
+  "title": "Multi-Tenant Time-Series Database",
+  "difficulty": "Hard",
+  "summary": "Store labeled measurements and serve range queries despite high series churn.",
+  "statement": "Design a database for teams recording counters, gauges and latency distributions.\n\n## Requirements\n- Accept timestamped writes and support label filters, rates and fleet-wide percentiles.\n- Handle counter resets, duplicate writes and corrections up to two hours late. Prevent runaway labels from consuming shared capacity.\n\n## Scale\n- 120 million active series report every 15 seconds. Keep raw samples for 14 days and hourly summaries for a year. Return a typical one-hour service dashboard in under one second.",
+  "hints": [
+    "What identifies a series if labels arrive in different orders?",
+    "Which summary can be combined across hosts to recover a percentile?",
+    "Separate mutable recent samples from compacted time blocks and track the affected rollups when an old point changes."
+  ],
+  "expectations": [
+    "Derives eight million samples per second and estimates bytes per sample.",
+    "Canonicalizes tenant-scoped series identities and indexes label combinations.",
+    "Limits cardinality and query expansion independently per tenant.",
+    "Explains write recovery, block compaction and idempotent late corrections.",
+    "Handles counter resets and merges compatible histograms instead of averaging percentiles.",
+    "Defines how queries cross the raw-to-summary retention boundary."
+  ]
+}

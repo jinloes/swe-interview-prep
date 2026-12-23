@@ -54,9 +54,13 @@ the web pages.
    first. The [ratings](src/main/resources/recency/microsoft.json) reflect
    public reports on [Azure storage and configuration](https://leetcode.com/discuss/post/8300781/)
    and [monitoring](https://leetcode.com/discuss/post/7523946/interview-experience-microsoft-sde-2-by-0562r/),
-   plus a [general design guide](https://www.coditioning.com/blog/405/microsoft-swe-system-design-interview).
+   plus [general design](https://www.coditioning.com/blog/405/microsoft-swe-system-design-interview)
+   and [log storage and caching](https://www.techprep.app/blog/microsoft-interview-process) guides.
    These are study priorities, not interview probabilities. A lower rating
    can mean little public evidence for a specialized role such as CoreAI.
+   For Foundry, start with **OpenTelemetry Collection and Ingestion Pipeline**,
+   then **Distributed Tracing Platform** and **Continuous AI Evaluation & Experimentation Platform**.
+   Combine them in **Multi-Tenant AI Agent Observability Platform**.
    Readiness, passing counts, and status filters use the best parsed review per
    problem at the selected level. Older reviews without a level count as Senior.
    **Next** suggests a filtered problem related to a dimension below 3/4.
@@ -68,7 +72,9 @@ the web pages.
    **Question ideas** expands four shortcuts; selecting a shortcut sends its
    question immediately without replacing your draft. View **Earlier answers**
    if needed, then **Reveal requirements & scale** to check your assumptions
-   or open **Related guides**. Click **New attempt**
+   or open **Related guides**. On Hard problems, expand **Practice first** to
+   learn individual concepts through easier problems. Use **Back to** to return.
+   In ambiguous mode, reveal the requirements first. Click **New attempt**
    (and optionally start the wall-clock **45-minute paced timer**). The plugin
    creates an attempt and opens its `design.excalidraw` diagram (preloaded with
    offline system-design stencils in the Library drawer) and its
@@ -99,10 +105,15 @@ the web pages.
    click **Submit follow-up answers** for a probed debrief. Earlier reviews on
    the same attempt remain available from the review history selector. Each
    probe builds on recent answers at that level. Request fresh feedback to restart.
-6. Use **Coach → Critique & level up** to walk through a gap in your diagram
-   before and after a change. Coach checks the latest parsed interview review
-   for this attempt and level against your current work, or critiques independently
-   if none exists. **New chat** sets earlier messages aside without losing your
+6. Use **Coach → Critique & level up** to work through your latest parsed interview
+   review for this attempt and level. In plain language, Coach explains the main
+   reason for your verdict and which scores are below target. It then teaches the
+   interviewer's top fixes one at a time, with diagrams, what to draw and what to
+   say. A table covers every other Blocker, Important and below-target point,
+   including any you have already fixed. It then answers the follow-up question and
+   ends with an ordered list of edits. Ask about a point by number to go deeper.
+   Without a review, it critiques your design independently. Each Coach shortcut starts a fresh chat. Typed follow-ups
+   continue the current chat. **New chat** sets earlier messages aside without losing your
    design or feedback. Switch attempts to restore their chats. The most recent
    20 messages per attempt include archived messages. **Clear chat** deletes
    both current and archived messages after confirmation, not clarifications
@@ -113,7 +124,9 @@ the web pages.
    request two alternatives and their tradeoffs. These are generated on demand,
    not official solutions. Coach scrolls to the beginning of each new reply.
    Coach and Clarify replies support Markdown tables and blockquotes alongside
-   lists, emphasis, and code blocks.
+   lists, emphasis, and code blocks. Coach draws Mermaid diagrams offline in your
+   IDE colors. Open **Diagram source** under one to see its text; if a diagram is
+   invalid, Coach shows the text instead.
 
 If another project/editor saves the same diagram first, your stale scene is not
 allowed to overwrite it. The save-conflict banner keeps your local scene dirty:
@@ -138,6 +151,9 @@ your own subscription:
 npm install -g @github/copilot
 copilot          # sign in once
 ```
+
+The interviewer passes `--no-auto-update` for requests and model discovery so
+the installed CLI version takes precedence over newer cached releases.
 
 Use **Interviewer settings** in the tool window to set the CLI path (empty means
 `copilot` on `PATH`), an optional model, and the timeout (30–1800 seconds).
@@ -176,12 +192,37 @@ When you reopen saved raw feedback, the plugin retries parsing locally, includin
 reviews with typographic dashes in rubric names. This never rewrites the original
 file or requests another review. Invalid replies remain visible as plain text.
 
-Attempts live under `<IDE config>/system-design-practice/attempts/<problem>/<attempt>/`
+Both `runLocalIde` and `runIde` store attempts in
+`~/.swe-interview-prep/sandbox/system-design-practice/attempts/`, outside Gradle's
+build directory. Coach chats, attempt names, scores and interviewer settings are saved
+beside them in `progress.json`, imported once from the sandbox IDE when you first open
+System Design. Attempts left in an older sandbox move here on the next launch or cleanup,
+or when you run `./gradlew savePracticeData`; existing attempts are never overwritten.
+
+After a successful autosave, changed diagrams get a recovery snapshot at most once
+per minute. **Restore diagram** opens one of the last 60 snapshots with the latest
+saved notes as a separate attempt. **Delete → Confirm delete** permanently removes
+the selected attempt and its snapshots, not separately restored copies.
+
+In a regular IDE, attempts live under `<IDE config>/system-design-practice/attempts/<problem>/<attempt>/`
 with `design.excalidraw`, `notes.md`, and `feedback/<timestamp>.json`. Progress
 (selected attempt, custom labels and creation timestamps, hints, best verdict,
 and strongest-verdict per-problem dimension scores) and interviewer settings are
 stored in `system-design-practice.xml` in the IDE options directory and are not
 synced.
+
+### Free up disk space
+
+- **Automatic:** once a day while in use, the plugin removes recovery snapshots older
+  than 30 days, then the oldest ones beyond 200 MB in total. It always keeps each
+  attempt's newest snapshot and never removes diagrams, notes, reviews or chats.
+- **Storage** (beside **Interviewer settings**) shows current use, deletes all but the
+  newest snapshot per attempt, and opens the folder. Use **Delete** to remove a whole attempt.
+- **Sandbox IDE:** its caches are usually far larger than your practice data. Close it,
+  then run `./gradlew cleanSandbox` to delete every sandbox version. The next launch is
+  slower while the IDE re-indexes, and other sandbox IDE settings reset.
+  `cleanSandbox` and `clean` refuse to run while the sandbox is open, and first save
+  any practice data still inside it.
 
 ## Limitations
 

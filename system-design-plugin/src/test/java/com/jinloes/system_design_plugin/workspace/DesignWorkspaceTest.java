@@ -31,6 +31,42 @@ class DesignWorkspaceTest {
 
     private final AtomicLong clock = new AtomicLong(1_000);
 
+    @Test
+    void recoverySurvivesRestartAndDeletingTheSourceOnlyRemovesItsOwnHistory() throws IOException {
+        DesignWorkspace workspace = workspace();
+        Attempt source = workspace.create(FIRST);
+        String scene = DesignWorkspace.EMPTY_SCENE.replace("system-design.invalid", "saved.invalid");
+        workspace.snapshot(source.id(), scene);
+        clock.addAndGet(59_999);
+        workspace.snapshot(source.id(), DesignWorkspace.EMPTY_SCENE);
+        clock.incrementAndGet();
+        workspace.snapshot(source.id(), scene);
+        assertThat(workspace.snapshots(source.id())).containsExactly(1_000L);
+        workspace.snapshot(source.id(), DesignWorkspace.EMPTY_SCENE);
+        Files.writeString(source.notes(), "current notes");
+        DesignWorkspace restarted = workspace();
+        assertThat(restarted.snapshots(source.id())).containsExactly(61_000L, 1_000L);
+        Attempt recovered = restarted.recover(source.id(), 1_000L);
+        assertThat(Files.readString(source.diagram())).isEqualTo(DesignWorkspace.EMPTY_SCENE);
+        assertThat(Files.readString(recovered.diagram())).isEqualTo(scene);
+        assertThat(Files.readString(recovered.notes())).isEqualTo("current notes");
+        restarted.delete(source.id());
+        assertThat(source.directory()).doesNotExist();
+        assertThat(restarted.attempts(FIRST.id())).containsExactly(recovered);
+    }
+
+    @Test
+    void rollsOverOnlyAfterSixtySnapshots() throws IOException {
+        DesignWorkspace workspace = workspace();
+        String id = workspace.create(FIRST).id();
+        for (int i = 0; i <= 60; i++) {
+            workspace.snapshot(id, DesignWorkspace.EMPTY_SCENE.replace("system-design", "scene-" + i));
+            clock.addAndGet(60_000);
+        }
+        assertThat(workspace.snapshots(id)).hasSize(60).contains(61_000L, 3_601_000L).doesNotContain(1_000L);
+        assertThatThrownBy(() -> workspace.recover(id, 1_000L)).isInstanceOf(IOException.class);
+    }
+
     private DesignWorkspace workspace() {
         return new DesignWorkspace(temporary.resolve("config"), UUID::randomUUID, clock::get);
     }

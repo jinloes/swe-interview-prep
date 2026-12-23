@@ -1,0 +1,21 @@
+{
+  "id": "agent-observability",
+  "title": "Multi-Tenant AI Agent Observability Platform",
+  "difficulty": "Hard",
+  "summary": "Connect agent traces, tool failures, token costs and sampled quality scores in one investigation.",
+  "statement": "Design an observability platform where enterprise teams can investigate why a new agent version costs more and completes fewer tasks even though its model calls are faster.\n\n## Requirements\n- Ingest runs spanning multiple agents, retrieval steps, retries and tool calls. Drill down from release dashboards to individual executions.\n- Attribute costs, evaluate a subset of outputs and alert on regressions. Keep collection off the agent's critical path.\n- Enforce regional retention and tenant isolation. Some customers prohibit storing prompt or response text.\n\n## Scale\n- 100,000 tenants generate 10 million events per second averaging 500 bytes. Refresh operational dashboards within 30 seconds. Keep 30 days searchable and a year archived where allowed. Evaluate at most 1% of runs.",
+  "hints": [
+    "Which signals must remain accurate even when most traces are discarded?",
+    "How would you join a late quality score to a run without using prompt text as an identifier?",
+    "Separate complete usage counters, sampled execution detail and asynchronous evaluation. Correlate them by tenant, run and release and expose coverage on every comparison."
+  ],
+  "expectations": [
+    "Models nested, parallel and retried work with stable run, span and execution identities.",
+    "Quantifies 5 GB/s raw ingest and justifies indexing, tiering and retention costs.",
+    "Bounds exporter overhead, isolates busy tenants and exposes telemetry loss independently.",
+    "Deduplicates usage receipts independently of trace sampling and distinguishes task success from call success.",
+    "Labels sampling bias, evaluator versions and missing scores in release comparisons.",
+    "Applies tenant authorization, residency and payload policy before persistence and during drill-down.",
+    "Walks through a release regression using correlated tool retries, cost and outcome evidence."
+  ]
+}

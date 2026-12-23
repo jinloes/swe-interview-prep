@@ -1,0 +1,20 @@
+{
+  "id": "llm-regression-detection",
+  "title": "LLM Quality and Regression Detection System",
+  "difficulty": "Hard",
+  "summary": "Decide whether a production quality drop warrants rolling back a model release.",
+  "statement": "Design a service that detects quality regressions when model versions, prompts and customer traffic all change.\n\n## Requirements\n- Compare a candidate with the current release by language and task. Detect falling groundedness even when latency improves.\n- Recommend continue, pause or rollback with supporting examples and uncertainty. Handle delayed human labels and evaluator changes.\n\n## Scale\n- Serve 20 million responses daily but score at most 100,000. Refresh decisions every 15 minutes. A critical language represents 0.1% of traffic and labels can take three days.",
+  "hints": [
+    "How many examples of the critical language would a uniform sample yield per decision?",
+    "Keep the evaluator fixed when comparing releases and ask what changed in the user population.",
+    "Allocate minimum coverage to rare cohorts, weight aggregate estimates and allow an inconclusive decision when evidence is weak."
+  ],
+  "expectations": [
+    "Tracks model, prompt, retrieval and evaluator revisions per observation.",
+    "Uses a comparable control and separates traffic mix changes from release effects.",
+    "Quantifies sparse cohort limits and accounts for unequal selection probabilities.",
+    "Defines effect size, uncertainty and repeated decision safeguards.",
+    "Calibrates automated scores against delayed labels and detects judge drift.",
+    "Audits release decisions and avoids automatic promotion on missing data."
+  ]
+}

@@ -315,7 +315,7 @@ class DesignSessionTest {
         assertThat(view.coach().messages().get(2).mode()).isEqualTo("clarify");
         assertThat(view.coach().messages().get(3).mode()).isEqualTo("clarify");
 
-        assertThat(withHistory.prompt()).contains("score=3", "What if Redis fails?", "Design changed since review: true");
+        assertThat(withHistory.prompt()).contains("3/4", "What if Redis fails?", "Design changed since review: true");
         var clarifyOnly = session.prepareCoach("url-shortener", "Senior",
                 com.jinloes.system_design_plugin.interview.CoachPrompt.Mode.CLARIFY, "Scale?");
         assertThat(clarifyOnly.prompt()).contains("Optional TTL").doesNotContain("Hash by", "Structured review");

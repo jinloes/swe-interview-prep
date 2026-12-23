@@ -6,6 +6,10 @@
     "customer-support-agent",
     "ai-code-review-bot",
     "personal-assistant",
-    "incident-investigation-agent"
+    "incident-investigation-agent",
+    "llm-regression-detection",
+    "agent-execution-replay",
+    "ai-safety-evaluation",
+    "agent-observability"
   ]
 }

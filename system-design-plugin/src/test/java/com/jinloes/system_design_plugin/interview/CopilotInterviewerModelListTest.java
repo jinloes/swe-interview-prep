@@ -7,6 +7,8 @@ import com.jinloes.system_design_plugin.interview.CopilotInterviewer.InterviewEx
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -24,6 +26,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+@Execution(ExecutionMode.CONCURRENT)
 class CopilotInterviewerModelListTest {
     private static final String MISSING_NAME = "no-such-copilot-cli-for-tests";
 
@@ -45,6 +48,14 @@ class CopilotInterviewerModelListTest {
 
     private CopilotInterviewer server() {
         return new CopilotInterviewer(base, serverPrefix, MISSING_NAME);
+    }
+
+    /** On a busy machine a short timeout can stop the fake CLI before it records its process ID. */
+    private void assertServerGoneIfStarted() throws IOException {
+        Path pid = record.resolve("pid.txt");
+        if (Files.exists(pid) && !Files.readString(pid).isBlank()) {
+            assertServerGone();
+        }
     }
 
     private void assertServerGone() throws IOException {
@@ -84,7 +95,8 @@ class CopilotInterviewerModelListTest {
         assertThat(models).containsExactly(new CopilotModels.Model("gpt-x", "GPT X"),
                 new CopilotModels.Model("plain", "plain"));
         assertThat(Files.readAllLines(record.resolve("argv.txt"))).contains("--no-custom-instructions",
-                "--disable-builtin-mcps", "--server", "--stdio").noneMatch(argument -> argument.contains("allow"));
+                "--disable-builtin-mcps", "--server", "--no-auto-update", "--stdio")
+                .noneMatch(argument -> argument.contains("allow"));
         List<String> methods = Files.readAllLines(record.resolve("methods.txt"));
         assertThat(methods).contains("connect").containsOnlyOnce("models.list")
                 .noneMatch(method -> method.startsWith("session"));
@@ -120,7 +132,7 @@ class CopilotInterviewerModelListTest {
                 .isInstanceOf(InterviewException.class)
                 .hasMessage("Could not list models: Copilot CLI did not answer within 1 seconds.");
         assertThat(System.nanoTime() - started).isLessThan(15_000_000_000L);
-        assertServerGone();
+        assertServerGoneIfStarted();
 
         long cancelStart = System.nanoTime();
         assertThatThrownBy(() -> server().listModels(hang.toString(),

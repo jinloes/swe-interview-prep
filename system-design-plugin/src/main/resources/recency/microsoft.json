@@ -1,7 +1,7 @@
 {
   "trackId": "microsoft",
-  "updatedAt": "2026-12-16",
-  "note": "Study priorities based on public 2026 Microsoft candidate reports and guides. Ratings cover related design patterns, not measured question frequency or an official list.",
+  "updatedAt": "2026-12-19",
+  "note": "Approximate pattern-level signal from public 2026 Microsoft interview reports and interview guides, not official frequency. Low can mean limited public evidence, even for Foundry-specific topics.",
   "levels": {
     "distributed-cache": "high",
     "cloud-file-storage": "high",
@@ -11,7 +11,13 @@
     "team-presence": "high",
     "chat-messaging": "high",
     "distributed-job-scheduler": "high",
-    "managed-disk-snapshots": "high",
+    "managed-disk-snapshots": "medium",
+    "log-aggregation-search": "medium",
+    "opentelemetry-collection": "medium",
+    "distributed-tracing": "medium",
+    "time-series-database": "medium",
+    "stream-processing": "medium",
+    "anomaly-detection": "medium",
     "feature-flag-service": "medium",
     "rate-limiter": "medium",
     "notification-service": "medium",
@@ -36,6 +42,12 @@
     "ai-code-review-bot": "low",
     "multi-tenant-crm-search": "low",
     "personal-assistant": "low",
-    "meeting-recap": "low"
+    "meeting-recap": "low",
+    "telemetry-sampling": "low",
+    "slo-error-budgets": "low",
+    "llm-regression-detection": "low",
+    "agent-execution-replay": "low",
+    "ai-safety-evaluation": "low",
+    "agent-observability": "low"
   }
 }
