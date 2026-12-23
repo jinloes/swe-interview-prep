@@ -33,7 +33,7 @@ Documentation (`README.md`, `ARCHITECTURE.md`, `AGENTS.md`, and module `CODE-MAP
 
 - Update affected docs in the same change whenever architecture, build commands, dependencies, workflows, catalog rules, or user-visible features change — never defer documentation updates to a later change.
 - Shared plugin dependency and toolchain versions live in `gradle/libs.versions.toml` and are imported by `plugin-common`, `coding-plugin`, and `system-design-plugin` (plus root `build.gradle`). Update versions there so all builds stay in sync.
-- Shared plugin utilities (`CopilotModels`, `OwnedDirectory`) live in `plugin-common/`; shared IDE sandbox logic lives in `gradle/local-sandbox.gradle`.
+- Shared plugin utilities (`CopilotModels`, `OwnedDirectory`) live in `plugin-common/`; shared IDE sandbox logic lives in `gradle/local-sandbox.gradle`, which also keeps learner work out of `build/` for plugins that set `ext.sandboxPracticeData`.
 - Avoid hardcoding mutable catalog totals (such as exercise counts) in `README.md`; point to the manifest index files (`exercises/index.txt`, `guides/index.txt`, `tracks/index.txt`, `problems/index.txt`) instead.
 
 ## Coding And Test Conventions

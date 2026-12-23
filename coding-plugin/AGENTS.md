@@ -54,6 +54,14 @@ so ~2,200 exercise files and Gradle/Node caches do not flood results. Pass
 whichever project root is open in IntelliJ (repo root or `coding-plugin/`) as
 the IDE MCP `projectPath`.
 
+## Practice Data Safety
+
+- Keep everything a learner creates outside `build/`. Attempts use
+  `coding.practice.sandbox` to store under `~/.swe-interview-prep/sandbox`.
+- Never bypass `SandboxPracticeData` in `../gradle/local-sandbox.gradle`, delete
+  `build/` by hand, or run `clean` to fix a stale build while a sandbox may be
+  open. Use `--rerun-tasks` instead.
+
 ## Build And Test
 
 Run from `coding-plugin/` with the repository wrapper:

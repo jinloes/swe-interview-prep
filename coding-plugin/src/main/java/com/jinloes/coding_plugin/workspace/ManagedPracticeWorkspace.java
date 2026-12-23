@@ -57,7 +57,14 @@ public final class ManagedPracticeWorkspace {
     }
 
     public ManagedPracticeWorkspace() {
-        this(Path.of(PathManager.getConfigPath()));
+        this(storageRoot());
+    }
+
+    /** Development sandboxes keep attempts outside Gradle's disposable build directory. */
+    private static Path storageRoot() {
+        return Boolean.getBoolean("coding.practice.sandbox")
+                ? Path.of(System.getProperty("user.home"), ".swe-interview-prep", "sandbox")
+                : Path.of(PathManager.getConfigPath());
     }
 
     ManagedPracticeWorkspace(Path configRoot) {

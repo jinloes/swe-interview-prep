@@ -25,3 +25,14 @@ Choose a target level and a Microsoft, Amazon or General practice profile. These
 ./gradlew :behavioral-plugin:check
 ./gradlew :behavioral-plugin:runLocalIde
 ```
+
+## Storage
+
+Stories and reviews live in `.behavioral-practice/` inside the open project, with progress in
+its `.idea/` folder. `runLocalIde` opens a sandbox project kept at
+`~/.swe-interview-prep/sandbox/behavioral-practice/`, outside Gradle's build directory, so
+your work survives clean builds and sandbox resets.
+
+To reclaim disk space, close the sandbox and run `./gradlew :behavioral-plugin:cleanSandbox`.
+It deletes only the sandbox IDE and its caches. `cleanSandbox` and `clean` refuse to run while
+the sandbox is open.

@@ -25,6 +25,17 @@ class ManagedPracticeWorkspaceTest {
     }
 
     @Test
+    void sandboxAttemptsLiveInTheHomeDirectoryRatherThanTheIdeConfig() {
+        System.setProperty("coding.practice.sandbox", "true");
+        try {
+            assertThat(new ManagedPracticeWorkspace().attemptsDirectory()).isEqualTo(Path.of(
+                    System.getProperty("user.home"), ".swe-interview-prep/sandbox/algorithm-practice/attempts"));
+        } finally {
+            System.clearProperty("coding.practice.sandbox");
+        }
+    }
+
+    @Test
     void createsDistinctDurableAttemptsWithoutOverwritingEarlierFiles() throws Exception {
         ManagedPracticeWorkspace workspace = new ManagedPracticeWorkspace(temporary.resolve("config"));
         var first = workspace.create(ExerciseCatalog.find("pair-sum"));

@@ -130,5 +130,7 @@ tasks.named('check') {
 ext {
     sandboxProjectName = 'Behavioral Practice Sandbox'
     sandboxToolWindowId = 'Behavioral Practice'
+    // Stories and progress are project files, so the sandbox project itself lives outside build/.
+    sandboxPracticeData = [workspace: 'behavioral-practice']
 }
 apply from: '../gradle/local-sandbox.gradle'

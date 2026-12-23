@@ -342,8 +342,8 @@ groups growth rates that wall-clock measurements cannot reliably distinguish.
 
 | Data | Location base | Lifetime |
 |---|---|---|
-| Learner attempts | IDE configuration path | Durable |
-| Managed progress | `algorithm-practice-managed.xml` | Durable, non-roaming |
+| Learner attempts | IDE configuration path; `~/.swe-interview-prep/sandbox` in development sandboxes | Durable |
+| Managed progress | `algorithm-practice-managed.xml` | Durable, non-roaming; sandbox copies are saved beside the attempts |
 | Legacy progress | Project workspace state | Read for migration |
 | Example harnesses | IDE system path | Temporary, marked |
 | Module outputs | IDE system path | Temporary, marked |

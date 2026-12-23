@@ -309,7 +309,17 @@ jars are extracted locally, so example runs and full checks both work offline
 from first use.
 
 Solutions live below the IDE configuration path in the durable
-`algorithm-practice/attempts/` hierarchy. Progress, limits, AI Coach settings
+`algorithm-practice/attempts/` hierarchy. In a development sandbox (`runLocalIde` or
+`runIde`), they live in `~/.swe-interview-prep/sandbox/algorithm-practice/attempts/`
+instead, outside Gradle's build directory. Progress and coach history are saved beside
+them when the sandbox closes and restored into new or cleaned sandboxes.
+
+The sandbox IDE's caches can reach several gigabytes. Close it, then run
+`./gradlew cleanSandbox` to reclaim them. `cleanSandbox` and `clean` refuse to run while
+the sandbox is open, and first save any practice data still inside it. To save it
+without cleaning, run `./gradlew savePracticeData`.
+
+Progress, limits, AI Coach settings
 and per-attempt conversation history (capped at 20 turns), selected attempts,
 revealed hints, fingerprints, and
 historical passes are stored in a non-roaming application setting keyed by attempt

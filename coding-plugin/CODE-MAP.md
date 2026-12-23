@@ -98,7 +98,9 @@ Set `idePath` in `coding-plugin/gradle.properties` or user-level Gradle
 properties to use a local IDE. Never commit a real machine path. Plugin
 sandboxes (`build/sandbox`) live under `build/`, while `.intellijPlatform/`
 retains cached IDE/platform artifacts across `clean` builds. `runLocalIde` and
-`generateIdeRunConfig` live in the shared root `../gradle/local-sandbox.gradle`. On Windows, forked
+`generateIdeRunConfig` live in the shared root `../gradle/local-sandbox.gradle`. Its
+`SandboxPracticeData` moves attempts out of `build/`, saves and restores progress around each
+run, and guards `clean` and `cleanSandbox`. On Windows, forked
 IDE and test JVMs set `winp.folder.preferred` to `build/winp` so `winp` never
 extracts native helpers into Gradle's immutable platform transform cache.
 

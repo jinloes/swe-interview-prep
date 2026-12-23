@@ -260,5 +260,10 @@ tasks.named('processTestResources') {
 ext {
     sandboxProjectName = 'Coding Interview Practice Sandbox'
     sandboxToolWindowId = 'Coding'
+    sandboxPracticeData = [
+            systemProperty: 'coding.practice.sandbox',
+            attempts      : 'algorithm-practice/attempts',
+            progress      : 'options/algorithm-practice-managed.xml',
+    ]
 }
 apply from: '../gradle/local-sandbox.gradle'

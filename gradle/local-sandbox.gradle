@@ -2,6 +2,10 @@ import groovy.json.JsonSlurper
 import groovy.xml.XmlUtil
 import org.gradle.work.DisableCachingByDefault
 
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardCopyOption
+
 // Discovers the newest locally installed IntelliJ IDEA (IU preferred over IC) and configures
 // the runLocalIde sandbox task plus the .idea/runConfigurations/Run_Sandbox_IDE.xml helper.
 // Static helpers and typed tasks keep every path configuration-cache compatible.
@@ -204,6 +208,210 @@ class PrepareSandboxWorkspaceAction implements Action<Task> {
     }
 }
 
+/**
+ * Keeps learner work out of the disposable build/sandbox tree. Attempts move to ~/.swe-interview-prep/sandbox,
+ * which the plugin reads directly when the configured system property is set. The IDE can only store its progress
+ * XML in its own config, so that file is saved after each run and restored into any sandbox that lacks it.
+ * Plugins that store everything in the open project instead keep the whole sandbox project in the store.
+ */
+class SandboxPracticeData implements Serializable {
+    private static final long serialVersionUID = 1L
+    private final File sandbox
+    private final File store
+    private final String attempts
+    private final String progress
+
+    /**
+     * Both paths are relative to an IDE config directory; saved copies keep the attempts layout. Null when the
+     * plugin keeps nothing in the IDE config.
+     */
+    SandboxPracticeData(File sandbox, File store, String attempts, String progress) {
+        this.sandbox = sandbox
+        this.store = store
+        this.attempts = attempts
+        this.progress = progress
+    }
+
+    private static List<File> directories(File parent) {
+        (parent.listFiles() ?: []).findAll { it.directory && !Files.isSymbolicLink(it.toPath()) }.sort()
+    }
+
+    /**
+     * Every build/sandbox/<project>/<IDE version>/config*, including earlier plugin names and IDE versions, but not
+     * config-test, which holds only fixtures written by automated tests.
+     */
+    private List<File> configs() {
+        directories(sandbox).collectMany { directories(it) }.collectMany { directories(it) }
+                .findAll { it.name.startsWith('config') && it.name != 'config-test' }
+    }
+
+    private static String runningPid(File config) {
+        def lock = new File(config, '.lock')
+        def pid = lock.file ? lock.text.trim() : ''
+        // Requiring a Java command ignores an unrelated process that reused a crashed IDE's ID.
+        pid.isLong() && ProcessHandle.of(pid.toLong())
+                .filter { it.alive && it.info().command().orElse('').contains('java') }.present ? pid : ''
+    }
+
+    void requireStopped() {
+        configs().each { config ->
+            def pid = runningPid(config)
+            if (pid) {
+                throw new GradleException("The sandbox IDE is running (process ${pid}). Close it, then retry.")
+            }
+        }
+    }
+
+    /** Copies out anything not yet saved. Never overwrites an attempt; keeps the previous progress as .bak. */
+    void save() {
+        if (attempts == null) {
+            return
+        }
+        configs().findAll { !runningPid(it) }.each { moveAttempts(new File(it, attempts)) }
+        def newest = configs().collect { new File(it, progress) }.findAll { it.file }.max { it.lastModified() }
+        def saved = savedProgress()
+        if (newest != null && newest.lastModified() > saved.lastModified()) {
+            if (saved.file) {
+                replace(saved, new File("${saved.path}.bak"))
+            }
+            replace(newest, saved)
+        }
+    }
+
+    void restore(File config) {
+        if (attempts == null) {
+            return
+        }
+        def saved = savedProgress()
+        def target = new File(config, progress)
+        if (saved.file && saved.lastModified() > target.lastModified()) {
+            replace(saved, target)
+        }
+    }
+
+    private File savedProgress() {
+        new File(new File(store, attempts).parentFile, new File(progress).name)
+    }
+
+    private void moveAttempts(File source) {
+        if (!source.directory || Files.isSymbolicLink(source.toPath())) {
+            return
+        }
+        def target = new File(store, attempts)
+        directories(source).each { group ->
+            directories(group).each { attempt ->
+                def saved = new File(new File(target, group.name), attempt.name)
+                if (!saved.exists()) {
+                    def partial = new File(saved.parentFile, ".importing-${attempt.name}")
+                    copyTree(attempt, partial)
+                    Files.move(partial.toPath(), saved.toPath(), StandardCopyOption.ATOMIC_MOVE)
+                } else if (contents(attempt) != contents(saved)) {
+                    throw new GradleException("${attempt} differs from the saved copy in ${saved}. Keep the one you want, then retry.")
+                }
+            }
+        }
+        // Keep the originals until the sandbox is cleaned, but never import them again.
+        def moved = new File(source.parentFile, "${source.name}-moved-${System.currentTimeMillis()}")
+        Files.move(source.toPath(), moved.toPath())
+        println "Moved practice attempts from ${source} to ${target}"
+    }
+
+    /** Moves a sandbox project created under build/ to its durable location. Never touches an existing one. */
+    static void moveWorkspace(File legacy, File durable) {
+        if (!legacy.directory || durable.exists() || legacy == durable) {
+            return
+        }
+        def partial = new File(durable.parentFile, ".importing-${durable.name}")
+        copyTree(legacy, partial)
+        Files.move(partial.toPath(), durable.toPath(), StandardCopyOption.ATOMIC_MOVE)
+        Files.move(legacy.toPath(), new File("${legacy.path}-moved-${System.currentTimeMillis()}").toPath())
+        println "Moved the sandbox project from ${legacy} to ${durable}"
+    }
+
+    static void copyTree(File source, File target) {
+        Files.walk(source.toPath()).withCloseable { paths ->
+            paths.filter { !Files.isSymbolicLink(it) }.each { path ->
+                def copy = target.toPath().resolve(source.toPath().relativize(path).toString())
+                if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+                    Files.createDirectories(copy)
+                } else {
+                    Files.copy(path, copy, StandardCopyOption.COPY_ATTRIBUTES, StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        }
+    }
+
+    private static Map<String, List<Byte>> contents(File directory) {
+        def result = [:]
+        Files.walk(directory.toPath()).withCloseable { paths ->
+            paths.filter { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.each {
+                result[directory.toPath().relativize(it).toString()] = Files.readAllBytes(it).toList()
+            }
+        }
+        result
+    }
+
+    private static void replace(File source, File target) {
+        Files.createDirectories(target.parentFile.toPath())
+        def temporary = Files.createTempFile(target.parentFile.toPath(), '.copy-', '.tmp')
+        try {
+            Files.copy(source.toPath(), temporary, StandardCopyOption.COPY_ATTRIBUTES, StandardCopyOption.REPLACE_EXISTING)
+            Files.move(temporary, target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            Files.deleteIfExists(temporary)
+        }
+    }
+}
+
+class SavePracticeDataAction implements Action<Task> {
+    private final SandboxPracticeData data
+    private final boolean requireStopped
+
+    SavePracticeDataAction(SandboxPracticeData data, boolean requireStopped) {
+        this.data = data
+        this.requireStopped = requireStopped
+    }
+
+    @Override
+    void execute(Task task) {
+        if (requireStopped) {
+            data.requireStopped()
+        }
+        data.save()
+    }
+}
+
+class MoveSandboxWorkspaceAction implements Action<Task> {
+    private final File legacy
+    private final File durable
+
+    MoveSandboxWorkspaceAction(File legacy, File durable) {
+        this.legacy = legacy
+        this.durable = durable
+    }
+
+    @Override
+    void execute(Task task) {
+        SandboxPracticeData.moveWorkspace(legacy, durable)
+    }
+}
+
+class RestorePracticeDataAction implements Action<Task> {
+    private final SandboxPracticeData data
+    private final Provider<Directory> configDir
+
+    RestorePracticeDataAction(SandboxPracticeData data, Provider<Directory> configDir) {
+        this.data = data
+        this.configDir = configDir
+    }
+
+    @Override
+    void execute(Task task) {
+        data.save()
+        data.restore(configDir.get().asFile)
+    }
+}
+
 @DisableCachingByDefault(because = 'Writes a small local IDE run configuration file.')
 abstract class GenerateIdeRunConfigTask extends DefaultTask {
     @OutputFile
@@ -220,13 +428,19 @@ def idePathProperty = providers.gradleProperty('idePath').filter { !it.isBlank()
 def configuredProjectName = project.hasProperty('sandboxProjectName') ? project.property('sandboxProjectName').toString() : 'Plugin Sandbox'
 def configuredToolWindowId = project.hasProperty('sandboxToolWindowId') ? project.property('sandboxToolWindowId').toString() : 'Plugin'
 
+// Plugins opt in with ext.sandboxPracticeData. Those storing work in the IDE config set systemProperty, attempts and
+// progress; those storing it in the open project set workspace, a directory name under ~/.swe-interview-prep/sandbox.
+def practice = (project.hasProperty('sandboxPracticeData') ? project.property('sandboxPracticeData') : [:]) as Map<String, String>
+def practiceStore = new File(System.getProperty('user.home'), '.swe-interview-prep/sandbox')
+def buildWorkspace = layout.buildDirectory.dir('sandbox-workspace').get().asFile
+def sandboxWorkspace = practice.workspace ? new File(practiceStore, practice.workspace) : buildWorkspace
+
 intellijPlatformTesting {
     runIde {
         register('runLocalIde') {
             localPath.convention(layout.dir(providers.provider {
                 LocalSandboxSupport.findLatestInstalledIde(projectRootDir, idePathProperty.orNull)
             }))
-            def sandboxWorkspace = layout.buildDirectory.dir('sandbox-workspace').get().asFile
             task {
                 description = 'Runs a sandbox IDE using the newest locally installed IntelliJ IDEA build.'
                 args(sandboxWorkspace.absolutePath)
@@ -234,6 +448,38 @@ intellijPlatformTesting {
                         sandboxWorkspace, sandboxConfigDirectory, configuredProjectName, configuredToolWindowId))
             }
         }
+    }
+}
+
+if (practice) {
+    def sandboxDirectory = layout.buildDirectory.dir('sandbox')
+    def practiceData = new SandboxPracticeData(sandboxDirectory.get().asFile, practiceStore, practice.attempts, practice.progress)
+    def moveWorkspace = new MoveSandboxWorkspaceAction(buildWorkspace, sandboxWorkspace)
+    tasks.configureEach {
+        if (name in ['runIde', 'runLocalIde']) {
+            if (practice.systemProperty) {
+                systemProperty practice.systemProperty, 'true'
+            }
+            doFirst(new RestorePracticeDataAction(practiceData, sandboxConfigDirectory))
+            doFirst(moveWorkspace)
+            doLast(new SavePracticeDataAction(practiceData, false))
+        }
+    }
+    // Actions added with doFirst run in reverse order, so each task checks that the IDE is stopped before moving data.
+    tasks.named('clean') {
+        doFirst(moveWorkspace)
+        doFirst(new SavePracticeDataAction(practiceData, true))
+    }
+    tasks.named('cleanSandbox') {
+        // The built-in task removes only the current IDE version's sandbox.
+        delete sandboxDirectory
+        doFirst(new SavePracticeDataAction(practiceData, true))
+    }
+    tasks.register('savePracticeData') {
+        group = 'intellij platform'
+        description = 'Moves practice attempts and progress out of the disposable sandbox IDE.'
+        doLast(new SavePracticeDataAction(practiceData, true))
+        doLast(moveWorkspace)
     }
 }
 
