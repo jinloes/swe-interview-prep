@@ -331,14 +331,17 @@ class CopilotCoachTest {
         }, "hello".getBytes(StandardCharsets.UTF_8));
     }
 
-    private CopilotCoach fakeCoach(Path base) {
+    private CopilotCoach fakeCoach(Path base) throws IOException {
         return new CopilotCoach(base, javaPrefix(), "missing-binary-for-test", 25);
     }
 
-    private static List<String> javaPrefix() {
+    private List<String> javaPrefix() throws IOException {
         Path java = Path.of(System.getProperty("java.home"), "bin", "java");
-        return List.of(java.toString(), "-cp", System.getProperty("java.class.path"),
-                FakeCopilotCli.class.getName());
+        // The IDE classpath is too long for one command-line argument on Linux, so pass it in an argument file.
+        Path argumentFile = temporary.resolve("fake-cli.args");
+        Files.writeString(argumentFile,
+                "-cp \"" + System.getProperty("java.class.path").replace("\\", "\\\\") + "\"\n");
+        return List.of(java.toString(), "@" + argumentFile, FakeCopilotCli.class.getName());
     }
 
     private Path writeScript(Properties props) throws IOException {
