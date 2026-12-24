@@ -54,6 +54,8 @@ public record PageEvent(Type type, String id, String text, String trackId) {
         ASK_COACH("askCoach", true, Payload.COACH_MESSAGE),
         ASK_FRESH_COACH("askFreshCoach", true, Payload.COACH_MESSAGE),
         ASK_CLARIFY("askClarify", true, Payload.COACH_MESSAGE),
+        ASK_QUESTION("askQuestion", true, Payload.COACH_MESSAGE),
+        DISMISS_QUESTION("dismissQuestion", false, Payload.NONE),
         CLEAR_COACH("clearCoach", true, Payload.NONE),
         NEW_COACH("newCoach", true, Payload.NONE),
         CANCEL_COACH("cancelCoach", false, Payload.NONE),

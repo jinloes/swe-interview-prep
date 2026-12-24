@@ -178,7 +178,7 @@ export function ProblemView({
   const latest = state.reviews[0];
   const latestVerdict = latest?.verdict ?? '';
   const gap = attempt && latest && !latest.stale && (latest.level || 'Senior') === state.targetLevel
-    && !state.running && !state.coach?.running ? priorityGap(latest) : undefined;
+    && !state.running && !state.coach?.running && !state.coach?.questions?.running ? priorityGap(latest) : undefined;
   const discuss = () => {
     setActiveTab('coach');
     setDraftRequested(true);

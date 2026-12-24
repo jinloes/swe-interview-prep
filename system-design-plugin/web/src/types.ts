@@ -104,10 +104,20 @@ export type CoachTurn = {
   archived?: boolean;
 };
 
+export type QuestionsState = {
+  running: boolean;
+  messages: CoachTurn[];
+  /** The question being answered, or one that failed or was stopped. */
+  pending: string;
+  error: string;
+};
+
 export type CoachState = {
+  /** A Coach or clarification request; side questions report their own state. */
   running: boolean;
   messages: CoachTurn[];
   error: string;
+  questions?: QuestionsState;
 };
 
 export type PageState = {
@@ -144,9 +154,9 @@ export type PageEvent =
   | { type: 'renameAttempt'; id: string; label: string }
   | { type: 'requestFeedback'; id: string; trackId?: string }
   | { type: 'submitFollowUp'; id: string; answers: string; trackId?: string }
-  | { type: 'askCoach' | 'askFreshCoach' | 'askClarify'; id: string; message: string }
+  | { type: 'askCoach' | 'askFreshCoach' | 'askClarify' | 'askQuestion'; id: string; message: string }
   | { type: 'selectLevel'; level: string }
-  | { type: 'cancelFeedback' | 'cancelCoach' | 'openSettings' | 'manageStorage' };
+  | { type: 'cancelFeedback' | 'cancelCoach' | 'dismissQuestion' | 'openSettings' | 'manageStorage' };
 
 export type EditorMessage =
   | { type: 'ready' }

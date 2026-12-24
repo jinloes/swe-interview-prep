@@ -32,7 +32,7 @@ const CLARIFY_PROMPTS = [
 ] as const;
 
 // The shared conversation is capped, so its first remaining turn may be an answer.
-function newestFirst(turns: CoachTurn[]) {
+export function newestFirst(turns: CoachTurn[]) {
   const exchanges: CoachTurn[][] = [];
   for (const turn of turns) {
     const previous = exchanges.at(-1);
@@ -85,7 +85,7 @@ export function ClarifyPanel({
   const [recent, setRecent] = useState(0);
   const pending = useRef<{ question: string; draft?: string; history: CoachTurn[]; started: boolean } | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const busy = coach.running || feedbackRunning;
+  const busy = coach.running || feedbackRunning || coach.questions?.running;
   const turns = coach.messages.filter((turn) => turn.mode === 'clarify');
   const exchanges = newestFirst(turns);
   const visible = ambiguous ? exchanges.slice(0, recent) : exchanges;

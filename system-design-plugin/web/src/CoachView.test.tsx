@@ -283,6 +283,9 @@ describe('System Design Coach tab', () => {
     expect(screen.getByRole('tab', { name: 'Coach (2)' })).toBeInTheDocument();
     expect(screen.getByText('Minimizes key movement.')).toBeVisible();
 
+    expect(screen.queryByRole('button', { name: 'Delivery plan' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'New topic' }));
+    expect(screen.getByRole('button', { name: 'Delivery plan' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'New chat' }));
     expect(sent.at(-1)).toEqual({ type: 'newCoach', id: 'url-shortener' });
     act(() => renderBridge(makeCoachState({
@@ -290,7 +293,8 @@ describe('System Design Coach tab', () => {
         { role: 'user', mode: 'coach', text: 'Old question', html: '', archived: true },
       ] },
     })));
-    expect(screen.queryByRole('button', { name: 'New chat' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New topic' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delivery plan' })).toBeVisible();
     await user.click(screen.getByText(/Earlier coaching messages/));
     expect(screen.getByText(/Old question/)).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Clear chat' }));

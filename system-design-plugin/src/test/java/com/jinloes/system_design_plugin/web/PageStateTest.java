@@ -224,6 +224,18 @@ class PageStateTest {
         assertThat(messages.get(1).getAsJsonObject().get("mode").getAsString()).isEqualTo("clarify");
         assertThat(messages.get(1).getAsJsonObject().get("html").getAsString()).isEqualTo("<h4>Pattern</h4>");
 
+        JsonObject noQuestions = serializedCoach.getAsJsonObject("questions");
+        assertThat(noQuestions.get("running").getAsBoolean()).isFalse();
+        assertThat(noQuestions.getAsJsonArray("messages")).isEmpty();
+        JsonObject questions = render(view(PROBLEM, 0, null, false).withCoach(new PageState.Coach(false, List.of(), "",
+                new PageState.Questions(true, List.of(assistantTurn), "a slice", "Timed out"))))
+                .getAsJsonObject("coach").getAsJsonObject("questions");
+        assertThat(questions.get("running").getAsBoolean()).isTrue();
+        assertThat(questions.get("pending").getAsString()).isEqualTo("a slice");
+        assertThat(questions.get("error").getAsString()).isEqualTo("Timed out");
+        assertThat(questions.getAsJsonArray("messages").get(0).getAsJsonObject().get("html").getAsString())
+                .isEqualTo("<h4>Pattern</h4>");
+
         View withNullCoach = new View(
                 Map.of(), List.of(), PROBLEM, List.of(), "", 0, "Senior", false, List.of(), "", null);
         assertThat(withNullCoach.coach()).isEqualTo(PageState.Coach.EMPTY);

@@ -87,6 +87,26 @@ class CoachPromptTest {
     }
 
     @Test
+    void sideQuestionsExplainTheQuotedPassageWithoutRepeatingTheCritique() {
+        String question = "> The scheduler takes a slice, then jumps to the next tenant.\n\nWhat does this mean?";
+        String prompt = CoachPrompt.build(PROBLEM, "Staff+", CoachPrompt.Mode.QUESTION, "", "Scheduler -> Kafka", "",
+                List.of(new CoachPrompt.Turn("assistant", "Fix 1: be fair before Kafka")), question);
+
+        assertThat(prompt)
+                .contains("`Staff` interview", "Lines starting with `>`", "one bullet each", "what goes wrong without it",
+                        "under 250 words", "tagged `mermaid`", "Fix 1: be fair before Kafka")
+                .doesNotContain("## Critique and level up", "## Coaching style", "requirements-scoping phase")
+                .endsWith(CoachPrompt.QUESTION_OPEN + "\n" + question + "\n" + CoachPrompt.QUESTION_CLOSE + "\n");
+    }
+
+    @Test
+    void critiqueInstructionsForTheWhiteboardExplainWhyEachChangeIsNeeded() {
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", "", "", "", List.of(), "Critique my design"))
+                .contains("one idea each", "what goes wrong without it", "tiny example using names and numbers",
+                        "Never squeeze several ideas into one sentence");
+    }
+
+    @Test
     void buildsPromptWithOptionalContextHistoryMarkerStrippingAndTruncation() {
         String longNotes = "N".repeat(CoachPrompt.MAX_CONTEXT_CHARS + 50);
         String prompt = CoachPrompt.build(

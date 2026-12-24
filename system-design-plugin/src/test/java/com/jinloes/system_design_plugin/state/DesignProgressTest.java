@@ -230,7 +230,9 @@ class DesignProgressTest {
         progress.recordReview(ATTEMPT, "url-shortener", "Hire", scores(3));
         assertThat(progress.reviewedProblemIds()).containsExactly("url-shortener");
 
+        progress.appendCoachTurn("questions:attempt:" + ATTEMPT, "user", "What is a slice?");
         progress.removeAttempt(ATTEMPT);
+        assertThat(progress.coachHistory("questions:attempt:" + ATTEMPT)).isEmpty();
         progress.removeAttempt("rate-limiter-keep");
         progress.removeAttempt("never-existed");
         assertThat(progress.selectedAttempt("url-shortener")).isNull();

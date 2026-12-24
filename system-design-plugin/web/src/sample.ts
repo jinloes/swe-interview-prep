@@ -1,6 +1,22 @@
 import { render } from './bridge';
 import type { PageState } from './types';
 
+const sampleReply = `<h3>Fix 1: Keep turns fair all the way to the worker</h3>
+<p><strong>The problem:</strong> Tenant A has 5M jobs at 00:00, and Tenant B has 10. One pass can put 200,000 of A’s jobs into Kafka, so B waits.</p>
+<pre data-diagram="mermaid"><code>sequenceDiagram
+participant S as Server: Scheduler
+participant K as Storage: Kafka
+S->>K: 100 jobs from A
+S->>K: 10 jobs from B ✅</code></pre>
+<p>The Scheduler takes turns before Kafka, so B goes in the first pass.</p>
+<p><strong>Draw this:</strong></p>
+<ul><li>Due Table sort key: <code>tenantId + runAt + jobId</code>. The scheduler takes a slice, then jumps to the next tenant.</li>
+<li>A <code>Tenant Quotas</code> box: start rate and maximum running jobs. Permits expire if a scheduler crashes.</li></ul>
+<h3>Everything else the interviewer flagged</h3>
+<table><thead><tr><th>Point</th><th>What it means</th><th>Add this</th></tr></thead><tbody>
+<tr><td>#4 retries</td><td>A failed job runs again.</td><td>A retry limit</td></tr>
+<tr><td>#6 hung worker</td><td>Nobody notices a stuck job.</td><td>An index on <code>leaseEnd</code></td></tr></tbody></table>`;
+
 /** Sample state for `npm run dev`, where no plugin calls designRender. */
 export function renderSample(): void {
   const dimensions = [
@@ -108,6 +124,31 @@ export function renderSample(): void {
     feedback: latestReview,
     stale: true,
     error: '',
+    coach: {
+      running: false,
+      error: '',
+      messages: [
+        { role: 'user', text: 'Critique my design', html: '' },
+        { role: 'assistant', text: 'Sample critique', html: sampleReply },
+      ],
+      questions: {
+        running: false,
+        pending: '> Permits expire if a scheduler crashes.\n\nWhat does this mean, and why is it needed?',
+        error: 'Copilot timed out.',
+        messages: [
+          {
+            role: 'user',
+            text: '> The scheduler takes a slice, then jumps to the next tenant.\n\nWhat does this mean, and why is it needed?',
+            html: '',
+          },
+          {
+            role: 'assistant',
+            text: 'Take turns.',
+            html: '<p>Give each tenant a small turn instead of finishing one tenant’s whole pile first.</p><ul><li><strong>A slice</strong> is a small turn, say 100 jobs.</li><li>Without it, B’s 10 jobs wait behind A’s 5 million.</li></ul><pre><code>A | 00:00 | job 1 … 5M   take 100\nB | 00:00 | job 1 … 10   take all 10</code></pre>',
+          },
+        ],
+      },
+    },
   };
   render(state);
 }

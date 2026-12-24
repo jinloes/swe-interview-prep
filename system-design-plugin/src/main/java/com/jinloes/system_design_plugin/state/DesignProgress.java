@@ -30,6 +30,7 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
     public static final int DEFAULT_TIMEOUT_SECONDS = 300;
     public static final int MAX_LABEL_CHARS = 80;
     public static final int MAX_COACH_TURNS = 20;
+    public static final String QUESTIONS_PREFIX = "questions:";
 
     @FunctionalInterface
     public interface Subscription extends AutoCloseable {
@@ -209,6 +210,7 @@ public final class DesignProgress implements PersistentStateComponent<DesignProg
         synchronized (this) {
             boolean removedEntry = data.attempts.remove(attemptId) != null;
             data.coachHistory.remove("attempt:" + attemptId);
+            data.coachHistory.remove(QUESTIONS_PREFIX + "attempt:" + attemptId);
             boolean removedSelection = data.selectedAttempts.values().removeIf(selected -> selected.equals(attemptId));
             changed = removedEntry || removedSelection;
         }

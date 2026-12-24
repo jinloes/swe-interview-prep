@@ -319,6 +319,181 @@
   font-size: 0.8125rem;
 }
 
+.coach-start {
+  border: 1px solid var(--mantine-color-default-border);
+  padding: 0.75rem;
+}
+
+.coach-lines {
+  position: relative;
+  padding-inline-end: 2.5rem;
+}
+
+.coach-lines .statement :is(p, li, pre, blockquote, .diagram) {
+  scroll-margin-block: 5rem;
+}
+
+.coach-lines .coach-line:not(tr) {
+  background: var(--mantine-color-default-hover);
+  box-shadow: 0 0 0 4px var(--mantine-color-default-hover);
+}
+
+.coach-lines tr.coach-line {
+  background: var(--mantine-color-default-hover);
+}
+
+.coach-lines .coach-asked,
+.coach-lines .diagram:has(> details > .coach-asked) {
+  background: var(--practice-action-fill);
+  box-shadow: 0 0 0 4px var(--practice-action-fill), -7px 0 0 0 var(--practice-action);
+}
+
+.coach-lines tr.coach-asked {
+  box-shadow: inset 3px 0 0 var(--practice-action);
+}
+
+.coach-lines[data-active]:focus-visible {
+  outline: none;
+}
+
+.coach-lines[data-active]:focus-visible .coach-line {
+  outline: 2px solid var(--practice-action);
+  outline-offset: 4px;
+}
+
+.practice .coach-explain {
+  position: absolute;
+  inset-inline-end: 0;
+  min-inline-size: 1.75rem;
+}
+
+.coach-slot {
+  list-style: none;
+  margin-block: 0.5rem 1rem;
+}
+
+.coach-slot .question-thread {
+  border: 1px solid var(--mantine-color-default-border);
+  border-inline-start: 3px solid var(--practice-action);
+  padding: 0.75rem;
+}
+
+.practice .question-thread .statement :is(p, li, td, th) {
+  font-size: 0.875rem;
+}
+
+.question-text {
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-block-end: 0.25rem;
+}
+
+.practice .question-quote {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  border: 0;
+  border-inline-start: 3px solid var(--practice-action);
+  padding: 0 0 0 0.5rem;
+  background: none;
+  color: var(--practice-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+}
+
+button.question-quote {
+  min-block-size: 1.5rem;
+  cursor: pointer;
+}
+
+button.question-quote:hover {
+  color: var(--mantine-color-text);
+  text-decoration: underline;
+}
+
+.coach-threads > * {
+  border-block-start: 1px solid var(--mantine-color-default-border);
+  padding-block: 0.75rem 1rem;
+}
+
+/* Without room beside the reply, answers open under their line and the question box stays at the bottom. */
+.coach-side {
+  display: contents;
+}
+
+.coach-split .coach-threads {
+  margin-block-start: 1rem;
+}
+
+.coach-ask {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 3;
+  background: var(--mantine-color-body);
+  border-block-start: 1px solid var(--mantine-color-default-border);
+  padding-block: 0.625rem;
+}
+
+.coach-split {
+  display: flex;
+  flex-direction: column;
+}
+
+.coach-split .coach-ask {
+  order: 1;
+}
+
+.coach-ask .coach-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.coach-composer {
+  display: grid;
+  gap: 0.625rem;
+}
+
+@media (min-width: 60rem) {
+  .coach-lines {
+    padding-inline-end: 5rem;
+  }
+
+  .coach-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 23rem;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .coach-side {
+    display: block;
+    position: sticky;
+    inset-block-start: 0;
+    max-block-size: 100vh;
+    overflow-y: auto;
+    border-inline-start: 1px solid var(--mantine-color-default-border);
+    padding: 0.25rem 0.25rem 1rem 1.25rem;
+  }
+
+  .coach-ask {
+    position: static;
+    border: 0;
+    padding-block-start: 0;
+  }
+
+  .coach-ask .coach-composer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coach-split .coach-threads {
+    margin-block-start: 0;
+  }
+}
+
 .interview-brief {
   scroll-margin-block-start: 1rem;
 }

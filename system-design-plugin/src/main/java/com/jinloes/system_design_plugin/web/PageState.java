@@ -13,6 +13,7 @@ import com.jinloes.system_design_plugin.catalog.TrackCatalog.Track;
 import com.jinloes.system_design_plugin.catalog.TrackRecency;
 import com.jinloes.system_design_plugin.catalog.TrackRecency.Recency;
 import com.jinloes.system_design_plugin.interview.InterviewFeedback;
+import com.jinloes.system_design_plugin.state.DesignProgress;
 
 import java.util.List;
 import java.util.Map;
@@ -86,11 +87,32 @@ public final class PageState {
             html = Objects.requireNonNullElse(html, "");
             mode = "clarify".equals(mode) ? "clarify" : "coach";
         }
+
+        static List<CoachTurn> from(List<DesignProgress.CoachTurn> turns) {
+            return turns.stream()
+                    .map(turn -> new CoachTurn(turn.role, turn.text,
+                            "assistant".equals(turn.role) ? MarkdownHtml.toHtml(turn.text) : "",
+                            turn.mode, turn.archived))
+                    .toList();
+        }
     }
 
-    /** Selected conversation and problem clarifications. */
-    public record Coach(boolean running, List<CoachTurn> messages, String error) {
+    /** Side questions about Coach replies. {@code pending} is the question being answered or that failed. */
+    public record Questions(boolean running, List<CoachTurn> messages, String pending, String error) {
+        static final Questions EMPTY = new Questions(false, List.of(), "", "");
+
+        public Questions {
+            messages = List.copyOf(messages);
+        }
+    }
+
+    /** Selected conversation, problem clarifications and side questions. */
+    public record Coach(boolean running, List<CoachTurn> messages, String error, Questions questions) {
         public static final Coach EMPTY = new Coach(false, List.of(), "");
+
+        public Coach(boolean running, List<CoachTurn> messages, String error) {
+            this(running, messages, error, Questions.EMPTY);
+        }
 
         public Coach {
             messages = List.copyOf(messages);
@@ -212,10 +234,22 @@ public final class PageState {
     }
 
     private static JsonObject coachJson(Coach coach) {
+        JsonObject questions = new JsonObject();
+        questions.addProperty("running", coach.questions().running());
+        questions.add("messages", turns(coach.questions().messages()));
+        questions.addProperty("pending", coach.questions().pending());
+        questions.addProperty("error", coach.questions().error());
         JsonObject object = new JsonObject();
         object.addProperty("running", coach.running());
+        object.add("messages", turns(coach.messages()));
+        object.addProperty("error", coach.error());
+        object.add("questions", questions);
+        return object;
+    }
+
+    private static JsonArray turns(List<CoachTurn> source) {
         JsonArray messages = new JsonArray();
-        for (CoachTurn turn : coach.messages()) {
+        for (CoachTurn turn : source) {
             JsonObject item = new JsonObject();
             item.addProperty("role", turn.role());
             item.addProperty("text", turn.text());
@@ -224,9 +258,7 @@ public final class PageState {
             item.addProperty("archived", turn.archived());
             messages.add(item);
         }
-        object.add("messages", messages);
-        object.addProperty("error", coach.error());
-        return object;
+        return messages;
     }
 
     private static JsonArray tracks() {

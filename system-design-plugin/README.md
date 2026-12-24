@@ -112,12 +112,12 @@ the web pages.
    say. A table covers every other Blocker, Important and below-target point,
    including any you have already fixed. It then answers the follow-up question and
    ends with an ordered list of edits. Ask about a point by number to go deeper.
-   Without a review, it critiques your design independently. Each Coach shortcut starts a fresh chat. Typed follow-ups
-   continue the current chat. **New chat** sets earlier messages aside without losing your
+   Without a review, it critiques your design independently. Each Coach shortcut starts a fresh chat. Typed questions
+   about a reply are answered separately (see step 7). **New chat** sets earlier messages aside without losing your
    design or feedback. Switch attempts to restore their chats. The most recent
    20 messages per attempt include archived messages. **Clear chat** deletes
-   both current and archived messages after confirmation, not clarifications
-   or feedback. **Deep-dive tradeoffs** compares two choices
+   both current and archived messages, and the questions about them, after
+   confirmation, not clarifications or feedback. **Deep-dive tradeoffs** compares two choices
    using the same request. You can follow up with a specific objection, like
    "For point 2, what does the cache save if every read still hits Postgres?"
    After a parsed review, use **Coach → Compare two reference designs** to
@@ -132,6 +132,16 @@ the web pages.
    lists, emphasis, and code blocks. Coach draws Mermaid diagrams offline in your
    IDE colors. Open **Diagram source** under one to see its text; if a diagram is
    invalid, Coach shows the text instead.
+7. When part of a Coach reply is unclear, point at that line and choose **Explain**
+   (**?** in a narrow panel). The question is sent at once and the line stays marked.
+   Answers appear beside the reply, or directly under the line when the panel is
+   narrower than about 960 pixels, so the reply never moves away. Select a few words
+   first to ask about just those. From the keyboard, focus the reply, choose a line
+   with Up or Down and press Enter. You can also type any question about the reply,
+   ask a follow-up, or choose **Explain more simply**. If a request fails or is
+   cancelled, the question stays with its line and **Try again**. The latest 10
+   questions per attempt are kept, apart from the 20 Coach messages.
+   After a reply, the shortcuts and **New chat** are under **New topic**.
 
 If another project/editor saves the same diagram first, your stale scene is not
 allowed to overwrite it. The save-conflict banner keeps your local scene dirty:
@@ -180,6 +190,8 @@ Follow-ups include recent questions and answers for this attempt and level.
 Coach requests can include your question, problem, target level, notes, diagram
 summary, latest parsed review at that level (including scores, strengths, gaps,
 missed expectations, next steps and questions), clarifications and active conversation.
+Questions about a reply send the same context, plus the quoted line and your earlier
+questions about that chat.
 The CLI runs with every tool disabled, in an empty temporary directory, so it
 cannot read files, run commands, or browse. The plugin stores no tokens, and its
 pages load nothing from the network.
@@ -234,7 +246,7 @@ synced.
 - JCEF is required. If the IDE runtime has no JCEF, or the bundled JCEF plugin
   is disabled, the tool window shows a "requires JCEF" message.
 - Images in diagrams are not graded, and a scene over 10 MiB is not saved.
-- Only one feedback request runs at a time.
+- Only one AI request runs at a time, including questions about a Coach reply.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the design,
 [CODE-MAP.md](CODE-MAP.md) for the code layout, and

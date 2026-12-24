@@ -11,51 +11,23 @@ import {
   Textarea,
   VisuallyHidden,
 } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import { AnnotatedReply, smooth, type ReplyHandle } from './AnnotatedReply';
 import { send } from './bridge';
+import { compose, EXPLAIN, threadsOf, type Thread } from './coachQuestions';
+import { comparePrompt, quickPrompts, shortcutName } from './coachTopics';
 import { DiagramHtml } from './DiagramHtml';
 import { SectionLabel } from './ProblemView';
+import { QuestionThread } from './QuestionThread';
 import { discussionQuestion, type ReviewGap } from './reviewGap';
-import type { CoachState } from './types';
+import type { CoachState, QuestionsState } from './types';
 
 const EMPTY_COACH: CoachState = {
   running: false,
   messages: [],
   error: '',
 };
-
-type QuickPrompt = {
-  label: string;
-  prompt: string;
-};
-
-function quickPrompts(hasAttempt: boolean, targetLevel: string): QuickPrompt[] {
-  return [
-    {
-      label: 'Delivery plan',
-      prompt:
-        'Walk me through a concise 45-minute delivery plan for this problem: functional & non-functional requirements, core entities, key APIs, high-level architecture, and the top 2–3 deep dives.',
-    },
-    {
-      label: 'Key patterns & techniques',
-      prompt:
-        'What are the 2–3 core system design patterns and technologies that unlock this problem? Explain when to reach for each and what problem it solves.',
-    },
-    {
-      label: 'Deep-dive tradeoffs',
-      prompt:
-        'Pick the most important design tradeoff here. Trace one request through two alternatives, including a failure. Which would you choose, what does it cost, and what would change your choice?',
-    },
-    hasAttempt
-      ? {
-          label: 'Critique & level up',
-          prompt: `Critique my design and help me level it up, using my latest interviewer review at the ${targetLevel} bar. Explain it like I'm five. Start with the main reason for my verdict and which scores are holding me back. Then teach me the interviewer's top fixes one at a time, with diagrams of what goes wrong today and after the fix, what to draw on my whiteboard and what to say. Cover every other open point briefly and tell me what I have already fixed. Then answer the interviewer's follow-up question and finish with an ordered list of edits. If there is no review yet, critique the design independently.`,
-        }
-      : {
-          label: `What ${targetLevel} looks like`,
-          prompt: `What separates an average answer from a strong ${targetLevel} answer on this problem? Highlight the specific techniques and tradeoffs interviewers look for.`,
-        },
-  ];
-}
+const NO_QUESTIONS: QuestionsState = { running: false, messages: [], pending: '', error: '' };
 
 export function CoachView({
   gap,
@@ -93,9 +65,23 @@ export function CoachView({
   const replyRef = useRef<HTMLDivElement>(null);
   const latestTurn = coachMessages.at(-1);
 
-  const busy = coach.running || feedbackRunning;
-  const canClear = coachMessages.length + archived.length > 0 && !coach.running;
+  const questions = coach.questions ?? NO_QUESTIONS;
+  const busy = coach.running || feedbackRunning || questions.running;
+  const canClear = coachMessages.length + archived.length > 0 && !coach.running && !questions.running;
   const assistantCount = coachMessages.filter((m) => m.role === 'assistant').length;
+
+  const hasReply = assistantCount > 0;
+  const wide = useMediaQuery('(min-width: 60rem)', undefined, { getInitialValueInEffect: false }) ?? false;
+  const [about, setAbout] = useState('');
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [anchored, setAnchored] = useState<string[]>([]);
+  const [reveal, setReveal] = useState('');
+  const panel = useRef<HTMLDivElement>(null);
+  const reply = useRef<ReplyHandle>(null);
+  const threads = threadsOf(questions);
+  const loose = wide ? threads : threads.filter((thread) => !anchored.includes(thread.key));
+  const wasAsking = useRef(questions.running);
 
   const suggestedQuestion = gap && !busy ? discussionQuestion(gap) : '';
   const draftQuestion = () => {
@@ -162,106 +148,169 @@ export function CoachView({
     // At the history limit a new exchange replaces an older one without changing the count.
   }, [coachMessages.length, latestTurn?.role, latestTurn?.text]);
 
+  useEffect(() => {
+    if (questions.running) setLiveStatus('Coach is explaining…');
+    else if (wasAsking.current) setLiveStatus(questions.pending ? '' : 'Answer ready');
+    wasAsking.current = questions.running;
+  }, [questions.running, questions.pending]);
+
+  useEffect(() => {
+    if (!reveal) return;
+    const answer = Array.from(panel.current?.querySelectorAll<HTMLElement>('[data-question]') ?? [])
+      .find((element) => element.dataset.question === reveal);
+    // The answer appears once the IDE confirms the request.
+    if (!answer) return;
+    answer.scrollIntoView({ behavior: smooth(), block: 'nearest' });
+    setReveal('');
+  });
+
+  const ask = (message: string, key: string) => {
+    if (busy) return;
+    send({ type: 'askQuestion', id: problemId, message });
+    setHidden((keys) => keys.filter((item) => item !== key));
+    setReveal(key);
+  };
+  const showAnswer = (key: string) => {
+    setHidden((keys) => keys.filter((item) => item !== key));
+    setReveal(key);
+  };
+
   const submit = (shortcut?: string) => {
     const message = shortcut ?? draft;
     const trimmed = message.trim();
     if (trimmed === '' || busy) {
       return;
     }
+    if (!shortcut && hasReply) {
+      // A failed question stays in its thread, so the box can be reused at once.
+      ask(compose(about, trimmed), about || trimmed);
+      setDraft('');
+      setAbout('');
+      return;
+    }
+    setTopicsOpen(false);
     pendingDraft.current = shortcut ? null : { text: draft, history: coachMessages };
     send({ type: shortcut ? 'askFreshCoach' : 'askCoach', id: problemId, message: trimmed });
   };
 
   const prompts = quickPrompts(hasAttempt, targetLevel);
-  if (hasAttempt && reviewed) {
-    prompts.push({
-      label: 'Compare two reference designs',
-      prompt: `Give two contrasting ${targetLevel} reference designs for this problem that satisfy the same requirements. For each, trace the critical path, data model, scaling limit and failure recovery. Compare costs and tradeoffs, explain when to choose each, and contrast them with my attempt.`,
-    });
-  }
+  if (hasAttempt && reviewed) prompts.push(comparePrompt(targetLevel));
+
+  const title = coachMessages[0]?.role === 'user' ? shortcutName(coachMessages[0].text) : '';
+  const earlier = [...archived, ...questions.messages.filter((turn) => turn.archived)];
+  const topics = (
+    <Group gap={6} wrap="wrap">
+      {prompts.map((item) => (
+        <Button key={item.label} size="compact-xs" variant="light" disabled={busy} onClick={() => submit(item.prompt)}>
+          {item.label}
+        </Button>
+      ))}
+      {coachMessages.length > 0 && (
+        <Button size="compact-xs" variant="subtle" disabled={busy}
+          onClick={() => {
+            setTopicsOpen(false);
+            send({ type: 'newCoach', id: problemId });
+          }}>
+          New chat
+        </Button>
+      )}
+    </Group>
+  );
+  const thread = (item: Thread, quoted: boolean) => (
+    <QuestionThread
+      key={item.key}
+      thread={item}
+      running={questions.running}
+      error={questions.error}
+      busy={busy}
+      quoted={quoted}
+      onShowLine={anchored.includes(item.key) ? () => reply.current?.showLine(item.key) : undefined}
+      onAsk={(message) => ask(message, item.key)}
+      onFollowUp={() => {
+        setAbout(item.key);
+        setFocusDraft(true);
+      }}
+      onHide={quoted ? undefined : () => setHidden((keys) => [...keys, item.key])}
+    />
+  );
+  const showGap = gap && (!hasReply || (suggestedQuestion !== '' && draft.startsWith(suggestedQuestion)));
 
   return (
-    <Stack gap="sm">
-      <Paper withBorder p="sm">
-        <Stack gap="xs">
-          <Group justify="space-between" align="center" gap="xs" wrap="wrap">
-            <Group gap={6} align="center">
-              <SectionLabel>System Design Coach</SectionLabel>
-              <Badge size="xs" variant="light">
-                {targetLevel}
-              </Badge>
-            </Group>
-            {coachMessages.length > 0 && !confirmClear && (
-              <Button size="compact-xs" variant="light" disabled={busy}
-                onClick={() => send({ type: 'newCoach', id: problemId })}>
-                New chat
-              </Button>
-            )}
-            {canClear && !confirmClear && (
-              <Button
-                ref={clearButtonRef}
-                className="practice-danger"
-                size="compact-xs"
-                variant="subtle"
-                color="red"
-                onClick={() => setConfirmClear(true)}
-              >
-                Clear chat
-              </Button>
-            )}
+    <Stack gap="sm" ref={panel}>
+      <Stack gap="xs" className={coachMessages.length > 0 ? undefined : 'coach-start'}>
+        <Group justify="space-between" align="center" gap="xs" wrap="wrap">
+          <Group gap={6} align="center">
+            <SectionLabel>{title || 'System Design Coach'}</SectionLabel>
+            <Badge size="xs" variant="light">
+              {targetLevel}
+            </Badge>
           </Group>
-
-          <Text size="xs" c="dimmed">
-            {hasAttempt
-              ? 'Ask about patterns, tradeoffs, or better techniques—your current diagram, notes, and latest feedback are included automatically.'
-              : 'Study this problem’s delivery plan, core patterns, and tradeoffs before or during an attempt.'}
-          </Text>
-
-          {confirmClear && canClear && (
-            <Alert color="red" title="Clear coaching conversation?">
-              Delete current and archived Coach messages for this {hasAttempt ? 'attempt' : 'problem'}? Clarifications and reviews will stay.
-              <Group gap="xs">
-                <Button
-                  size="compact-xs"
-                  className="practice-danger"
-                  color="red"
-                  onClick={() => {
-                    setConfirmClear(false);
-                    send({ type: 'clearCoach', id: problemId });
-                  }}
-                >
-                  Clear
+          {!confirmClear && (
+            <Group gap={6}>
+              {coachMessages.length > 0 && (
+                <Button size="compact-xs" variant="light" aria-expanded={topicsOpen}
+                  onClick={() => setTopicsOpen((open) => !open)}>
+                  New topic
                 </Button>
+              )}
+              {canClear && (
                 <Button
-                  ref={keepButtonRef}
+                  ref={clearButtonRef}
+                  className="practice-danger"
                   size="compact-xs"
                   variant="subtle"
-                  onClick={() => {
-                    setConfirmClear(false);
-                    clearButtonRef.current?.focus();
-                  }}
+                  color="red"
+                  onClick={() => setConfirmClear(true)}
                 >
-                  Keep
+                  Clear chat
                 </Button>
-              </Group>
-            </Alert>
+              )}
+            </Group>
           )}
+        </Group>
 
-          <Group gap={6} wrap="wrap">
-            {prompts.map((item) => (
+        {coachMessages.length === 0 && (
+          <Text size="xs" c="dimmed">
+            {hasAttempt
+              ? 'Coach reads your current diagram, notes and latest feedback. Choose a topic or ask your own question.'
+              : 'Study this problem’s delivery plan, core patterns, and tradeoffs before or during an attempt.'}
+          </Text>
+        )}
+        {coachMessages.length > 0 && topicsOpen && (
+          <Text size="xs" c="dimmed">Starts a new chat. This one moves to earlier messages.</Text>
+        )}
+        {(coachMessages.length === 0 || topicsOpen) && topics}
+
+        {confirmClear && canClear && (
+          <Alert color="red" title="Clear coaching conversation?">
+            Delete current and archived Coach messages for this {hasAttempt ? 'attempt' : 'problem'}, and the questions you asked about them? Clarifications and reviews will stay.
+            <Group gap="xs">
               <Button
-                key={item.label}
                 size="compact-xs"
-                variant="light"
-                disabled={busy}
-                onClick={() => submit(item.prompt)}
+                className="practice-danger"
+                color="red"
+                onClick={() => {
+                  setConfirmClear(false);
+                  send({ type: 'clearCoach', id: problemId });
+                }}
               >
-                {item.label}
+                Clear
               </Button>
-            ))}
-          </Group>
-        </Stack>
-      </Paper>
+              <Button
+                ref={keepButtonRef}
+                size="compact-xs"
+                variant="subtle"
+                onClick={() => {
+                  setConfirmClear(false);
+                  clearButtonRef.current?.focus();
+                }}
+              >
+                Keep
+              </Button>
+            </Group>
+          </Alert>
+        )}
+      </Stack>
 
       {coach.error !== '' && (
         <Alert color="red" title="Coach error" style={{ whiteSpace: 'pre-wrap' }}>
@@ -269,92 +318,129 @@ export function CoachView({
         </Alert>
       )}
 
-      {archived.length > 0 && (
-        <details>
-          <summary>Earlier coaching messages (not sent to Coach)</summary>
-          {archived.map((turn, index) => (
-            <Text key={index} size="sm" style={{ whiteSpace: 'pre-wrap' }}>
-              <strong>{turn.role === 'assistant' ? 'Coach' : 'You'}: </strong>{turn.text}
-            </Text>
-          ))}
-        </details>
-      )}
-      {coachMessages.length > 0 && (
-        <Stack gap="xs" aria-label="Coach conversation">
-          {coachMessages.map((turn, index) => (
-            <Paper
-              key={`${index}:${turn.role}`}
-              ref={index === coachMessages.length - 1 && turn.role === 'assistant' ? replyRef : undefined}
-              withBorder
-              p="sm"
+      <div className={hasReply ? 'coach-split' : undefined}>
+        <Stack gap="sm">
+          {coachMessages.length > 0 && (
+            <AnnotatedReply
+              ref={reply}
+              threads={threads}
+              content={coachMessages.map((turn) => turn.html).join('')}
+              inline={!wide}
+              disabled={busy}
+              note={(item) => !hidden.includes(item.key) && thread(item, false)}
+              onExplain={(passage) => ask(compose(passage, EXPLAIN), passage)}
+              onShowAnswer={showAnswer}
+              onAnchored={setAnchored}
             >
-              <Stack gap={4}>
-                <Text size="xs" fw={700} c={turn.role === 'assistant' ? 'var(--practice-action)' : 'dimmed'}>
-                  {turn.role === 'assistant' ? 'Coach' : 'You'}
+              <Stack gap="xs" aria-label="Coach conversation">
+                {coachMessages.map((turn, index) => (index > 0 || !title) && (
+                  <Paper
+                    key={`${index}:${turn.role}`}
+                    ref={index === coachMessages.length - 1 && turn.role === 'assistant' ? replyRef : undefined}
+                    withBorder
+                    p="sm"
+                  >
+                    <Stack gap={4}>
+                      {(index > 1 || !title) && (
+                        <Text size="xs" fw={700} c={turn.role === 'assistant' ? 'var(--practice-action)' : 'dimmed'}>
+                          {turn.role === 'assistant' ? 'Coach' : 'You'}
+                        </Text>
+                      )}
+                      {turn.role === 'assistant' && turn.html !== '' ? (
+                        <DiagramHtml className="statement" html={turn.html} />
+                      ) : (
+                        <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+                          {shortcutName(turn.text) || turn.text}
+                        </Text>
+                      )}
+                    </Stack>
+                  </Paper>
+                ))}
+              </Stack>
+            </AnnotatedReply>
+          )}
+          {earlier.length > 0 && (
+            <details>
+              <summary>Earlier coaching messages (not sent to Coach)</summary>
+              {earlier.map((turn, index) => (
+                <Text key={index} size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+                  <strong>{turn.role === 'assistant' ? 'Coach' : 'You'}: </strong>{turn.text}
                 </Text>
-                {turn.role === 'assistant' && turn.html !== '' ? (
-                  <DiagramHtml className="statement" html={turn.html} />
+              ))}
+            </details>
+          )}
+        </Stack>
+
+        <div className={hasReply ? 'coach-side' : undefined}>
+          <Stack gap="xs" className={hasReply ? 'coach-ask' : undefined}>
+            {hasReply && wide && <SectionLabel>Ask about this reply</SectionLabel>}
+            {showGap && (
+              <Stack gap={4} className="review-focus">
+                <Text fw={600}>Latest review: {gap.dimension}</Text>
+                {draft.startsWith(suggestedQuestion) ? (
+                  <Text size="xs" c="dimmed">Edit the question below or send it as written. Coach won’t grade it.</Text>
                 ) : (
-                  <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
-                    {turn.text}
-                  </Text>
+                  <Text className="review-copy" dir="auto">{gap.text}</Text>
+                )}
+                {!draft && (
+                  <Button size="xs" variant="light" w="fit-content" onClick={draftQuestion}>
+                    Draft a question
+                  </Button>
                 )}
               </Stack>
-            </Paper>
-          ))}
-        </Stack>
-      )}
-
-      <Stack gap="xs">
-        {gap && (
-          <Stack gap={4} className="review-focus">
-            <Text fw={600}>Latest review: {gap.dimension}</Text>
-            {draft.startsWith(suggestedQuestion) ? (
-              <Text size="xs" c="dimmed">Edit the question below or send it as written. Coach won’t grade it.</Text>
-            ) : (
-              <Text className="review-copy" dir="auto">{gap.text}</Text>
             )}
-            {!draft && (
-              <Button size="xs" variant="light" w="fit-content" onClick={draftQuestion}>
-                Draft a question
-              </Button>
+            {about && (
+              <Group gap="xs" wrap="nowrap" justify="space-between">
+                <Text className="question-quote" dir="auto">{about.startsWith('Diagram:') ? 'Diagram' : about}</Text>
+                <Button size="compact-xs" variant="subtle" onClick={() => setAbout('')}>Remove</Button>
+              </Group>
             )}
+            <div className="coach-composer">
+              <Textarea
+                ref={composer}
+                className="coach-question"
+                aria-label="Ask the system design coach"
+                size="xs"
+                rows={draft.length > 120 ? 7 : hasReply ? (wide ? 2 : 1) : 3}
+                maxLength={hasReply ? 2000 : 4000}
+                placeholder={hasReply
+                  ? about ? 'What else do you want to know?' : wide ? 'Type a question, or choose Explain beside any line' : 'Ask, or point at a line and choose ?'
+                  : "Ask about a technique, pattern, scaling bottleneck, or tradeoff (e.g. 'Why use CDC/outbox here instead of dual writes?')…"}
+                description={hasReply ? undefined : '⌘/Ctrl+Enter to send'}
+                title="⌘/Ctrl+Enter to send"
+                value={draft}
+                disabled={busy && !hasReply}
+                onChange={(event) => setDraft(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    submit();
+                  }
+                }}
+              />
+              <Group gap="xs">
+                {coach.running ? (
+                  <>
+                    <Loader size="xs" />
+                    <Text size="sm">Coach is thinking…</Text>
+                    <Button size="xs" variant="default" onClick={() => send({ type: 'cancelCoach' })}>
+                      Cancel
+                    </Button>
+                  </>
+                ) : (
+                  <Button size="xs" disabled={busy || draft.trim() === ''} onClick={() => submit()}>
+                    {hasReply ? 'Ask' : 'Ask Coach'}
+                  </Button>
+                )}
+              </Group>
+            </div>
           </Stack>
-        )}
-        <Textarea
-          ref={composer}
-          className="coach-question"
-          aria-label="Ask the system design coach"
-          size="xs"
-          rows={draft.length > 120 ? 7 : 3}
-          maxLength={4000}
-          placeholder="Ask about a technique, pattern, scaling bottleneck, or tradeoff (e.g. 'Why use CDC/outbox here instead of dual writes?')…"
-          description="⌘/Ctrl+Enter to send"
-          value={draft}
-          disabled={busy}
-          onChange={(event) => setDraft(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-              event.preventDefault();
-              submit();
-            }
-          }}
-        />
-        <Group gap="xs">
-          {coach.running ? (
-            <>
-              <Loader size="xs" />
-              <Text size="sm">Coach is thinking…</Text>
-              <Button size="xs" variant="default" onClick={() => send({ type: 'cancelCoach' })}>
-                Cancel
-              </Button>
-            </>
-          ) : (
-            <Button size="xs" disabled={busy || draft.trim() === ''} onClick={() => submit()}>
-              Ask Coach
-            </Button>
+          {hasReply && loose.length > 0 && (
+            <div className="coach-threads" aria-label="Questions about this reply">
+              {loose.map((item) => thread(item, true))}
+            </div>
           )}
-        </Group>
+        </div>
         <VisuallyHidden
           component="div"
           role="status"
@@ -364,7 +450,7 @@ export function CoachView({
         >
           {liveStatus}
         </VisuallyHidden>
-      </Stack>
+      </div>
     </Stack>
   );
 }

@@ -131,6 +131,14 @@ Java serializes `PageState.View` with `PageState.toJson` and calls
 which `PageEvent.parse` validates. A VFS listener on the attempts root and a
 `DesignProgress` listener re-render so open projects stay synchronized.
 
+Questions about a Coach reply stay on the Coach tab. `coachQuestions.ts` finds the
+explainable lines of a rendered reply, quotes the chosen one above the question and
+groups later questions by that quote; stored questions need no other anchor.
+`AnnotatedReply` marks asked lines and, below 60rem, portals each answer into a slot
+after its line. A question whose line is no longer shown is listed separately.
+`SideQuestions` holds the running, failed or stopped question, so it survives a page
+replacement until it is answered, replaced or dismissed.
+
 The plugin injects `window.designSend` after each page load and then fires a
 `designbridge` window event. The diagram editor page posts `ready` once that bridge
 exists, receives `designLoad(scene, dark)`, and
@@ -210,6 +218,15 @@ data flow, Coach is prompted to trace the affected path in a top-down flowchart,
 including unchanged steps and any return path or fan-out. In a critique this
 serves as the fixed diagram, preserving the critique guide's section order.
 Clarify remains limited to requirements and constraints and gets neither guide.
+
+`CoachPrompt.Mode.QUESTION` answers questions about a reply. It asks for a short, plain
+explanation of the quoted line, one idea at a time with a worked example, and gets
+the diagram guide but not the critique guide. Its prompt includes the active Coach
+conversation, clarifications, review and earlier questions. These are stored under a
+separate `questions:` history key with the same 20-message limit, so they never evict
+Coach messages, and are never sent with Coach or Clarify requests. New and cleared
+chats archive or delete them together. `CoachRequests` runs all three modes one at a
+time and keeps question errors apart from Coach errors.
 
 ## Privacy and security boundary
 

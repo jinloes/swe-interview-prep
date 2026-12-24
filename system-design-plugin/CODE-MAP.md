@@ -10,8 +10,8 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 | `workspace` | `DesignWorkspace` (attempts, symlink-safe `delete` via `plugin-common`'s `OwnedDirectory`, `ownerOfDiagram`, `isAttemptsPath`, immutable `ReviewInput` capture with legacy-byte fingerprint and staleness, feedback history) |
 | `state` | `DesignProgress` (persistent selections, custom attempt labels, creation timestamps, hints, target level, monotonic best verdicts, strongest-verdict per-problem dimension scores paired with `scoresVerdict`, change subscriptions, interviewer settings) |
 | `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `CoachPrompt` (Hello Interview–style technique/tradeoff coaching prompt with fenced learner context), `ReviewBrief` (review agenda for Coach: low scores and top fixes, then numbered points by severity), `InterviewFeedback` (schema, parsing, raw review recovery on read, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
-| `web` | `WebAssets` (private origin and URL mapping), `PageEvent` (tool-window events and sequenced editor messages), `PageState` (tool-window JSON, tracks, guides, dimension readiness summary, and review history), `ToolWindowView` (builds `PageState.View` and `DimensionSummary`), `DesignSession` (testable off-EDT attempt, timestamp, backfill, follow-up lookup, and captured-input review-recording coordinator), `DiagramSaveGuard` (raw-byte load/last-successful-save baseline), `MarkdownHtml` |
-| `ui` | `DesignToolWindowFactory`, `DesignController` (thin EDT/VFS/JCEF adapter over `DesignSession`), `BrowserPage` and `WebAssetHandler` (JCEF page and request filter), `DiagramEditorProvider` and `DiagramEditor`, `InterviewerSettingsDialog`, `IdeTheme` |
+| `web` | `WebAssets` (private origin and URL mapping), `PageEvent` (tool-window events and sequenced editor messages), `PageState` (tool-window JSON, tracks, guides, dimension readiness summary, and review history), `ToolWindowView` (builds `PageState.View` and `DimensionSummary`), `SideQuestions` (separate history and status for questions about a Coach reply), `DesignSession` (testable off-EDT attempt, timestamp, backfill, follow-up lookup, and captured-input review-recording coordinator), `DiagramSaveGuard` (raw-byte load/last-successful-save baseline), `MarkdownHtml` |
+| `ui` | `DesignToolWindowFactory`, `DesignController` (thin EDT/VFS/JCEF adapter over `DesignSession`), `CoachRequests` (background Coach, clarify and side-question requests), `BrowserPage` and `WebAssetHandler` (JCEF page and request filter), `DiagramEditorProvider` and `DiagramEditor`, `InterviewerSettingsDialog`, `IdeTheme` |
 
 `ui/BrowserPage` hosts replaceable `BrowserSurface` instances. Both pages use
 `web/src/displayRecovery.ts` to detect stale dimensions and gate wake recovery.
@@ -20,7 +20,8 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 at the selected level. `App.tsx` matches weak dimensions to guide-linked problems;
 `FeedbackView.tsx` displays severity, next steps, comparisons and one probe at
 a time. `CoachView.tsx` offers reference designs after a parsed review.
-Coach shortcuts start a fresh chat via `askFreshCoach`; typed questions use `askCoach`.
+Coach shortcuts start a fresh chat via `askFreshCoach`; a typed question uses
+`askCoach` before the first reply and `askQuestion` after it.
 
 Resources: `src/main/resources/problems/index.txt`, `problems/<id>.json`,
 `tracks/index.txt`, `tracks/<id>.json`, `recency/<trackId>.json`,
@@ -56,10 +57,11 @@ to Staff. `practiceLevels.ts` also holds the pre-review checklists.
   history and a read-only archive). `DesignSession` selects the matching structured
   review and active messages. `reviewGap.ts` selects the highlighted review gap and
   builds the bounded editable question shared by Feedback and Coach.
-  `CoachView.quickPrompts` supplies the tradeoff and critique
+  `coachTopics.quickPrompts` supplies the tradeoff and critique
   questions; `ReviewBrief` turns the latest review into top fixes and numbered points, and
   `CoachPrompt.build` sets the teaching style, critique layout and diagram rules for
-  shortcuts and freeform questions. `DiagramHtml.tsx` draws Mermaid blocks in Coach replies. `DesignSession` renders assistant
+  shortcuts and freeform questions. `DiagramHtml.tsx` draws Mermaid blocks in Coach replies. `coachQuestions.ts` (passages and threads),
+  `AnnotatedReply.tsx` (choosing lines) and `QuestionThread.tsx` (answers) handle questions about a reply. `DesignSession` renders assistant
   turns with `MarkdownHtml`; `src/page.css` styles tables and blockquotes
   in both Coach and Clarify. `src/practice.css` is loaded only by the tool
   window and controls responsive layout, typography, focus and the phase ruler.
@@ -73,7 +75,7 @@ to Staff. `practiceLevels.ts` also holds the pre-review checklists.
 
 The Gradle `webUi` task runs `npm run build` with Gradle-managed Node into
 `build/web/`, which `processResources` copies to `/web` in the jar, and
-`webTest` runs the Vitest frontend unit suite (`App.test.tsx`, `CoachView.test.tsx`, `DiagramHtml.test.tsx`,
+`webTest` runs the Vitest frontend unit suite (`App.test.tsx`, `CoachView.test.tsx`, `DiagramHtml.test.tsx`, `CoachQuestions.test.tsx`,
 `InterviewTimer.test.tsx`, `ReadinessPanel.test.tsx`, `saveTracker.test.ts`,
 `editor/main.test.tsx`). Any new file type the build emits must have its
 extension added to `WebAssets`, and file names must match its safe-path pattern.

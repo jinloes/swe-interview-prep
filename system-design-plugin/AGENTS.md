@@ -64,6 +64,9 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
   Expanding suggestions must not send a request or replace a typed question.
 - Keep **Discuss in Coach** draft-only. Never send automatically, replace
   a learner draft, or use a stale, historical or different-level review.
+- Keep questions about a reply on the same tab as that reply, never in another window.
+  Only **Explain**, **Ask**, **Explain more simply** and **Try again** send. Keep these
+  questions in their own history so they never move, evict or join the Coach conversation.
 - Only `MarkdownHtml` output, and SVG that `DiagramHtml` gets from Mermaid, may be
   inserted as HTML. Keep Mermaid in `strict` mode, strip its link targets, and show
   the source when a diagram fails. Keep Coach and Clarify

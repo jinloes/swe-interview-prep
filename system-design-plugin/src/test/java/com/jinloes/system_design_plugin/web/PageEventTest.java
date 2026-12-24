@@ -143,6 +143,10 @@ class PageEventTest {
                 .isEqualTo(new PageEvent(PageEvent.Type.CLEAR_COACH, "url-shortener", ""));
         assertThat(PageEvent.parse("{\"type\":\"cancelCoach\"}"))
                 .isEqualTo(new PageEvent(PageEvent.Type.CANCEL_COACH, "", ""));
+        assertThat(PageEvent.parse("{\"type\":\"askQuestion\",\"id\":\"url-shortener\",\"message\":\"Why?\"}"))
+                .isEqualTo(new PageEvent(PageEvent.Type.ASK_QUESTION, "url-shortener", "Why?"));
+        assertThat(PageEvent.parse("{\"type\":\"dismissQuestion\"}").type())
+                .isEqualTo(PageEvent.Type.DISMISS_QUESTION);
 
         assertThatThrownBy(() -> PageEvent.parse("{\"type\":\"askCoach\",\"id\":\"url-shortener\",\"message\":\"   \"}"))
                 .isInstanceOf(IllegalArgumentException.class)

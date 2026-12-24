@@ -33,6 +33,7 @@ public final class DesignSession {
     private final DesignWorkspace workspace;
     private final DesignProgress progress;
     private final LevelReadiness readiness = new LevelReadiness();
+    private final SideQuestions questions;
     private volatile String selectedProblem = "";
     private volatile String error = "";
     private volatile String coachError = "";
@@ -40,6 +41,11 @@ public final class DesignSession {
     public DesignSession(DesignWorkspace workspace, DesignProgress progress) {
         this.workspace = Objects.requireNonNull(workspace, "workspace");
         this.progress = Objects.requireNonNull(progress, "progress");
+        this.questions = new SideQuestions(progress);
+    }
+
+    public SideQuestions questions() {
+        return questions;
     }
 
     public record PreparedCoach(Problem problem, String targetLevel, String question, String prompt) {
@@ -210,18 +216,21 @@ public final class DesignSession {
                 DesignWorkspace.ReviewInput input = workspace.reviewInput(attempt);
                 notes = input.notes();
                 diagramSummary = DiagramSummary.summarize(input.diagram());
-                if (mode == CoachPrompt.Mode.COACH) {
+                if (mode != CoachPrompt.Mode.CLARIFY) {
                     feedbackSummary = latestFeedbackSummary(attempt, normalizedLevel, input.fingerprint());
                 }
             } catch (IOException | IllegalArgumentException ignored) {
                 // Missing or deleted attempt falls back to problem-only coaching context.
             }
         }
-        List<CoachPrompt.Turn> history = conversation(problem.id(), attemptId).stream()
+        List<CoachPrompt.Turn> history = new java.util.ArrayList<>(conversation(problem.id(), attemptId).stream()
                 .filter(turn -> !turn.archived)
-                .filter(turn -> mode == CoachPrompt.Mode.COACH || "clarify".equals(turn.mode))
+                .filter(turn -> mode != CoachPrompt.Mode.CLARIFY || "clarify".equals(turn.mode))
                 .map(turn -> new CoachPrompt.Turn(turn.role, turn.text))
-                .toList();
+                .toList());
+        if (mode == CoachPrompt.Mode.QUESTION) {
+            history.addAll(questions.history(problem.id(), attemptId));
+        }
         String prompt = CoachPrompt.build(
                 problem, normalizedLevel, mode, notes, diagramSummary, feedbackSummary, history, question);
         return new PreparedCoach(problem, normalizedLevel, question, prompt);
@@ -242,7 +251,7 @@ public final class DesignSession {
         progress.appendCoachTurn(key, "assistant", reply, tag);
     }
 
-    private static String coachKey(String problemId, String attemptId) {
+    static String coachKey(String problemId, String attemptId) {
         return Objects.requireNonNullElse(attemptId, "").isEmpty() ? problemId : "attempt:" + attemptId;
     }
 
@@ -258,11 +267,13 @@ public final class DesignSession {
     public void newCoach(String problemId) {
         coachError = "";
         progress.resetCoach(coachKey(problemId, progress.selectedAttempt(problemId)), false);
+        questions.reset(problemId, false);
     }
 
     public void clearCoach(String problemId) {
         coachError = "";
         progress.resetCoach(coachKey(problemId, progress.selectedAttempt(problemId)), true);
+        questions.reset(problemId, true);
     }
 
     public PageState.View view(boolean running, ZoneId zone) {
@@ -304,14 +315,10 @@ public final class DesignSession {
         if (base.selected() == null) {
             return base;
         }
-        List<PageState.CoachTurn> messages = conversation(base.selected().id(), base.selectedAttempt()).stream()
-                .map(turn -> new PageState.CoachTurn(
-                        turn.role,
-                        turn.text,
-                        "assistant".equals(turn.role) ? MarkdownHtml.toHtml(turn.text) : "",
-                        turn.mode, turn.archived))
-                .toList();
-        return base.withCoach(new PageState.Coach(coachRunning, messages, currentCoachError),
+        List<PageState.CoachTurn> messages =
+                PageState.CoachTurn.from(conversation(base.selected().id(), base.selectedAttempt()));
+        return base.withCoach(new PageState.Coach(coachRunning, messages, currentCoachError,
+                        questions.view(base.selected().id(), base.selectedAttempt())),
                 snapshot.latestByAttempt());
     }
 
