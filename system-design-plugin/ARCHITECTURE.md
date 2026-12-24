@@ -203,9 +203,13 @@ Discussion drafts quote the current gap locally and only use the existing
 For design decisions it asks for a worked example before and after the change,
 failure behavior, the cost of the recommendation, and when to prefer an
 alternative. It explains in everyday words first and defines technical terms on first
-use. Its critique guide fixes the section order, and its diagram guide limits Mermaid to
-small sequence, flow and state diagrams. Clarify mode remains limited to requirements
-and constraints and gets neither guide.
+use. Its diagram guide asks for small Mermaid diagrams with runtime groups or
+owner labels, a caption explaining ownership, and explicit assumptions when
+placement is unclear. On request or when a recommendation changes placement or
+data flow, Coach is prompted to trace the affected path in a top-down flowchart,
+including unchanged steps and any return path or fan-out. In a critique this
+serves as the fixed diagram, preserving the critique guide's section order.
+Clarify remains limited to requirements and constraints and gets neither guide.
 
 ## Privacy and security boundary
 

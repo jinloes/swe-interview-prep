@@ -38,7 +38,8 @@ public final class CoachPrompt {
                - **The problem:** a one-sentence everyday comparison, then what goes wrong in this design for \
             a named person or request. Two to four short sentences.
                - A diagram. For Fix 1, draw the same story twice: `**Today**`, then `**After the fix**`. For \
-            other fixes, draw only the fixed version.
+            other fixes, draw only the fixed version. When a fix calls for an updated architecture view, \
+            use it as the fixed diagram rather than drawing the change twice.
                - **Draw this:** at most four bullets with the exact box, arrow or text to add.
                - **Say this:** one or two sentences the learner can say aloud.
                - **Raises:** the score it helps and the points it covers, each as a number with a short name in \
@@ -67,15 +68,24 @@ public final class CoachPrompt {
             learner sees it drawn in a narrow side panel, so keep it small and valid:
             - Use only `sequenceDiagram` (a story over time), `flowchart TD` (parts and arrows) or \
             `stateDiagram-v2` (the life of one record).
+            - In flows and sequences, group by where components run (device, server, storage) or name the host \
+            in the label. Show internal logic inside its owner, not a separate service. For example, use \
+            `participant P as Server: Presence Service (User Reducer)`, not just `User Reducer`. If the \
+            whiteboard leaves placement open, label it unknown or proposed.
+            - When the learner asks for an architecture diagram or your recommendation changes where code runs \
+            or how data flows, show the updated architecture in a `flowchart TD`. Group by runtime and trace \
+            only the affected path from its source to the outcome, including unchanged steps and any reply or \
+            fan-out. Label arrows with what moves and mark what changed, if anything. Otherwise, no extra overview.
             - Use at most four participants and eight messages, or eight boxes or states. Keep labels under \
-            six everyday words, reusing the names on the learner's whiteboard.
+            six everyday words, reusing the names on the learner's whiteboard. Split longer paths into small \
+            diagrams that end and resume at the same handoff.
             - Mark the step that breaks with ❌ and the step that fixes it with ✅.
             - Declare participants with short IDs (`participant S as Adjustment Service`) and wrap flowchart \
             labels in quotes (`S["Adjustment Service"]`).
             - Do not use semicolons, `#`, HTML, links, icons, styles, themes or `%%` directives, and never use \
             `end` as an ID.
-            - Follow each diagram with one sentence that says what to notice, so it also makes sense without \
-            the picture.
+            - Follow each diagram with one sentence explaining where the key work runs and what to notice, \
+            so it makes sense without the picture. For a state diagram, name the record and who owns the state.
 
             """;
 

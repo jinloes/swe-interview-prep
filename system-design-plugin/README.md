@@ -123,6 +123,11 @@ the web pages.
    After a parsed review, use **Coach → Compare two reference designs** to
    request two alternatives and their tradeoffs. These are generated on demand,
    not official solutions. Coach scrolls to the beginning of each new reply.
+   Coach is prompted to show where code runs, so you can tell, for example,
+   that a reducer runs inside a server's Presence Service rather than on a phone.
+   Ask for an updated architecture diagram to trace the affected flow end to end.
+   Coach is also asked to show that view when a recommendation changes where work
+   happens or how data moves. The diagram stays in the reply, not on your whiteboard.
    Coach and Clarify replies support Markdown tables and blockquotes alongside
    lists, emphasis, and code blocks. Coach draws Mermaid diagrams offline in your
    IDE colors. Open **Diagram source** under one to see its text; if a diagram is

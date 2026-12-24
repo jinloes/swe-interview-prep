@@ -45,13 +45,39 @@ class CoachPromptTest {
     }
 
     @Test
+    void distinguishesInternalLogicFromSeparateServicesInCoachDiagrams() {
+        String prompt = CoachPrompt.build(PROBLEM, "Senior", "", "Laptop -> User Reducer <- Phone", "",
+                List.of(), "Does the user reducer run on the device?");
+
+        assertThat(prompt.substring(0, prompt.indexOf("## Problem:")))
+                .contains("group by where components run", "name the host in the label",
+                        "not a separate service", "unknown or proposed", "who owns the state",
+                        "answer simple questions briefly");
+    }
+
+    @Test
+    void asksForTheRevisedPathOnRequestOrWhenPlacementOrFlowChanges() {
+        String question = "Show the updated architecture";
+        String prompt = CoachPrompt.build(PROBLEM, "Senior", "", "Browser -> Redirect API -> DB", "",
+                List.of(), question);
+
+        assertThat(prompt.substring(0, prompt.indexOf("## Problem:")))
+                .contains("asks for an architecture diagram", "changes where code runs or how data flows",
+                        "`flowchart TD`", "unchanged steps", "reply or fan-out", "mark what changed",
+                        "same handoff", "no extra overview");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
+                .contains(question)
+                .doesNotContain("## Diagrams", "flowchart TD", "group by where components run");
+    }
+
+    @Test
     void critiquesTeachTheTopFixesInPlainWordsWithDiagramsThenCoverEveryOtherPoint() {
         String question = "Critique my design";
         assertThat(CoachPrompt.build(PROBLEM, "Senior", "", "", "Point 1 [Important] Scope (2/4): Limits", List.of(),
                 question))
                 .contains("Explain like the learner is five", "Never mention a point by its number alone",
                         "every Blocker, Important and Below target point that no fix covers",
-                        "never invent scores or findings", "tagged `mermaid`",
+                        "never invent scores or findings", "tagged `mermaid`", "use it as the fixed diagram",
                         "Point 1 [Important] Scope (2/4): Limits")
                 .containsSubsequence("`## Why this is a <verdict>`", "one section per top fix",
                         "`**Today**`, then `**After the fix**`", "`## Everything else the interviewer flagged`",
