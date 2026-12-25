@@ -9,7 +9,7 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 | `catalog` | `DesignCatalog` (problem order from `problems/index.txt`, `LEVELS`, rubric `DIMENSIONS`, `VERDICTS`, `HINT_COUNT`, manifest validation, notes template), `TrackCatalog` (domain/company tracks and problem-to-track index), `TrackRecency` (optional per-track Green/Yellow/Red recency ratings from `~/.system-design-plugin/recency/<id>.json` or bundled `/recency/<id>.json`), `GuideCatalog` (concept and delivery guides) |
 | `workspace` | `DesignWorkspace` (attempts, symlink-safe `delete` via `plugin-common`'s `OwnedDirectory`, `ownerOfDiagram`, `isAttemptsPath`, immutable `ReviewInput` capture with legacy-byte fingerprint and staleness, feedback history) |
 | `state` | `DesignProgress` (persistent selections, custom attempt labels, creation timestamps, hints, target level, monotonic best verdicts, strongest-verdict per-problem dimension scores paired with `scoresVerdict`, change subscriptions, interviewer settings) |
-| `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `CoachPrompt` (Hello Interview–style technique/tradeoff coaching prompt with fenced learner context), `ReviewBrief` (review agenda for Coach: low scores and top fixes, then numbered points by severity), `InterviewFeedback` (schema, parsing, raw review recovery on read, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
+| `interview` | `DiagramLabels` (spatial `T`-tool label attachment and arrow redirection), `DiagramSummary`, `InterviewPrompt` (level calibration and follow-up probe fencing), `CoachPrompt` (Hello Interview–style technique/tradeoff coaching prompt with fenced learner context), `CoachGuides` (its fixed finish-the-work, critique, simplicity, estimates, alternatives, diagram and side-question rules), `CritiqueCheck` (second request that corrects a critique, keeping the draft on failure), `ReviewBrief` (review agenda for Coach: low scores and top fixes, then numbered points by severity), `InterviewFeedback` (schema, parsing, raw review recovery on read, stored round/level/follow-up metadata), `CopilotInterviewer` (CLI process; uses `plugin-common`'s `CopilotModels`) |
 | `web` | `WebAssets` (private origin and URL mapping), `PageEvent` (tool-window events and sequenced editor messages), `PageState` (tool-window JSON, tracks, guides, dimension readiness summary, and review history), `ToolWindowView` (builds `PageState.View` and `DimensionSummary`), `SideQuestions` (separate history and status for questions about a Coach reply), `DesignSession` (testable off-EDT attempt, timestamp, backfill, follow-up lookup, and captured-input review-recording coordinator), `DiagramSaveGuard` (raw-byte load/last-successful-save baseline), `MarkdownHtml` |
 | `ui` | `DesignToolWindowFactory`, `DesignController` (thin EDT/VFS/JCEF adapter over `DesignSession`), `CoachRequests` (background Coach, clarify and side-question requests), `BrowserPage` and `WebAssetHandler` (JCEF page and request filter), `DiagramEditorProvider` and `DiagramEditor`, `InterviewerSettingsDialog`, `IdeTheme` |
 
@@ -57,9 +57,9 @@ to Staff. `practiceLevels.ts` also holds the pre-review checklists.
   history and a read-only archive). `DesignSession` selects the matching structured
   review and active messages. `reviewGap.ts` selects the highlighted review gap and
   builds the bounded editable question shared by Feedback and Coach.
-  `coachTopics.quickPrompts` supplies the tradeoff and critique
+  `coachTopics.quickPrompts` supplies the estimates, tradeoff and critique
   questions; `ReviewBrief` turns the latest review into top fixes and numbered points, and
-  `CoachPrompt.build` sets the teaching style, critique layout and diagram rules for
+  `CoachPrompt.build` with `CoachGuides` sets the teaching style, critique layout, simplicity, estimates, alternatives and diagram rules for
   shortcuts and freeform questions. `DiagramHtml.tsx` draws Mermaid blocks in Coach replies. `coachQuestions.ts` (passages and threads),
   `AnnotatedReply.tsx` (choosing lines) and `QuestionThread.tsx` (answers) handle questions about a reply. `DesignSession` renders assistant
   turns with `MarkdownHtml`; `src/page.css` styles tables and blockquotes
@@ -152,7 +152,7 @@ restating problem content.
      "title": "…",
      "difficulty": "Easy | Medium | Hard",
      "summary": "One sentence.",
-     "statement": "Markdown in the MarkdownHtml subset: requirements and scale.",
+     "statement": "What the interviewer says, then ## Requirements and ## Scale (MarkdownHtml subset).",
      "hints": ["…", "…", "…"],
      "expectations": ["at least five interviewer-only points"]
    }

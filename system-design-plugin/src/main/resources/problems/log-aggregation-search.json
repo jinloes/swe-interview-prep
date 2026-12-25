@@ -3,7 +3,7 @@
   "title": "Centralized Log Aggregation and Search",
   "difficulty": "Hard",
   "summary": "Search recent structured logs quickly and investigate older incidents affordably.",
-  "statement": "Design a multi-tenant log service where responders search by time, service, field and free text and follow new matches live.\n\n## Requirements\n- Support stable pagination while logs arrive out of order. Make partial results explicit.\n- Redact sensitive values, enforce tenant retention and support deletion across indexes and archives.\n\n## Scale\n- Receive 3 TB per hour with bursts of 4x. Keep seven days interactive and 90 days total. Show new events within 15 seconds and return the first page of a selective last-hour search within two seconds at p95.",
+  "statement": "During an outage, engineers need to search the logs from all of their services in one place. Design the system that makes that possible.\n\n## Requirements\n- Search by time, service, field and free text, and follow new matches live. Many customers share the service.\n- Support stable pagination while logs arrive out of order. Make partial results explicit.\n- Redact sensitive values, enforce tenant retention and support deletion across indexes and archives.\n\n## Scale\n- Receive 3 TB per hour with bursts of 4x. Keep seven days interactive and 90 days total. Show new events within 15 seconds and return the first page of a selective last-hour search within two seconds at p95.",
   "hints": [
     "Which queries can eliminate entire time ranges before scanning text?",
     "What happens when one service emits a new field name on every request?",

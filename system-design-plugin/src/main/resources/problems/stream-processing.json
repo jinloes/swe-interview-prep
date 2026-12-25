@@ -3,7 +3,7 @@
   "title": "Distributed Stream Processing Platform",
   "difficulty": "Hard",
   "summary": "Run stateful event-time jobs that recover and rescale without corrupting results.",
-  "statement": "Design a managed runtime for teams defining keyed windows and joins over replayable event feeds.\n\n## Requirements\n- Publish provisional counts and correct them as late events arrive. Support a rolling job upgrade and operator-initiated replay.\n- Explain the delivery contract for both a database sink and an external webhook.\n\n## Scale\n- Process 8 million events per second across 2,000 jobs with 12 TB of active state. One key can account for 20% of a job. Recover lost workers within two minutes; inputs can be idle for hours.",
+  "statement": "Teams want live results from their event streams, such as a running count for each customer, but don't want to run the machinery themselves. Design a platform that runs those jobs for them.\n\n## Requirements\n- Teams define windows and joins, grouped by key, over event feeds that can be replayed.\n- Publish provisional counts and correct them as late events arrive. Support a rolling job upgrade and operator-initiated replay.\n- Explain the delivery contract for both a database sink and an external webhook.\n\n## Scale\n- Process 8 million events per second across 2,000 jobs with 12 TB of active state. One key can account for 20% of a job. Recover lost workers within two minutes; inputs can be idle for hours.",
   "hints": [
     "When is an event-time window complete if one input stops?",
     "List what must agree between source progress, operator state and emitted results.",

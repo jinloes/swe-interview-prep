@@ -1,0 +1,22 @@
+{
+  "id": "regional-load-balancer",
+  "title": "Regional Load Balancer",
+  "difficulty": "Medium",
+  "summary": "Spread requests across changing service instances while servers slow down, deploy and fail.",
+  "statement": "Product teams in our cloud run their services on lots of servers that come and go. Design the load balancer they would put in front of those services.\n\n## Requirements\n- Offer this as a managed service within one cloud region.\n- Route each HTTPS request to a service by host and path, then choose one of that service's instances.\n- Stop sending new requests to a failed instance within five seconds. An instance that answers health checks but serves customers slowly should also receive less work.\n- Let teams add, remove and redeploy instances without failing requests in progress, which may run for up to 60 seconds. Some connections stay open for an hour.\n- Keep serving when the configuration service is unavailable or a whole zone is lost.\n\n## Scale\n- 1,500 services run 60,000 instances, with traffic and capacity spread evenly across three zones.\n- Peak traffic is 3 million requests per second over 20 million open connections, handled by 100 proxy servers.\n- Request costs vary widely: most finish in 10 ms, while some exports run for 30 seconds.\n- Add less than 2 ms at p99.",
+  "hints": [
+    "If every request goes to the next server in turn, what happens when one of them draws several 30-second exports?",
+    "Work out how many health checks per second reach the instances if every proxy checks every instance.",
+    "Compare choosing the less busy of two random instances with keeping one global view of load. Then decide what each proxy does when most of a service's instances look unhealthy at once."
+  ],
+  "expectations": [
+    "Separates spreading connections across proxies from choosing an instance per request, and says where TLS ends and why.",
+    "Compares round robin with a load-aware choice, such as the less busy of two random instances, using the mixed 10 ms and 30-second requests.",
+    "Sizes health checks for the five-second target. For example, 100 proxies each checking 60,000 instances every two seconds would send 3 million checks per second, matching peak traffic. Reduces this with subsets, shared checkers or an equivalent.",
+    "Combines health checks with observed errors and latency, and explains how the service behaves when most instances look unhealthy, telling a real outage from a faulty check.",
+    "Drains instances and proxies for at least the longest request, warms new instances gradually and closes idle hour-long connections safely.",
+    "Justifies either no proxy retries or a limited budget for requests that are safe to repeat, so a slow service is not overwhelmed.",
+    "Sizes proxies and services for losing a zone, when the remaining two carry 1.5 times their normal load, and explains how clients reach surviving proxies.",
+    "Makes routing decisions from local memory to stay under 2 ms, and keeps the last valid configuration when the configuration service is down."
+  ]
+}

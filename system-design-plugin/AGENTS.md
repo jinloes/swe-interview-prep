@@ -40,6 +40,17 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
 - Lead critiques with the interviewer's verdict reason, low scores and top fixes, in
   plain words with diagrams. Cover every other non-optional point, always by name:
   the learner cannot see `ReviewBrief` point numbers.
+- Never let Coach name a gap without filling it, or give a setting without its reason. Coach
+  must also test its own answer before giving it. Put rules shared by every scored area in `CoachGuides.FINISH`, not in one topic's guide.
+- Only critiques get the second `CritiqueCheck` request. Never lose a finished draft when
+  that check fails, and keep `isCritique` in `coachTopics.ts` matching the Java check.
+- Never leave a comparison as homework. Coach explains alternatives the learner may not
+  know, covers every one the review names, and commits to the better choice.
+- Never leave estimates as homework or state a sizing number without its math. Limit them
+  to the few that change a decision.
+- Keep Coach biased toward the simplest design that meets the stated requirements. It
+  recommends removals before additions, but never cuts a promise the problem or learner
+  states, or an ordinary part with a clear job at the stated scale.
 - Keep archived turns out of prompts. Match Coach reviews by attempt and level;
   never include Coach replies or review details in Clarify.
   Clarify scopes requirements without prescribing an architecture.
@@ -104,6 +115,13 @@ problem" in `CODE-MAP.md`.
 
 - Write original problems. Never copy or paraphrase statements, diagrams, or
   solutions from books, courses, interview sites, or company question lists.
+- Start each statement with what an interviewer would say aloud: one short paragraph
+  about the user and the goal, with no scale, detailed requirements or solution hints.
+  It is all a learner sees in ambiguous mode, so also put any fact they need below it.
+- Then add `## Requirements` and `## Scale` (or `## Scale and constraints`). State needs,
+  not mechanisms: "an older change must never replace a newer one", not "use a lock".
+  Titles must not name the solution either. Every expectation must follow from the
+  statement or from a question a strong candidate would ask.
 - Statements give functional requirements and concrete scale, and use only the
   `MarkdownHtml` subset (`## ` subheadings, paragraphs, `- ` bullets, inline
   code).

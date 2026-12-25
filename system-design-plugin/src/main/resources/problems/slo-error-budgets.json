@@ -3,7 +3,7 @@
   "title": "SLO and Error Budget Management Platform",
   "difficulty": "Medium",
   "summary": "Turn service outcomes into rolling reliability budgets and actionable release decisions.",
-  "statement": "Design a service where owners define availability and latency objectives and see how fast they are spending their error budget.\n\n## Requirements\n- Count eligible requests, display remaining budget and page on sustained rapid consumption.\n- Distinguish missing telemetry from no traffic. Explain historical decisions after an objective changes.\n\n## Scale\n- Evaluate 80,000 objectives every minute over a rolling 30 days. Events can arrive 15 minutes late. Include an example for 99.9% success across 10 million eligible requests.",
+  "statement": "Teams promise that their services will be reliable, but they can't see how close they are to breaking that promise. Design a service that shows them.\n\n## Requirements\n- Service owners define availability and latency objectives.\n- Count eligible requests, display remaining budget and page on sustained rapid consumption.\n- Distinguish missing telemetry from no traffic. Explain historical decisions after an objective changes.\n\n## Scale\n- Evaluate 80,000 objectives every minute over a rolling 30 days. Events can arrive 15 minutes late. A typical objective is 99.9% success across 10 million eligible requests.",
   "hints": [
     "What makes a request eligible, good or unknown?",
     "Compare adding regional counts with averaging regional success percentages.",
@@ -15,6 +15,6 @@
     "Aggregates numerators and denominators rather than averaging ratios.",
     "Handles stale inputs, zero denominators and late corrections explicitly.",
     "Bounds rolling computation with reusable time buckets and incremental expiry.",
-    "Defines alert deduplication, recovery and auditable release overrides."
+    "Defines alert deduplication, recovery and an audit trail for past decisions."
   ]
 }

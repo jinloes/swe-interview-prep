@@ -76,14 +76,82 @@ class CoachPromptTest {
         assertThat(CoachPrompt.build(PROBLEM, "Senior", "", "", "Point 1 [Important] Scope (2/4): Limits", List.of(),
                 question))
                 .contains("Explain like the learner is five", "Never mention a point by its number alone",
-                        "every Blocker, Important and Below target point that no fix covers",
+                        "every Blocker, Important and Below target point that no earlier section covers",
                         "never invent scores or findings", "tagged `mermaid`", "use it as the fixed diagram",
                         "Point 1 [Important] Scope (2/4): Limits")
-                .containsSubsequence("`## Why this is a <verdict>`", "one section per top fix",
+                .containsSubsequence("`## Why this is a <verdict>`", "`## Can this be simpler?`",
+                        "one section per top fix",
                         "`**Today**`, then `**After the fix**`", "`## Everything else the interviewer flagged`",
                         "`## Answer the follow-up question`", "`## Your redraw checklist`");
         assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
                 .doesNotContain("## Critique and level up", "mermaid");
+    }
+
+    @Test
+    void looksForASimplerDesignBeforeAddingPartsWithoutCuttingWhatARequirementNeeds() {
+        String question = "Is this too complicated?";
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", "", "", "", List.of(), question))
+                .contains("say so before suggesting anything to add", "never repair a part you just removed",
+                        "removals first", "## Keep it simple", "which requirement or number it serves",
+                        "Keep ordinary parts with a clear job", "not the promises themselves", "already simple, say so plainly",
+                        "choose the simpler one");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(), question))
+                .contains("simplest one that meets the requirements")
+                .doesNotContain("## Keep it simple");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
+                .doesNotContain("## Keep it simple", "simplest");
+    }
+
+    @Test
+    void fillsEveryGapItNamesAndExplainsEverySettingInEachScoredArea() {
+        String question = "How do I improve reliability?";
+        String coach = CoachPrompt.build(PROBLEM, "Senior", "", "", "", List.of(), question);
+        assertThat(coach)
+                .contains("Follow \"Finish the work\" below in every reply", "Never point out a gap without filling it",
+                        "Mention only the settings that decide something", "teach it in the closest fix",
+                        "every score below target has finished content");
+        assertThat(coach.substring(coach.indexOf("## Finish the work"), coach.indexOf("## Critique and level up")))
+                .contains("- Requirements:", "- API and data model:", "- Architecture:", "- Deep dives:",
+                        "- Reliability:", "- Communication:", "cut any you cannot back up",
+                        "Do not add a mechanism just to cover a rare case");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(), question))
+                .contains("uses a setting without a reason")
+                .doesNotContain("## Finish the work");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
+                .doesNotContain("## Finish the work", "a setting without a reason");
+    }
+
+    @Test
+    void worksOutTheEstimatesInsteadOfLeavingThemAsHomework() {
+        String question = "How much storage do I need?";
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", "", "", "", List.of(), question))
+                .contains("When a reply gives or needs estimates", "## Working out the numbers",
+                        "Check the learner's own estimates first", "`Question`, `Math` and `So what`",
+                        "which inputs the problem states and which you assume", "Recheck every sum and unit");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(), question))
+                .contains("show the sum one step at a time")
+                .doesNotContain("## Working out the numbers");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
+                .doesNotContain("## Working out the numbers", "show the sum");
+    }
+
+    @Test
+    void comparesAlternativesTheLearnerMayNotKnowAndCommitsToOne() {
+        String question = "Is there a better approach?";
+        String coach = CoachPrompt.build(PROBLEM, "Senior", "", "", "", List.of(), question);
+
+        assertThat(coach)
+                .contains("Do not wait for them to name the options", "never heard of the other options",
+                        "cover every one it names", "learner's current choice first", "to keep it")
+                .containsSubsequence("one section per top fix", "`## Your numbers`", "`## The choice to defend: <decision>`",
+                        "**Next they may ask about:**",
+                        "`## Everything else the interviewer flagged`", "## Weighing alternatives",
+                        "same request through a failure in each option", "`**Better choice:**`");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(), question))
+                .contains("Never answer only")
+                .doesNotContain("## Weighing alternatives");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
+                .doesNotContain("## Weighing alternatives", "Never answer only");
     }
 
     @Test

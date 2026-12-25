@@ -5,6 +5,7 @@ unique-id-generator
 webhook-delivery
 feature-flag-service
 rate-limiter
+regional-load-balancer
 notification-service
 web-crawler
 distributed-cache
@@ -19,11 +20,13 @@ audit-log-pipeline
 cross-product-tagging
 incident-alerting-escalation
 cicd-build-pipeline
+flaky-test-detection
 cloud-secrets-vault
 ai-evaluation-platform
 customer-support-agent
 ai-code-review-bot
 fleet-configuration-rollout
+device-software-updates
 meeting-room-scheduler
 enterprise-license-seats
 team-presence
@@ -62,3 +65,4 @@ llm-regression-detection
 agent-execution-replay
 ai-safety-evaluation
 agent-observability
+agent-improvement-loop

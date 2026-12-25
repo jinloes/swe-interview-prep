@@ -15,7 +15,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { AnnotatedReply, smooth, type ReplyHandle } from './AnnotatedReply';
 import { send } from './bridge';
 import { compose, EXPLAIN, threadsOf, type Thread } from './coachQuestions';
-import { comparePrompt, quickPrompts, shortcutName } from './coachTopics';
+import { comparePrompt, isCritique, quickPrompts, shortcutName } from './coachTopics';
 import { DiagramHtml } from './DiagramHtml';
 import { SectionLabel } from './ProblemView';
 import { QuestionThread } from './QuestionThread';
@@ -55,6 +55,7 @@ export function CoachView({
   const [focusDraft, setFocusDraft] = useState(false);
   const pendingDraft = useRef<{ text: string; history: CoachState['messages'] } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [critiquing, setCritiquing] = useState(false);
   const [liveStatus, setLiveStatus] = useState(() => (coach.running ? 'Coach is thinking…' : ''));
   const coachMessages = coach.messages.filter((turn) => turn.mode !== 'clarify' && !turn.archived);
   const archived = coach.messages.filter((turn) => turn.archived && turn.mode !== 'clarify');
@@ -190,6 +191,7 @@ export function CoachView({
     }
     setTopicsOpen(false);
     pendingDraft.current = shortcut ? null : { text: draft, history: coachMessages };
+    setCritiquing(isCritique(trimmed));
     send({ type: shortcut ? 'askFreshCoach' : 'askCoach', id: problemId, message: trimmed });
   };
 
@@ -422,7 +424,11 @@ export function CoachView({
                 {coach.running ? (
                   <>
                     <Loader size="xs" />
-                    <Text size="sm">Coach is thinking…</Text>
+                    <Text size="sm">
+                      {critiquing
+                        ? 'Coach is writing your critique, then double-checking it. This takes a few minutes.'
+                        : 'Coach is thinking…'}
+                    </Text>
                     <Button size="xs" variant="default" onClick={() => send({ type: 'cancelCoach' })}>
                       Cancel
                     </Button>

@@ -3,7 +3,7 @@
   "title": "Social News Feed",
   "difficulty": "Hard",
   "summary": "Show each user a ranked feed of recent posts from the accounts they follow.",
-  "statement": "Design the home feed of a social app where users follow other accounts and see their recent posts.\n\nFunctional requirements:\n- Users publish short posts that may include images.\n- The home feed shows posts from followed accounts, newest or ranked first, with infinite scroll.\n- New posts from followed accounts should appear within a few seconds.\n\nScale to assume:\n- 300 million daily active users, each opening the feed about 10 times a day.\n- On average a user follows 200 accounts; some accounts have tens of millions of followers.\n- 50 million new posts per day.",
+  "statement": "Design the home feed of a social app. I follow some accounts, and when I open the app I want to see what they've posted.\n\n## Requirements\n- Users publish short posts that may include images.\n- The home feed shows posts from followed accounts, either newest first or ranked, with infinite scroll.\n- New posts from followed accounts should appear within a few seconds.\n\n## Scale\n- 300 million daily active users, each opening the feed about 10 times a day.\n- On average a user follows 200 accounts; some accounts have tens of millions of followers.\n- 50 million new posts per day.",
   "hints": [
     "Compare building each feed when it is read with building it when a post is written. Which users break each approach?",
     "Think about what is stored in a precomputed feed entry and how large one user's feed list needs to be.",

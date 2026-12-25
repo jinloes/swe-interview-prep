@@ -1,0 +1,23 @@
+{
+  "id": "agent-improvement-loop",
+  "title": "Agent Improvement Loop",
+  "difficulty": "Hard",
+  "summary": "Turn production failures into tested agent changes without overfitting or overspending.",
+  "statement": "Our customers run AI agents in production, and the agents keep failing in the same ways. Design a service that helps them make those agents better.\n\n## Requirements\n- Find recurring failures, propose changes to prompts, tool descriptions or model choice, and show whether a change is worth releasing.\n- Group failed or poorly rated runs into problems a team can act on, and turn selected runs into reusable test cases.\n- Search for a better agent configuration across task success, cost and response time. Explain what changed and which customers might be worse off.\n- Tests must not send emails, issue refunds or change customer records.\n- A person approves each release. Assume a separate service already handles gradual release and rollback.\n- Some customers do not allow their data to be used for improvement, and can withdraw permission later.\n\n## Scale\n- 4,000 agents complete 40 million runs per day, averaging 20,000 tokens each. About 3% receive a negative signal, such as a complaint or an abandoned task.\n- Teams start 200 improvement searches per day. A typical search has 40 candidate configurations and 500 test cases.\n- All searches together, including grading, may use at most 2% of production's daily tokens. Assume a test run uses as many tokens as a production run. People can label 20,000 runs per day.",
+  "hints": [
+    "Compare the tokens needed to test every candidate on every case with the daily allowance.",
+    "A candidate scores best on the 500 cases used to choose it. What would convince you that it will also help tomorrow's customers?",
+    "Spend little on weak candidates, confirm the finalists on cases the search never saw, and then compare with a control on a small share of traffic."
+  ],
+  "expectations": [
+    "Calculates an average allowance of at most 4,000 test runs per search, less grading, against 20,000 for the full grid. Fits it by stopping weak candidates early, sampling cases or another justified method.",
+    "Keeps selection cases separate from held-out cases, limits repeated use of the held-out set and groups near-duplicate runs so they cannot appear in both.",
+    "Recognizes that negative signals are incomplete and biased, and labels a sample of apparently successful runs too.",
+    "Prioritizes failure groups by customer impact, since 1.2 million flagged runs per day far exceed the 20,000 that people can label.",
+    "Runs tests against recorded or simulated tools with no production credentials, and handles calls the test environment cannot answer realistically.",
+    "Reports success, cost and response time separately with uncertainty and by customer group, rather than hiding regressions in one combined score.",
+    "Versions the prompt, tools, model, test set and grader together so results can be reproduced, and defines what a live comparison must show before full release.",
+    "Checks consent and tenant boundaries before a run is analyzed, and finds and stops using withdrawn data in existing test sets.",
+    "Links each failure group to a specific proposed change, such as a clearer tool description, and tests whether that change fixed that group."
+  ]
+}

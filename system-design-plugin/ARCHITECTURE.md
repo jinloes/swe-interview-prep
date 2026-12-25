@@ -181,7 +181,9 @@ before feedback.
    flagging changed input by fingerprint. `ReviewBrief` leads with the verdict, scores
    below target and the interviewer's top fixes, then numbers every gap by severity and
    lowest score. Critiques are organized around those fixes and must cover every other
-   non-optional point in a table. Coach history is attempt-scoped;
+   non-optional point in a table. Between the two, Coach works out the estimates that
+   change the design and compares the central choice with
+   realistic alternatives. Coach history is attempt-scoped;
    legacy and pre-attempt messages remain problem-scoped. New chat and accepted
    Coach shortcuts (`askFreshCoach`, unlike typed `askCoach` follow-ups) mark
    previous Coach turns archived within the bounded history, excluding them
@@ -210,23 +212,37 @@ Discussion drafts quote the current gap locally and only use the existing
 `CoachPrompt` uses the current question to focus a follow-up on a prior point.
 For design decisions it asks for a worked example before and after the change,
 failure behavior, the cost of the recommendation, and when to prefer an
-alternative. It explains in everyday words first and defines technical terms on first
+alternative. `CoachGuides.FINISH` applies to every reply: fill each gap it names, give the reason
+for each setting, supply finished content for whichever scored area is weak,
+and test the answer against repeats, crashes and new traffic before replying.
+`CoachGuides.ALTERNATIVES` assumes the learner does not know the other
+options: Coach explains each one, compares them in a table and commits to one.
+`CoachGuides.SIMPLICITY` makes Coach look for parts to remove or merge before it adds
+any, keep stated promises and ordinary parts with a clear job, and say when a design is
+already simple. `CoachGuides.ESTIMATES` makes Coach check the learner's sums, show the math
+for the few numbers that drive a decision, and say what each one decides. It explains in everyday words first and defines technical terms on first
 use. Its diagram guide asks for small Mermaid diagrams with runtime groups or
 owner labels, a caption explaining ownership, and explicit assumptions when
 placement is unclear. On request or when a recommendation changes placement or
 data flow, Coach is prompted to trace the affected path in a top-down flowchart,
 including unchanged steps and any return path or fan-out. In a critique this
 serves as the fixed diagram, preserving the critique guide's section order.
-Clarify remains limited to requirements and constraints and gets neither guide.
+Clarify remains limited to requirements and constraints and gets none of these guides.
 
 `CoachPrompt.Mode.QUESTION` answers questions about a reply. It asks for a short, plain
 explanation of the quoted line, one idea at a time with a worked example, and gets
-the diagram guide but not the critique guide. Its prompt includes the active Coach
+the diagram guide but not the finish, critique, simplicity, estimates or alternatives guides. Its prompt includes the active Coach
 conversation, clarifications, review and earlier questions. These are stored under a
 separate `questions:` history key with the same 20-message limit, so they never evict
 Coach messages, and are never sent with Coach or Clarify requests. New and cleared
 chats archive or delete them together. `CoachRequests` runs all three modes one at a
 time and keeps question errors apart from Coach errors.
+
+`CritiqueCheck` sends a critique through a second, equally restricted CLI request that
+corrects sums, contradictions and unexplained settings. Long replies pick up such errors
+even when the prompt warns against them. The draft is kept, with a note, if the check
+fails or changes the number of sections or code blocks. Cancelling either request saves
+nothing. Each request has its own timeout. Other Coach replies are sent once.
 
 ## Privacy and security boundary
 

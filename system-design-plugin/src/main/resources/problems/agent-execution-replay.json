@@ -3,7 +3,7 @@
   "title": "AI Agent Execution Replay and Debugging",
   "difficulty": "Hard",
   "summary": "Inspect a failed run and compare a modified agent without repeating customer actions.",
-  "statement": "Design a debugger that lets authorized engineers step through an agent run, branch from a checkpoint and compare a new prompt with the recorded execution.\n\n## Requirements\n- Show parallel tool calls, retries and model outputs. Distinguish recorded evidence from simulated results.\n- Never resend an email or repeat another external effect during replay. Respect revoked access and deleted inputs.\n\n## Scale\n- Record 2 million runs daily, averaging 50 steps of 8 KB each. Keep 14 days of history. Open a timeline in two seconds and support 1,000 concurrent replays.",
+  "statement": "An AI agent did something wrong in production. An engineer wants to see what happened and try out a fix. Design the tool they would use.\n\n## Requirements\n- Let authorized engineers step through a run, branch from any saved point and compare a new prompt with the recorded run.\n- Show parallel tool calls, retries and model outputs. Distinguish recorded evidence from simulated results.\n- Never resend an email or repeat another external effect during replay. Respect revoked access and deleted inputs.\n\n## Scale\n- Record 2 million runs daily, averaging 50 steps of 8 KB each. Keep 14 days of history. Open a timeline in two seconds and support 1,000 concurrent replays.",
   "hints": [
     "Which observations cannot be recreated from a prompt and a random seed?",
     "What should happen if the new branch calls a tool absent from the recording?",

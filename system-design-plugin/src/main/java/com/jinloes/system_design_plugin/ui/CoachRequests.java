@@ -9,6 +9,7 @@ import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
 import com.jinloes.system_design_plugin.interview.CoachPrompt;
 import com.jinloes.system_design_plugin.interview.CopilotInterviewer;
+import com.jinloes.system_design_plugin.interview.CritiqueCheck;
 import com.jinloes.system_design_plugin.state.DesignProgress;
 import com.jinloes.system_design_plugin.web.DesignSession;
 import com.jinloes.system_design_plugin.web.PageEvent;
@@ -20,6 +21,7 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 
 /** Runs Coach, clarification and side-question requests for one project, one at a time. */
 final class CoachRequests {
@@ -102,8 +104,12 @@ final class CoachRequests {
                 try {
                     DesignSession.PreparedCoach prepared =
                             session.prepareCoach(problemId, targetLevel, mode, question, attemptId);
-                    String reply = new CopilotInterviewer().runRaw(
-                            prepared.prompt(), run, () -> cancel.get() || progressIndicator.isCanceled()).strip();
+                    BooleanSupplier stopped = () -> cancel.get() || progressIndicator.isCanceled();
+                    CritiqueCheck.Runner runner = prompt -> new CopilotInterviewer().runRaw(prompt, run, stopped);
+                    String reply = mode == CoachPrompt.Mode.COACH
+                            ? CritiqueCheck.answer(question, prepared.prompt(), runner,
+                                    () -> progressIndicator.setText("Double-checking the critique"), stopped)
+                            : runner.run(prepared.prompt()).strip();
                     if (mode == CoachPrompt.Mode.QUESTION) {
                         session.questions().answer(problemId, attemptId, question, reply);
                     } else {

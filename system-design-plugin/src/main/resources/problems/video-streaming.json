@@ -3,7 +3,7 @@
   "title": "Video Streaming Platform",
   "difficulty": "Hard",
   "summary": "Let creators upload videos and stream them smoothly to viewers worldwide.",
-  "statement": "Design a platform where creators upload videos and viewers watch them on phones, TVs, and browsers.\n\nFunctional requirements:\n- Creators upload videos up to several gigabytes; uploads can resume after a dropped connection.\n- Videos become watchable in multiple resolutions shortly after upload.\n- Viewers get smooth playback that adapts to their network speed.\n- Show view counts and a basic recommendation list.\n\nScale to assume:\n- 500,000 hours of video uploaded per day.\n- 1 billion viewing hours per day across the world.\n- Viewing is heavily skewed toward a small fraction of popular videos.",
+  "statement": "Design a service like YouTube. Creators upload videos, and people watch them on phones, TVs and browsers.\n\n## Requirements\n- Creators upload videos up to several gigabytes; uploads can resume after a dropped connection.\n- Videos become watchable in multiple resolutions shortly after upload.\n- Viewers get smooth playback that adapts to their network speed.\n- Show view counts and a basic recommendation list.\n\n## Scale\n- 500,000 hours of video uploaded per day.\n- 1 billion viewing hours per day across the world.\n- A small fraction of videos gets most of the viewing.",
   "hints": [
     "Break the upload-to-watchable path into stages. Which stages can run in parallel?",
     "How does a player switch quality mid-stream without stopping?",

@@ -56,17 +56,23 @@ the web pages.
    and [monitoring](https://leetcode.com/discuss/post/7523946/interview-experience-microsoft-sde-2-by-0562r/),
    plus [general design](https://www.coditioning.com/blog/405/microsoft-swe-system-design-interview)
    and [log storage and caching](https://www.techprep.app/blog/microsoft-interview-process) guides.
+   The December 2026 update adds [reported prompts](https://www.aced.io/blog/microsoft-system-design-interview),
+   [Microsoft 365 and Azure designs](https://prepfinity.co/interview-questions/microsoft-system-design-interview)
+   and [AI agent and evaluation rounds](https://www.interviewquery.com/guides/microsoft-ai-engineer).
+   For ratings changed in that update, **Recent** needed at least two public signals.
+   **Moderate** needed one, which could be a match with a current CoreAI job posting.
    These are study priorities, not interview probabilities. A lower rating
    can mean little public evidence for a specialized role such as CoreAI.
    For Foundry, start with **OpenTelemetry Collection and Ingestion Pipeline**,
-   then **Distributed Tracing Platform** and **Continuous AI Evaluation & Experimentation Platform**.
-   Combine them in **Multi-Tenant AI Agent Observability Platform**.
+   then **Distributed Tracing Platform** and **AI Evaluation Platform**.
+   Combine them in **AI Agent Observability Platform**, then try **Agent Improvement Loop**.
    Readiness, passing counts, and status filters use the best parsed review per
    problem at the selected level. Older reviews without a level count as Senior.
    **Next** suggests a filtered problem related to a dimension below 3/4.
 2. Choose **Ambiguous prompt** in the picker before selecting a problem or
    using **Surprise me**. It hides picker summaries and shows only the opening
-   paragraph. The choice carries across problems until you switch back or
+   paragraph, worded the way an interviewer would say it. This is the closest
+   match to a real interview. The choice carries across problems until you switch back or
    reload the tool window. **Full prompt** is the initial default.
    Type your own question and click **Ask interviewer** (or Cmd/Ctrl+Enter).
    **Question ideas** expands four shortcuts; selecting a shortcut sends its
@@ -107,18 +113,27 @@ the web pages.
    probe builds on recent answers at that level. Request fresh feedback to restart.
 6. Use **Coach → Critique & level up** to work through your latest parsed interview
    review for this attempt and level. In plain language, Coach explains the main
-   reason for your verdict and which scores are below target. It then teaches the
+   reason for your verdict and which scores are below target. **Can this be simpler?**
+   says what to remove or merge before anything is added, or that the design is
+   already simple enough. It then teaches the
    interviewer's top fixes one at a time, with diagrams, what to draw and what to
-   say. A table covers every other Blocker, Important and below-target point,
-   including any you have already fixed. It then answers the follow-up question and
+   say. **Your numbers** checks your estimates and works out the few that change the
+   design, with the math, what each one decides and what to write down. Next, **The choice to defend** explains the realistic alternatives to your
+   central decision, compares them with yours and says which is better, even if you
+   have never heard of them. It also names other choices an interviewer may
+   challenge next. A table covers every other Blocker, Important and
+   below-target point, including any you have already fixed. It then answers the follow-up question and
    ends with an ordered list of edits. Ask about a point by number to go deeper.
-   Without a review, it critiques your design independently. Each Coach shortcut starts a fresh chat. Typed questions
+   Without a review, it critiques your design independently. A second request then
+   checks the critique for wrong sums and contradictions before you see it, so it
+   takes a few minutes. If that check fails, you still get the critique, with a note. Each Coach shortcut starts a fresh chat. Typed questions
    about a reply are answered separately (see step 7). **New chat** sets earlier messages aside without losing your
    design or feedback. Switch attempts to restore their chats. The most recent
    20 messages per attempt include archived messages. **Clear chat** deletes
    both current and archived messages, and the questions about them, after
-   confirmation, not clarifications or feedback. **Deep-dive tradeoffs** compares two choices
-   using the same request. You can follow up with a specific objection, like
+   confirmation, not clarifications or feedback. **Work out the numbers** teaches just the
+   estimates, with or without an attempt. **Deep-dive tradeoffs** does the same
+   comparison on its own, tracing one request through each option. You can follow up with a specific objection, like
    "For point 2, what does the cache save if every read still hits Postgres?"
    After a parsed review, use **Coach → Compare two reference designs** to
    request two alternatives and their tradeoffs. These are generated on demand,
@@ -183,6 +198,7 @@ ID; leave it empty for the CLI default.
 ## Privacy
 
 Reviews, follow-ups, Coach, and clarification requests require explicit action.
+A critique sends two requests: the critique, then a check of it with the same context.
 Reviews send the problem, level, rubric (including track focus), interviewer
 expectations, your notes, and a text summary of your diagram (labels and
 connections, not the image) through your installed and signed-in Copilot CLI.

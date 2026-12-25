@@ -3,7 +3,7 @@
   "title": "Real-Time Chat",
   "difficulty": "Hard",
   "summary": "Deliver one-to-one and small group messages in real time with history and receipts.",
-  "statement": "Design a chat service for a mobile and web app.\n\nFunctional requirements:\n- One-to-one conversations and groups of up to 200 members.\n- Messages arrive in real time when the recipient is online and are stored for later otherwise.\n- Message history is available on every device a user signs in on.\n- Sent, delivered, and read indicators, plus online presence.\n\nScale to assume:\n- 100 million daily active users.\n- 20 billion messages per day.\n- Messages within one conversation must appear in the same order for every member.",
+  "statement": "Design a chat app, something like WhatsApp or Teams. People message each other and small groups from their phones and computers.\n\n## Requirements\n- One-to-one conversations and groups of up to 200 members.\n- Messages arrive in real time when the recipient is online and are stored for later otherwise.\n- Message history is available on every device a user signs in on.\n- Sent, delivered, and read indicators, plus online presence.\n\n## Scale\n- 100 million daily active users.\n- 20 billion messages per day.\n- Messages within one conversation must appear in the same order for every member.",
   "hints": [
     "How does the server push a message to a phone or browser the moment it arrives? Think about the long-lived connection.",
     "Once you have many connection servers, how does a sender's server find the server holding the recipient's connection?",

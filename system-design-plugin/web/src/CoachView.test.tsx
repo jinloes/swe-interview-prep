@@ -215,13 +215,20 @@ describe('System Design Coach tab', () => {
     await user.click(screen.getByRole('button', { name: 'Deep-dive tradeoffs' }));
     expect(sent.at(-1)).toMatchObject({
       type: 'askFreshCoach',
-      message: expect.stringContaining('one request through two alternatives, including a failure'),
+      message: expect.stringMatching(/latest review says I have not defended.*explain what each one is.*do the analysis for me.*one request through each option, including a failure.*Which is better here/),
+    });
+    await user.click(screen.getByRole('button', { name: 'Work out the numbers' }));
+    expect(sent.at(-1)).toMatchObject({
+      type: 'askFreshCoach',
+      message: expect.stringMatching(/Check any I already have.*one step at a time.*what it decides.*10x/),
     });
     await user.click(screen.getByRole('button', { name: 'Critique & level up' }));
     expect(sent.at(-1)).toMatchObject({
       type: 'askFreshCoach',
-      message: expect.stringMatching(/latest interviewer review.*Senior.*like I'm five.*main reason.*top fixes.*diagrams.*after the fix.*whiteboard.*every other open point.*already fixed.*follow-up question.*ordered list of edits.*no review/),
+      message: expect.stringMatching(/^Critique my design.*latest interviewer review.*Senior.*like I'm five.*main reason.*overcomplicated and what to remove.*top fixes.*diagrams.*after the fix.*whiteboard.*Work out the estimates.*every other open point.*already fixed.*follow-up question.*ordered list of edits.*no review/),
     });
+    act(() => renderBridge(makeCoachState({ coach: { running: true, messages: [], error: '' } })));
+    expect(screen.getByText(/writing your critique, then double-checking it/)).toBeVisible();
   });
 
   it('sends quick-start prompts, freeform questions, cancels active requests, and confirms clearing chat', async () => {

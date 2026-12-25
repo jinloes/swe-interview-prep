@@ -3,7 +3,7 @@
   "title": "Link Shortening Service",
   "difficulty": "Easy",
   "summary": "Turn long links into short codes and redirect visitors quickly.",
-  "statement": "Design a service that turns a long web address into a short code such as `sho.rt/Xk9a2` and sends anyone who opens the short link to the original address.\n\nFunctional requirements:\n- Create a short link for a long URL, optionally with a custom alias.\n- Redirect a short link to its original URL.\n- Links may carry an optional expiry time.\n- Show the owner a click count per link.\n\nScale to assume:\n- 50 million new links per month.\n- Reads outnumber writes about 100 to 1.\n- Redirects should feel instant, well under 100 ms at the 99th percentile.",
+  "statement": "Let's design a link shortener. Someone gives us a long web address, we give back a short one, and anyone who opens the short link lands on the original page.\n\n## Requirements\n- Create a short link for a long URL, optionally with a custom alias.\n- Redirect a short link to its original URL.\n- Links may carry an optional expiry time.\n- Show the owner a click count per link.\n\n## Scale\n- 50 million new links per month.\n- Reads outnumber writes about 100 to 1.\n- Redirects should feel instant, well under 100 ms at the 99th percentile.",
   "hints": [
     "Estimate how many codes you need over ten years, then pick a code length and alphabet that covers it with room to spare.",
     "Compare generating codes from a counter, from random values with collision checks, and from a hash of the URL. What does each cost you?",

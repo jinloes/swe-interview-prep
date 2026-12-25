@@ -10,6 +10,7 @@
     "llm-regression-detection",
     "agent-execution-replay",
     "ai-safety-evaluation",
-    "agent-observability"
+    "agent-observability",
+    "agent-improvement-loop"
   ]
 }

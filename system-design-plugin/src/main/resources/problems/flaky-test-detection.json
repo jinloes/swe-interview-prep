@@ -1,0 +1,24 @@
+{
+  "id": "flaky-test-detection",
+  "title": "Flaky Test Detection",
+  "difficulty": "Medium",
+  "summary": "Tell engineers which test failures to trust without hiding real bugs or rerunning everything.",
+  "statement": "Our builds often fail, and when engineers run them again without changing anything, they pass. Design a system that finds the tests we can't trust and helps teams deal with them.\n\n## Requirements\n- Collect test results from every build, across many code repositories and programming languages.\n- When a test fails, tell the engineer whether their change probably caused it, and show why we think so.\n- A team can stop an unreliable test from blocking its changes. A real bug hidden that way must come to light within 3 days.\n- Show each team which of its tests waste the most time, with clues about the cause.\n- Builds must keep working if this system is down.\n- We want to know how often its answers are wrong.\n\n## Scale\n- 500,000 builds per day, each running about 4,000 tests. There are 10 million different tests, and about 0.5% of results are failures.\n- Give a first answer within 30 seconds of a failure. A firmer answer can follow.\n- Extra test runs may add at most 2% to the daily total.\n- Some unreliable tests fail only once in 100 runs.",
+  "hints": [
+    "What evidence would convince you that a failure was not caused by the engineer's change?",
+    "Compare the number of failures per day with the number of extra runs you can afford. How many tries does each failure get?",
+    "Combine a few reruns on the same code with each test's history on code that was already accepted. Then decide what happens to a test after a team sets it aside."
+  ],
+  "expectations": [
+    "Defines an unreliable test as one that gives different results on the same code and setup, and separates it from a broken build machine or a main branch that is already failing.",
+    "Records the code version, environment, attempt number and result for each run, and gives each test an identity that survives reruns and, where possible, renames.",
+    "Calculates about 2 billion results per day, or 23,000 per second on average, and explains how a test's recent history is found within the 30-second limit.",
+    "Shows that the extra-run limit is 40 million per day for 10 million failures, or about four tries each, and stays within it.",
+    "Recognizes that a few passing runs cannot clear a test that fails once in 100, since about 300 independent runs are needed for a 95% chance of seeing one failure, and so uses more than reruns.",
+    "Gives an answer with its evidence and confidence, and says when a new test has too little history to judge.",
+    "Keeps running tests that were set aside without blocking changes, and makes sure someone acts on each one within the 3-day limit.",
+    "Notices when a test's failure rate jumps after a change, since an occasional failure can be a real bug in the product.",
+    "When unavailable, lets builds continue and never turns an unexplained failure into a pass.",
+    "Measures its own mistakes in both directions: real bugs it excused and good changes it blocked."
+  ]
+}

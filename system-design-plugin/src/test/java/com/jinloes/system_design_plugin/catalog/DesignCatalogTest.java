@@ -47,6 +47,19 @@ class DesignCatalogTest {
     }
 
     @Test
+    void opensEachStatementLikeAnInterviewerBeforeTheRequirements() {
+        for (Problem problem : DesignCatalog.all()) {
+            String[] blocks = problem.statement().split("\n\n");
+            assertThat(blocks).as("%s has an opening, requirements and scale", problem.id()).hasSize(3);
+            assertThat(blocks[0]).as("%s opening", problem.id()).containsIgnoringCase("design").doesNotContain("\n", "`")
+                    .doesNotContainPattern("\\d");
+            assertThat(blocks[0].split("\\s+").length).as("%s opening length", problem.id()).isLessThanOrEqualTo(45);
+            assertThat(blocks[1]).as("%s requirements", problem.id()).startsWith("## Requirements\n- ");
+            assertThat(blocks[2]).as("%s scale", problem.id()).startsWith("## Scale");
+        }
+    }
+
+    @Test
     void exposesTheFixedRubricLevelsAndNotesTemplate() {
         assertThat(DesignCatalog.DIMENSIONS).hasSize(7).doesNotHaveDuplicates();
         assertThat(DesignCatalog.VERDICTS).hasSize(5).doesNotHaveDuplicates();

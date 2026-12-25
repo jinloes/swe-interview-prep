@@ -3,7 +3,7 @@
   "title": "OpenTelemetry Collection and Ingestion Pipeline",
   "difficulty": "Medium",
   "summary": "Accept telemetry from application fleets without slowing customer requests.",
-  "statement": "Design a managed OpenTelemetry intake service for teams exporting traces, metrics and logs.\n\n## Requirements\n- Accept OTLP batches, redact restricted fields before persistence and route signals to independent destinations.\n- Distinguish permanent record rejection from temporary overload. Let customers inspect delivery gaps.\n- A stalled log destination must not starve metrics.\n\n## Scale\n- 40,000 exporters send 2 million records per second averaging 600 bytes. Absorb a five-minute destination outage and make healthy data visible within 10 seconds.",
+  "statement": "Our customers want to send us traces, metrics and logs from their applications. Design the service that takes in that data and gets it to the systems that store it.\n\n## Requirements\n- Accept data in the OpenTelemetry format, remove restricted fields before storing it, and send traces, metrics and logs to separate destinations.\n- Tell senders whether to send data again, and how many records were rejected for good. Let customers see what went missing.\n- Trouble with the log destination must not hold up metrics.\n\n## Scale\n- 40,000 exporters send 2 million records per second averaging 600 bytes. Absorb a five-minute destination outage and make healthy data visible within 10 seconds.",
   "hints": [
     "When can an exporter safely forget a batch?",
     "Calculate how many bytes accumulate during the outage before replication.",

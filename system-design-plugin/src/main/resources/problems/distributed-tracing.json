@@ -3,7 +3,7 @@
   "title": "Distributed Tracing Platform",
   "difficulty": "Hard",
   "summary": "Reconstruct requests across service calls and queues, then find the slow path.",
-  "statement": "Design a tracing backend for engineers investigating slow requests across synchronous services and asynchronous workers.\n\n## Requirements\n- Find traces by service, status and latency, then render the timeline by trace ID.\n- Represent retries, parallel branches, queue handoffs and missing parents without inventing causality.\n- Respect regional boundaries and surface incomplete results.\n\n## Scale\n- Ingest 5 million spans per second averaging 800 bytes. Retain seven days. Spans may arrive five minutes late. Fetch a typical 100-span trace in under two seconds at p95.",
+  "statement": "A customer's request is slow, and it went through dozens of our services. Design a tool that helps an engineer find out where the time went.\n\n## Requirements\n- Follow requests across synchronous services and asynchronous workers. Many customers share the platform.\n- Find traces by service, status and latency, then render the timeline by trace ID.\n- Show retries, parallel work, queue handoffs and missing pieces honestly, without implying one thing caused another when the data doesn't show it.\n- Respect rules about where data may go, and say when results are incomplete.\n\n## Scale\n- Ingest 5 million spans per second averaging 800 bytes. Retain seven days. Spans may arrive five minutes late. Fetch a typical 100-span trace in under two seconds at p95.",
   "hints": [
     "Which identifiers survive a queue boundary?",
     "Consider how the search path differs from loading every span of one trace.",

@@ -39,6 +39,11 @@ export const foundations: Record<string, readonly [string, string][]> = {
     ['telemetry-sampling', 'Control the cost of execution detail'],
     ['ai-evaluation-platform', 'Measure task quality by release'],
   ],
+  'agent-improvement-loop': [
+    ['ai-evaluation-platform', 'Compare candidate agents on repeatable tests'],
+    ['telemetry-sampling', 'Study failures without a biased sample'],
+    ['feature-flag-service', 'Release a change to a small share of traffic'],
+  ],
   'news-feed': [
     ['notification-service', 'Fan out one update to many followers'],
     ['distributed-cache', 'Handle celebrity hot keys'],

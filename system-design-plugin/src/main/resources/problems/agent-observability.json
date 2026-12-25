@@ -1,9 +1,9 @@
 {
   "id": "agent-observability",
-  "title": "Multi-Tenant AI Agent Observability Platform",
+  "title": "AI Agent Observability Platform",
   "difficulty": "Hard",
   "summary": "Connect agent traces, tool failures, token costs and sampled quality scores in one investigation.",
-  "statement": "Design an observability platform where enterprise teams can investigate why a new agent version costs more and completes fewer tasks even though its model calls are faster.\n\n## Requirements\n- Ingest runs spanning multiple agents, retrieval steps, retries and tool calls. Drill down from release dashboards to individual executions.\n- Attribute costs, evaluate a subset of outputs and alert on regressions. Keep collection off the agent's critical path.\n- Enforce regional retention and tenant isolation. Some customers prohibit storing prompt or response text.\n\n## Scale\n- 100,000 tenants generate 10 million events per second averaging 500 bytes. Refresh operational dashboards within 30 seconds. Keep 30 days searchable and a year archived where allowed. Evaluate at most 1% of runs.",
+  "statement": "A customer released a new version of their AI agent. It costs more and finishes fewer tasks, even though each model call is faster. Design a product that would help them find out why.\n\n## Requirements\n- Cover runs that involve several agents, document lookups, retries and tool calls. Teams can go from a release summary down to a single run.\n- Show what each run cost, score the quality of some answers and alert when a release gets worse. Collecting this data must not slow down or break the agent.\n- Follow each region's data rules and keep customers' data separate. Some customers do not allow prompt or response text to be stored.\n\n## Scale\n- 100,000 customers generate 10 million events per second averaging 500 bytes. Refresh operational dashboards within 30 seconds. Keep 30 days searchable and a year archived where allowed. Evaluate at most 1% of runs.",
   "hints": [
     "Which signals must remain accurate even when most traces are discarded?",
     "How would you join a late quality score to a run without using prompt text as an identifier?",

@@ -1,11 +1,12 @@
 {
   "id": "microsoft",
   "title": "Microsoft",
-  "summary": "Practice Azure reliability and tenant isolation, Microsoft 365 collaboration, and safe Copilot and CoreAI workflows. Unofficial study track.",
+  "summary": "Practice Azure infrastructure, Microsoft 365 collaboration, and observing and improving AI agents. Expect a vague opening, requirements that change, and questions about security, privacy and compliance. Unofficial study track.",
   "problemIds": [
     "url-shortener",
     "feature-flag-service",
     "rate-limiter",
+    "regional-load-balancer",
     "notification-service",
     "distributed-cache",
     "cloud-file-storage",
@@ -13,11 +14,13 @@
     "audit-log-pipeline",
     "incident-alerting-escalation",
     "cicd-build-pipeline",
+    "flaky-test-detection",
     "cloud-secrets-vault",
     "ai-evaluation-platform",
     "customer-support-agent",
     "ai-code-review-bot",
     "fleet-configuration-rollout",
+    "device-software-updates",
     "meeting-room-scheduler",
     "enterprise-license-seats",
     "team-presence",
@@ -48,6 +51,7 @@
     "llm-regression-detection",
     "agent-execution-replay",
     "ai-safety-evaluation",
-    "agent-observability"
+    "agent-observability",
+    "agent-improvement-loop"
   ]
 }

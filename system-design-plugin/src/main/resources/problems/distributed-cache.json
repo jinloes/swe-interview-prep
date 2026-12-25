@@ -3,7 +3,7 @@
   "title": "Distributed In-Memory Cache",
   "difficulty": "Medium",
   "summary": "Build a horizontally scalable key-value cache shared by many services.",
-  "statement": "Design a distributed in-memory cache cluster used by many application services to speed up reads.\n\nFunctional requirements:\n- `get`, `set` with a time-to-live, and `delete` operations on string keys and byte values.\n- Memory is bounded; the cache evicts entries when full.\n- Nodes can be added or removed without remapping most keys.\n- Losing one node must not take the whole cache down.\n\nScale to assume:\n- 10 TB of cached data in total.\n- 5 million operations per second at peak.\n- Sub-millisecond latency for most operations within a data center.",
+  "statement": "Our services keep reading the same data from their databases. Design a cache they can share to make those reads faster.\n\n## Requirements\n- `get`, `set` with a time-to-live, and `delete` operations on string keys and byte values.\n- Memory is limited, and the cache must keep working when it is full.\n- Adding or removing a server must not wipe out most of the cache.\n- Losing one server must not take the whole cache down.\n\n## Scale\n- 10 TB of cached data in total.\n- 5 million operations per second at peak.\n- Sub-millisecond latency for most operations within a data center.",
   "hints": [
     "How does a client decide which node owns a key, and what happens to that decision when a node joins?",
     "Pick an eviction policy and the data structure that makes it constant time per operation.",

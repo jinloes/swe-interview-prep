@@ -3,7 +3,7 @@
   "title": "Real-Time Anomaly Detection Platform",
   "difficulty": "Hard",
   "summary": "Detect unusual service behavior without paging every team during normal demand changes.",
-  "statement": "Design a detector for unexpected changes in latency, traffic and failure rates across customer workloads.\n\n## Requirements\n- Account for daily seasonality, launches and newly deployed services. Explain each alert with a baseline and supporting observations.\n- Group correlated symptoms and collect operator feedback. Distinguish missing data from a real drop to zero.\n\n## Scale\n- Track 5 million series at one-minute resolution. Detect sustained severe changes within five minutes and limit normal-operation false pages to one per team per week.",
+  "statement": "Our customers set fixed alert limits, which miss real problems and wake people up for nothing. Design a system that notices when a service is behaving unusually.\n\n## Requirements\n- Watch latency, traffic and failure rates across customer workloads.\n- Account for daily seasonality, launches and newly deployed services. Explain each alert with a baseline and supporting observations.\n- Group correlated symptoms and collect operator feedback. Distinguish missing data from a real drop to zero.\n\n## Scale\n- Track 5 million series at one-minute resolution. Detect sustained severe changes within five minutes and limit normal-operation false pages to one per team per week.",
   "hints": [
     "How does a Monday morning compare with a Sunday night?",
     "What is the aggregate paging volume of a small per-series false positive rate?",

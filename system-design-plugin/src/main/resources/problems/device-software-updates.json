@@ -1,0 +1,22 @@
+{
+  "id": "device-software-updates",
+  "title": "Device Software Updates",
+  "difficulty": "Medium",
+  "summary": "Keep door locks and cameras in millions of homes up to date without breaking any of them.",
+  "statement": "We make smart door locks and security cameras for people's homes. Design the system that keeps the software on those devices up to date.\n\n## Requirements\n- Engineers publish a release for the models they choose. Devices install it when the owner is unlikely to need them, and a door can always be unlocked.\n- A device that loses power or its connection partway through must still work, and should not have to start the download again.\n- Devices install only software that came from us, and an attacker must not be able to bring back an old version with a known security hole.\n- Release to a few devices first, then more. Stop, or go back to the earlier version, if devices start to misbehave.\n- Support staff can see which version a device runs and why an update failed.\n- Some devices are offline for months and come back several versions behind.\n\n## Scale and constraints\n- 30 million devices across 25 models in 60 countries.\n- A release is about 200 MB. Devices have 512 MB of storage for software, and some homes have connections as slow as 2 Mbps.\n- A routine release reaches 95% of online devices within 7 days. An urgent security fix must reach them within 24 hours.",
+  "hints": [
+    "Go through an update one step at a time, from download to first restart. What state is the device in if the power fails at each step?",
+    "Work out how much data one release sends in total, then how fast you must send it to finish an urgent fix in 24 hours.",
+    "The software fits on the device twice. Use that to keep a working version while trying the new one, and decide what a healthy device looks like before releasing to more homes."
+  ],
+  "expectations": [
+    "Calculates that 200 MB to 30 million devices is about 6 PB, or roughly 70 GB per second over 24 hours, and explains how to deliver it, for example through a content delivery network or smaller difference updates.",
+    "Downloads in checked pieces that can resume, and spreads check-ins and downloads out so devices do not all arrive at once.",
+    "Installs beside the running version, switches only after the new copy is verified, and returns to the earlier version automatically if the new one fails its own health checks. A home internet outage alone must not undo a good update.",
+    "Signs releases, checks the signature on the device before installing, protects the signing key, and blocks old vulnerable versions while still allowing a deliberate return to a safe one.",
+    "Releases in stages by model and region, with a health measure and a clear stop rule, and treats devices that go silent after updating as a warning sign.",
+    "Explains how devices behind home routers learn about a release, and handles late, repeated or missing status reports.",
+    "Handles devices that are several versions behind or have different hardware, including when the usual update path does not apply.",
+    "Balances the owner's convenience against urgent fixes, and explains how a door lock still opens during an update."
+  ]
+}
