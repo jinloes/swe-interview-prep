@@ -2,7 +2,7 @@
   "id": "microsoft",
   "title": "Microsoft",
   "summary": "Problems whose patterns are commonly reported in Microsoft coding interviews, from Easy to Hard. Approximate and hand curated, not an official or verified question list.",
-  "lesson": "About this list\n- Each problem practices a pattern that candidates commonly describe from Microsoft technical interviews: linked-list pointer manipulation, binary tree traversals and serialization, matrix transformations, string parsing, sliding windows, iterators, and cache design.\n- Problems are grouped Easy, Medium, and Hard so you can build confidence on core fundamentals before tackling hard pointer, tree, and cache problems.\n- The selection is approximate. Interview prompts evolve and vary by team, so treat this track as well-rounded computer-science fundamentals practice rather than a prediction of what you will be asked.\n\nWhat to expect\n- Candidates often report classic data-structure and algorithm prompts with strong emphasis on clean pointer handling, tree recursion/iteration, string/array edge cases, and readable object-oriented design (iterators, caches, codecs).\n- Interviewers commonly probe null/empty inputs, integer overflow, duplicate values, and space complexity (for example, in-place matrix rotation or O(1) extra space linked-list manipulation).\n- Explaining your test plan and stepping through a small concrete example by hand is frequently valued as much as the final code.\n\nHow to prepare\n- Practice iterative and recursive tree traversals, linked-list reversal with dummy head nodes, and two-pointer / sliding-window invariants.\n- Write clean, modular helper methods rather than cramming state into one loop, and double-check off-by-one bounds on matrix layers and array slices.\n- Dry-run edge cases aloud: null/empty inputs, single-node trees or lists, all-negative arrays, and ties.\n",
+  "lesson": "About this list\n- Each problem practices a pattern that candidates commonly describe from Microsoft technical interviews: linked-list pointer manipulation, binary tree traversals and serialization, matrix transformations, string parsing, sliding windows, iterators, and cache design.\n- Problems are grouped Easy, Medium, and Hard so you can build confidence on core fundamentals before tackling hard pointer, tree, and cache problems.\n- The selection is approximate. Interview prompts evolve and vary by team, so treat this track as well-rounded computer-science fundamentals practice rather than a prediction of what you will be asked.\n- The trace, latency-window, and sampling problems practice the domain of a CoreAI observability role. They are themed practice, not reported questions.\n\nWhat to expect\n- Candidates often report classic data-structure and algorithm prompts with strong emphasis on clean pointer handling, tree recursion/iteration, string/array edge cases, and readable object-oriented design (iterators, caches, codecs).\n- Interviewers commonly probe null/empty inputs, integer overflow, duplicate values, and space complexity (for example, in-place matrix rotation or O(1) extra space linked-list manipulation).\n- Explaining your test plan and stepping through a small concrete example by hand is frequently valued as much as the final code.\n- Some CoreAI loops also include an AI-assisted coding round, where you work in your own IDE with a coding agent. This plugin doesn't cover that format, so practice it with the projects in the repository's `ai-assisted` folder.\n\nHow to prepare\n- Practice iterative and recursive tree traversals, linked-list reversal with dummy head nodes, and two-pointer / sliding-window invariants.\n- Write clean, modular helper methods rather than cramming state into one loop, and double-check off-by-one bounds on matrix layers and array slices.\n- Dry-run edge cases aloud: null/empty inputs, single-node trees or lists, all-negative arrays, and ties.\n",
   "exercises": [
     "pair-sum",
     "reverse-linked-list",
@@ -25,6 +25,9 @@
     "rolling-hit-counter",
     "sliding-window-rate-limiter",
     "timestamped-key-value-store",
+    "tweet-counts-by-frequency",
+    "windowed-latency-percentiles",
+    "tail-based-trace-sampler",
     "circular-queue",
     "binary-tree-common-ancestor",
     "search-tree-common-ancestor",
@@ -47,6 +50,7 @@
     "grid-word-search",
     "maximal-square",
     "group-anagrams",
+    "top-k-frequent",
     "longest-palindromic-substring",
     "longest-unique-substring",
     "min-frequency-deletions",
@@ -60,7 +64,9 @@
     "subarray-sum-count",
     "rotated-array-search",
     "merge-intervals",
+    "trace-span-self-time",
     "minimum-meeting-rooms",
+    "weighted-server-task-assignment",
     "island-count",
     "clone-graph",
     "course-order",
@@ -85,6 +91,7 @@
     "text-line-justification",
     "employee-free-time",
     "word-ladder-length",
+    "grouped-dependency-order",
     "search-autocomplete-suggestions"
   ]
 }

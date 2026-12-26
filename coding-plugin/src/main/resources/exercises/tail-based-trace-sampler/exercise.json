@@ -1,0 +1,41 @@
+{
+  "id": "tail-based-trace-sampler",
+  "title": "Tail-Based Trace Sampler",
+  "topics": [
+    "Data Structures",
+    "Hash Maps",
+    "Linked Lists"
+  ],
+  "difficulty": "Medium",
+  "statement": "A tracing service can't afford to store every trace. It holds the spans of each trace in memory for a while, then keeps the whole trace if something interesting happened and drops it otherwise.\n\nImplement `Solution(int maxSpans, long idleTimeoutMillis, long slowSpanMillis)` with:\n- `List<Decision> addSpan(String traceId, long now, long durationMillis, boolean error)` — buffers one span and returns the decisions this call caused.\n- `List<Decision> tick(long now)` — moves time forward without a new span and returns the decisions this call caused.\n\nContract\n- A trace is kept if at least one of its buffered spans has an error or lasted `slowSpanMillis` or longer. `spanCount` is the number of its buffered spans. Once decided, the trace and all its spans leave the buffer.\n- Both methods first decide every idle trace. A trace is idle when `now` is at least `idleTimeoutMillis` after the call that added its latest span.\n- `addSpan` then buffers the new span. If its trace isn't in the buffer, this starts a new trace, even if an earlier trace with the same ID was already decided.\n- If the buffer now holds more than `maxSpans` spans in total, `addSpan` decides the trace whose latest span is the oldest. That can be the trace it just added to.\n- Return decisions in the order they are made. Idle traces are decided starting with the one whose latest span is the oldest. Spans added at the same `now` are ordered by call.\n- The constructor throws `IllegalArgumentException` if `maxSpans < 1`, `idleTimeoutMillis < 1` or `slowSpanMillis < 0`.\n- The methods throw `IllegalArgumentException` for a null or blank `traceId`, a negative duration, a negative `now`, or a `now` smaller than in an earlier call. A rejected call changes nothing.\n",
+  "examples": [
+    {
+      "input": "10 100 500; S a 0 20 ok, S b 10 900 ok, S a 50 30 ok, T 110, T 150",
+      "output": "[], [], [], [b keep 1], [a drop 2]",
+      "explanation": "At `110`, `b` has been idle for `100` and is kept because its span took `900`. Trace `a` was active at `50`, so it is decided at `150` and dropped."
+    },
+    {
+      "input": "3 1000 500; S a 0 10 ok, S b 1 10 error, S a 2 10 ok, S c 3 10 ok",
+      "output": "[], [], [], [b keep 1]",
+      "explanation": "The fourth span takes the buffer over its limit of `3`. Trace `a` was seen first but was active more recently than `b`, so `b` is decided. It is kept because of its error."
+    },
+    {
+      "input": "5 10 500; S a 0 700 ok, S a 10 5 ok, T 20",
+      "output": "[], [a keep 1], [a drop 1]",
+      "explanation": "At `10` the first `a` is already idle, so it is decided before the new span is buffered. That span starts a new trace, which has nothing interesting in it."
+    }
+  ],
+  "hints": [
+    "For each buffered trace you need only a few facts, not the spans themselves. Which trace would you look at first when time moves on or space runs out?",
+    "Keep the traces ordered by their latest span. The timeout is the same for all of them, so the idle ones are always at the front, and the trace to decide when space runs out is there too.",
+    "Use a `LinkedHashMap` from trace ID to its span count, keep flag and latest time. On each new span, remove the entry and put it back at the end. Decide from the front while it is idle. Each call moves one entry, and each decision removes one. Intended complexity: O(n) time over n calls and O(n) space."
+  ],
+  "similar": [
+    "least-recently-used-cache",
+    "token-ttl-manager"
+  ],
+  "inputSyntax": "Input: maxSpans idleTimeout slowSpan; comma-separated ops 'S trace now duration ok|error' or 'T now', for example: 10 100 500; S a 0 20 ok, S b 10 900 ok, S a 50 30 ok, T 110, T 150",
+  "sampleInput": "10 100 500; S a 0 20 ok, S b 10 900 ok, S a 50 30 ok, T 110, T 150",
+  "intendedTime": "O(n)",
+  "intendedSpace": "O(n)"
+}

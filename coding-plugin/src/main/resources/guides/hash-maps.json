@@ -53,6 +53,9 @@
     "maximum-frequency-stack",
     "longest-buildable-word",
     "prefix-suffix-word-filter",
-    "min-frequency-deletions"
+    "min-frequency-deletions",
+    "trace-span-self-time",
+    "windowed-latency-percentiles",
+    "tail-based-trace-sampler"
   ]
 }

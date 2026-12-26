@@ -6,6 +6,7 @@ on:
       - main
       - master
     paths:
+      - 'ai-assisted/**'
       - 'concurrency/**'
       - 'cryptography/**'
       - 'reflection/**'
@@ -20,6 +21,7 @@ on:
       - '.github/workflows/root-modules.yml'
   pull_request:
     paths:
+      - 'ai-assisted/**'
       - 'concurrency/**'
       - 'cryptography/**'
       - 'reflection/**'
@@ -68,4 +70,4 @@ jobs:
           sudo apt-get install --yes libpcre2-8-0
 
       - name: Run root-module checks through the composite wrapper
-        run: bash ./gradlew :concurrency:check :cryptography:check :reflection:check :regex:check :system-design:check --no-daemon --console=plain
+        run: bash ./gradlew :concurrency:check :cryptography:check :reflection:check :regex:check :system-design:check :ai-assisted:check --no-daemon --console=plain

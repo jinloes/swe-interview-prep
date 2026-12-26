@@ -23,6 +23,7 @@ Each topic is implemented as an independent Gradle submodule.
 | Module Group | Modules | Responsibility |
 |---|---|---|
 | Platform and language features | `concurrency`, `reflection` | Java platform and API-focused practice |
+| AI-assisted interview practice | `ai-assisted` | Standalone starter projects, staged requirements, and answer keys; `practice.sh` copies attempts outside the repository |
 | Regex engine work | `regex` | Java regex and PCRE2 integration via pcre4j |
 | Security study guide | `cryptography` | Key management and cryptography study docs plus JDK-only reference implementations |
 | System design study guide & labs | `system-design` | Pattern-first system design docs, worked case studies, Docker Compose CDC lab, and JDK-only reference implementations |

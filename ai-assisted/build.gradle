@@ -1,0 +1,96 @@
+apply plugin: 'java'
+
+def projects = ['trace-analyzer', 'telemetry-exporter']
+
+// The main and test source sets hold the answer keys. The starter source sets hold the code that
+// practice.sh copies into an attempt, so a broken starter fails the build too.
+sourceSets {
+    main {
+        java.srcDirs = projects.collect { "$it/answer-key/src/main/java" }
+    }
+    test {
+        java.srcDirs = projects.collect { "$it/answer-key/src/test/java" }
+    }
+    starter {
+        java.srcDirs = projects.collect { "$it/starter/src/main/java" }
+    }
+    starterTest {
+        java.srcDirs = projects.collect { "$it/starter/src/test/java" }
+        compileClasspath += sourceSets.starter.output
+        runtimeClasspath += sourceSets.starter.output
+    }
+}
+
+configurations {
+    starterTestImplementation.extendsFrom testImplementation
+    starterTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+dependencies {
+    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind'
+
+    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-api'
+    testImplementation group: 'org.assertj', name: 'assertj-core'
+    testRuntimeOnly group: 'org.junit.jupiter', name: 'junit-jupiter-engine'
+}
+
+tasks.register('starterTest', Test) {
+    description = 'Runs the tests that ship with each starter.'
+    group = 'verification'
+    testClassesDirs = sourceSets.starterTest.output.classesDirs
+    classpath = sourceSets.starterTest.runtimeClasspath
+    useJUnitPlatform()
+}
+
+// Each planted bug must still make its acceptance test fail against the starter.
+def plantedBugs = [
+        'sendsPartialBatchWhenNoMoreSpansArrive()',
+        'closeSendsEveryQueuedBatch()',
+        'slowSenderDoesNotBlockExport()',
+        'retrySendsOnlySpansThatWereNotAccepted()',
+        'senderExceptionDoesNotStopLaterBatches()',
+        'senderMayKeepTheBatch()',
+]
+
+tasks.register('verifyPlantedBugs', Test) {
+    description = 'Checks that the telemetry exporter starter still has every planted bug.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.starter.output + sourceSets.test.output + configurations.testRuntimeClasspath
+    useJUnitPlatform()
+    // The other tests need answer-key classes that aren't on this classpath.
+    include '**/BatchSpanExporterAcceptanceTest*'
+    filter {
+        plantedBugs.each { includeTestsMatching "*BatchSpanExporterAcceptanceTest.${it - '()'}" }
+    }
+    ignoreFailures = true
+    testLogging.events = []
+
+    def failed = [] as Set
+    afterTest { descriptor, result ->
+        if (result.resultType == TestResult.ResultType.FAILURE) {
+            failed << descriptor.name
+        }
+    }
+    doLast {
+        def missing = plantedBugs - failed
+        if (missing) {
+            throw new GradleException("The starter no longer fails: $missing")
+        }
+    }
+}
+
+tasks.named('check').configure {
+    dependsOn 'starterTest', 'verifyPlantedBugs'
+}
+
+// Main only passes an exit code to System.exit, which would stop the test JVM.
+def withoutMain = { files ->
+    files.collect { fileTree(it) { exclude '**/trace_analyzer/Main.class' } }
+}
+tasks.named('jacocoTestReport').configure {
+    classDirectories.setFrom(withoutMain(sourceSets.main.output.classesDirs))
+}
+tasks.named('jacocoTestCoverageVerification').configure {
+    classDirectories.setFrom(withoutMain(sourceSets.main.output.classesDirs))
+}

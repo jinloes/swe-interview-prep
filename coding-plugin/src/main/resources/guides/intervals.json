@@ -18,6 +18,7 @@
     "subscription-cost-explorer",
     "studio-booking-scheduler",
     "interval-list-intersections",
+    "trace-span-self-time",
     "employee-free-time"
   ]
 }

@@ -1,6 +1,6 @@
 rootProject.name = 'swe-interview-prep'
 
-include ":regex", ":concurrency", ":reflection", ":cryptography", ":system-design"
+include ":regex", ":concurrency", ":reflection", ":cryptography", ":system-design", ":ai-assisted"
 
 includeBuild("plugin-common")
 includeBuild("coding-plugin")

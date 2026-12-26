@@ -264,7 +264,8 @@ tracks:
   grid shortest paths, weighted job scheduling, spatial heaps, intervals, and
   currency/dispatch graphs.
 - **Microsoft**: Easy, Medium, and Hard problems covering linked lists, binary
-  trees and codecs, matrix transforms, string parsing, iterators, and caches.
+  trees and codecs, matrix transforms, string parsing, iterators, and caches,
+  plus trace and latency problems themed for CoreAI observability roles.
 - **Coinbase & Airbnb**: Easy, Medium, and Hard problems covering transactional
   KV stores, currency exchange graphs, lazy iterators, limit order books,
   filesystems, and range modules.

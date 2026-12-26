@@ -15,6 +15,12 @@ All algorithm, data structure, and object-design problems live in the IntelliJ p
 - `concurrency` — Java concurrency examples and tests paired with a [Java Concurrency & Multithreading Study Guide](concurrency/README.md) (JMM, locks, lock-free atomics, `CompletableFuture`, virtual threads, and classic interview problems).
 - `reflection` — Java reflection API examples and tests.
 
+### AI-Assisted Coding Practice
+
+- `ai-assisted`
+
+Two Java projects for interview rounds where you work with a coding agent: build a trace analyzer from a brief whose requirements change, and debug a concurrent telemetry exporter. A script copies each one outside this repository so the agent can't read the answer key. Start at [ai-assisted/README.md](ai-assisted/README.md).
+
 ### Regex Module
 
 - `regex`
@@ -67,7 +73,7 @@ The **Root Modules** CI workflow covers root-module, root-build, and wrapper
 changes on pull requests and pushes to main/master. Its local equivalent is:
 
 ```bash
-bash ./gradlew :concurrency:check :cryptography:check :reflection:check :regex:check :system-design:check --no-daemon --console=plain
+bash ./gradlew :concurrency:check :cryptography:check :reflection:check :regex:check :system-design:check :ai-assisted:check --no-daemon --console=plain
 ```
 
 Use JDK 25 and a working native PCRE2 library; Ubuntu CI installs

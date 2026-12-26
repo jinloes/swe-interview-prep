@@ -372,3 +372,6 @@ maximal-square
 min-frequency-deletions
 longest-diverse-string
 tic-tac-toe-game
+trace-span-self-time
+windowed-latency-percentiles
+tail-based-trace-sampler

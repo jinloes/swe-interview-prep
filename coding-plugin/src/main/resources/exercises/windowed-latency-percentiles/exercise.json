@@ -1,0 +1,40 @@
+{
+  "id": "windowed-latency-percentiles",
+  "title": "Windowed Latency Percentiles",
+  "topics": [
+    "Data Structures",
+    "Hash Maps"
+  ],
+  "difficulty": "Medium",
+  "statement": "A monitoring service reports latency percentiles for fixed time windows. Samples can arrive out of order, so a window stays open for a while before its numbers are final.\n\nImplement `Solution(long windowMillis, long allowedLatenessMillis)` with:\n- `boolean addSample(String service, long timestamp, int latencyMillis)` — records a sample in its window. Returns `false` and ignores the sample if that window is already closed.\n- `List<WindowReport> drainClosed()` — returns the reports for closed windows that have not been returned before.\n\nContract\n- Windows line up with zero. The window starting at `s` holds timestamps in `[s, s + windowMillis)`, and `s` is a multiple of `windowMillis`.\n- The watermark is the largest accepted timestamp across all services, minus `allowedLatenessMillis`. A window is closed once its end is at or before the watermark.\n- `drainClosed` returns one report for each service with samples in a closed window. Order reports by `windowStart`, then by `service` in `String` order. Return an empty list if there is nothing to report.\n- Percentiles use nearest rank. Sort the `count` samples ascending. Percentile `p` is the value at one-based position `ceil(p * count / 100)`.\n- The constructor throws `IllegalArgumentException` if `windowMillis < 1` or `allowedLatenessMillis < 0`.\n- `addSample` throws `IllegalArgumentException` for a null or blank service, a negative timestamp or a negative latency. A rejected call changes nothing.\n- Timestamps, window sizes and lateness are at most `10^15`.\n",
+  "examples": [
+    {
+      "input": "10 5; A api 1 100, A api 12 50, A api 4 300, A api 15 20, D",
+      "output": "true, true, true, true, [0 api n=2 p50=100 p95=300 p99=300]",
+      "explanation": "The sample at `4` arrives after the one at `12`, but the watermark is only `7`, so it still counts. The sample at `15` moves the watermark to `10` and closes the window `[0, 10)`."
+    },
+    {
+      "input": "10 0; A api 3 40, A api 10 70, A api 9 500, D, D",
+      "output": "true, true, false, [0 api n=1 p50=40 p95=40 p99=40], []",
+      "explanation": "With no allowed lateness, the sample at `10` closes `[0, 10)`, so the sample at `9` is rejected. The second drain has nothing new to report."
+    },
+    {
+      "input": "10 10; A web 5 30, A api 12 90, A api 3 10, A web 30 60, D",
+      "output": "true, true, true, true, [0 api n=1 p50=10 p95=10 p99=10; 0 web n=1 p50=30 p95=30 p99=30; 10 api n=1 p50=90 p95=90 p99=90]",
+      "explanation": "The `web` sample at `30` moves the shared watermark to `20`, which closes the first two windows for every service. Reports come out by window and then by service."
+    }
+  ],
+  "hints": [
+    "Work out which window a timestamp belongs to, then decide whether that window is closed. One watermark covers every service.",
+    "Group samples by window start and then by service. An ordered map lets you take closed windows from the front without looking at the open ones.",
+    "Append samples as they arrive and sort each group once, when its window is drained. For nearest rank, use `long` arithmetic: `(p * count + 99) / 100` is the one-based position. Intended complexity: O(n log n) time over all calls and O(n) space."
+  ],
+  "similar": [
+    "tweet-counts-by-frequency",
+    "rolling-hit-counter"
+  ],
+  "inputSyntax": "Input: window lateness; comma-separated ops 'A service timestamp latency' or 'D', for example: 10 5; A api 1 100, A api 12 50, A api 4 300, A api 15 20, D",
+  "sampleInput": "10 5; A api 1 100, A api 12 50, A api 4 300, A api 15 20, D",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(n)"
+}

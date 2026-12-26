@@ -1,0 +1,10 @@
+{
+  "small": {
+    "inputPerMillion": 0.25,
+    "outputPerMillion": 1.25
+  },
+  "large": {
+    "inputPerMillion": 3.0,
+    "outputPerMillion": 15.0
+  }
+}

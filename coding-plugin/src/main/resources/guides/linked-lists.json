@@ -30,6 +30,7 @@
     "sort-linked-list",
     "remove-list-value",
     "palindrome-linked-list",
-    "odd-even-linked-list"
+    "odd-even-linked-list",
+    "tail-based-trace-sampler"
   ]
 }

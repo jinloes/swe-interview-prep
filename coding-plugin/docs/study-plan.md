@@ -39,7 +39,7 @@ Aim for 2–3 problems per weekday + weekend review (~150+ problems). Use **`nee
 - **Week 5:** `graphs` (BFS/DFS, topo sort, Union-Find, shortest paths), `matrices`
 - **Week 6:** `backtracking`, `greedy`, `bit-manipulation`, `math`
 - **Week 7:** `dynamic-programming` (1D, 2D, knapsack, strings, state machines) + mixed Hard problems
-- **Week 8:** Target company track (`google`, `meta`, `amazon`, `apple`, `atlassian`, `stripe`, `anthropic`, `databricks`, `openai`, `uber-doordash`, `microsoft`, `coinbase-airbnb`, `bloomberg-citadel`) + 3–4 full 45-minute timed mocks
+- **Week 8:** Target company track (`google`, `meta`, `amazon`, `apple`, `atlassian`, `stripe`, `anthropic`, `databricks`, `openai`, `uber-doordash`, `microsoft`, `coinbase-airbnb`, `bloomberg-citadel`) + 3–4 full 45-minute timed mocks. If your loop has an AI-assisted round, add both [AI-assisted projects](../../ai-assisted/README.md)
 
 ---
 

@@ -1,7 +1,7 @@
 {
   "trackId": "microsoft",
-  "updatedAt": "2026-12-11",
-  "note": "Approximate study signal synthesized from public 2025-2026 community reports for Microsoft SWE and CoreAI interviews; not an official Microsoft list.",
+  "updatedAt": "2026-12-26",
+  "note": "Approximate study signal synthesized from public 2025-2026 community reports for Microsoft SWE and CoreAI interviews; not an official Microsoft list. The trace and latency-window exercises are rated for fit with a CoreAI observability role, not from reported questions.",
   "levels": {
     "pair-sum": "low",
     "reverse-linked-list": "low",
@@ -24,6 +24,9 @@
     "rolling-hit-counter": "high",
     "sliding-window-rate-limiter": "high",
     "timestamped-key-value-store": "high",
+    "tweet-counts-by-frequency": "medium",
+    "windowed-latency-percentiles": "medium",
+    "tail-based-trace-sampler": "medium",
     "circular-queue": "medium",
     "binary-tree-common-ancestor": "high",
     "search-tree-common-ancestor": "medium",
@@ -46,6 +49,7 @@
     "grid-word-search": "high",
     "maximal-square": "high",
     "group-anagrams": "high",
+    "top-k-frequent": "high",
     "longest-palindromic-substring": "medium",
     "longest-unique-substring": "high",
     "min-frequency-deletions": "high",
@@ -59,7 +63,9 @@
     "subarray-sum-count": "medium",
     "rotated-array-search": "medium",
     "merge-intervals": "high",
+    "trace-span-self-time": "medium",
     "minimum-meeting-rooms": "high",
+    "weighted-server-task-assignment": "high",
     "island-count": "high",
     "clone-graph": "high",
     "course-order": "high",
@@ -84,6 +90,7 @@
     "text-line-justification": "medium",
     "employee-free-time": "medium",
     "word-ladder-length": "medium",
+    "grouped-dependency-order": "medium",
     "search-autocomplete-suggestions": "high"
   }
 }

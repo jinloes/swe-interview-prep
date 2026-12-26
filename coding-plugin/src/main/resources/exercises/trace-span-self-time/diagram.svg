@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="560" height="250">
+  <title>Trace timeline for example 1: the request runs from 0 to 100 and its children cover 10 to 60 and 70 to 90, leaving a self time of 30</title>
+  <rect width="560" height="250" rx="6" fill="#f8f9fa"/>
+  <text x="280" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Example 1: spans over time, indented by parent</text>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="110" y1="36" x2="110" y2="218"/>
+    <line x1="190" y1="36" x2="190" y2="218"/>
+    <line x1="270" y1="36" x2="270" y2="218"/>
+    <line x1="350" y1="36" x2="350" y2="218"/>
+    <line x1="430" y1="36" x2="430" y2="218"/>
+    <line x1="510" y1="36" x2="510" y2="218"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">
+    <text x="110" y="234">0</text>
+    <text x="190" y="234">20</text>
+    <text x="270" y="234">40</text>
+    <text x="350" y="234">60</text>
+    <text x="430" y="234">80</text>
+    <text x="510" y="234">100</text>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#1e293b">
+    <text x="16" y="59">request</text>
+    <text x="28" y="95">db</text>
+    <text x="40" y="131">query</text>
+    <text x="28" y="167">cache</text>
+    <text x="28" y="203">render</text>
+  </g>
+  <rect x="110" y="44" width="400" height="22" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.6"/>
+  <rect x="150" y="44" width="200" height="22" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <rect x="390" y="44" width="80" height="22" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <rect x="150" y="80" width="120" height="22" rx="3" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+  <rect x="170" y="116" width="80" height="22" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.6"/>
+  <rect x="230" y="152" width="120" height="22" rx="3" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+  <rect x="390" y="188" width="80" height="22" rx="3" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1.6"/>
+  <g font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#1e293b" text-anchor="middle">
+    <text x="130" y="59">10</text>
+    <text x="250" y="59">children running</text>
+    <text x="370" y="59">10</text>
+    <text x="430" y="59">child running</text>
+    <text x="490" y="59">10</text>
+  </g>
+</svg>

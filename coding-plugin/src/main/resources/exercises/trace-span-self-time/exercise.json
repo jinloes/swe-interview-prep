@@ -1,0 +1,40 @@
+{
+  "id": "trace-span-self-time",
+  "title": "Trace Span Self Time",
+  "topics": [
+    "Intervals",
+    "Hash Maps"
+  ],
+  "difficulty": "Medium",
+  "statement": "A distributed trace records one request as a set of timed spans. A span can name a parent, and a parent may have several children running at the same time.\n\nGiven the spans of one trace in any order, find each span's self time: how long it was running while none of its direct children were.\n\nContract\n- `spans` is non-null with no null entries. Each span has a non-null `id` and covers the half-open interval `[start, end)`, where `start >= 0`. Times are 64-bit.\n- `parentId` is `null` for a root. If `parentId` names a span that is not in the list, treat that span as a root too. Parent links contain no cycles.\n- Children may overlap each other. Subtract time covered by several children only once.\n- A child may start before its parent or end after it. Only the part inside the parent counts against the parent.\n- Only direct children count. A grandchild affects its own parent, not its grandparent.\n- Return a map from every span ID to its self time, in any order. A zero-length span has a self time of `0`.\n- Throw `IllegalArgumentException` if two spans share an ID or a span has `end < start`.\n- Do not modify `spans`.\n",
+  "examples": [
+    {
+      "input": "request - 0 100, db request 10 40, query db 15 35, cache request 30 60, render request 70 90",
+      "output": "request=30, db=10, query=20, cache=30, render=20",
+      "explanation": "The children of `request` cover `10` to `60` and `70` to `90`, which is `70` of its `100` units. `db` and `cache` overlap from `30` to `40`, and that time is subtracted once."
+    },
+    {
+      "input": "upload job 40 80, job - 0 50",
+      "output": "upload=40, job=40",
+      "explanation": "`upload` outlives `job`, so only `40` to `50` counts against `job`. The child is listed before its parent, which is allowed."
+    },
+    {
+      "input": "write lost 5 9, read write 6 7",
+      "output": "write=3, read=1",
+      "explanation": "No span is called `lost`, so `write` is treated as a root. Its child `read` covers one of its four units."
+    }
+  ],
+  "hints": [
+    "A child can appear before its parent, so collect all the IDs before you connect anything.",
+    "Group the spans by parent. For one parent, clip each child to the parent's interval and find the total length of their union.",
+    "Sort each parent's children by start and sweep once, remembering how far time is already covered. Add only the part of a child past that point. Each span is sorted within one group. Intended complexity: O(n log n) time and O(n) space."
+  ],
+  "similar": [
+    "merge-intervals",
+    "employee-free-time"
+  ],
+  "inputSyntax": "Input: comma-separated spans 'id parent start end' with '-' for no parent, for example: request - 0 100, db request 10 40, cache request 30 60",
+  "sampleInput": "request - 0 100, db request 10 40, cache request 30 60",
+  "intendedTime": "O(n log n)",
+  "intendedSpace": "O(n)"
+}

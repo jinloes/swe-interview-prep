@@ -20,7 +20,7 @@ Use the Gradle wrapper from the repository root (requires JDK 25 for the Gradle 
 python3 coding-plugin/scripts/catalog_tool.py validate
 ./gradlew :system-design-plugin:check
 ./gradlew :behavioral-plugin:check
-bash ./gradlew :concurrency:check :cryptography:check :reflection:check :regex:check :system-design:check --no-daemon --console=plain
+bash ./gradlew :concurrency:check :cryptography:check :reflection:check :regex:check :system-design:check :ai-assisted:check --no-daemon --console=plain
 ```
 
 The last command matches `.github/workflows/root-modules.yml`. It requires a
@@ -53,6 +53,12 @@ Documentation (`README.md`, `ARCHITECTURE.md`, `AGENTS.md`, and module `CODE-MAP
 - Test execution sets `jna.library.path` to the Homebrew library directory.
 - `PCRE2Engine` should use `Pcre2CompileOption` and `Pcre2MatchOption` from `org.pcre4j.option`.
 - In `findMatches()`, keep both byte offsets (UTF-8 extraction) and char offsets (pcre4j match input). Do not collapse them.
+
+## ai-assisted Module Notes
+
+- `starter/` and `stages/` are copied into a learner's attempt by `practice.sh`. Never put hints or answers there; they belong in `answer-key/`.
+- The bugs in `telemetry-exporter/starter` are planted. Don't fix them. `verifyPlantedBugs` (part of `:ai-assisted:check`) fails if one disappears.
+- When `trace-analyzer` data changes, update the numbers in its `answer-key/README.md` and `TraceAnalyzerTest`.
 
 ## Agent Context Budget
 
