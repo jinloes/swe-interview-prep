@@ -91,13 +91,19 @@ drawer remains available.
 
 `BrowserPage` retains a Swing host and checks visible `BrowserSurface` instances
 every two seconds. `displayRecovery.ts` compares physical viewport dimensions
-with Swing bounds, allowing four pixels of rounding. A mismatch first triggers
-a screen refresh, then a browser replacement if the dimensions stay mismatched.
+with Swing bounds, allowing four pixels of rounding. `PaintedFrame` wraps the
+render handler to compare the last painted frame too, because Chromium can report
+the new display's metrics while the IDE still shows a frame drawn at the old scale.
+A mismatch first triggers a screen refresh, then a browser replacement if it persists.
 On a native wake notification both pages also renew their backing surfaces
 after two stable samples, since Chromium can report correct dimensions while
 painting a stale buffer. Replacement requires a responsive page and a clean
 editor save tracker or draft-free tool window; it reuses the normal ready/load
-path. Checks pause for a minute after replacement unless another wake occurs.
+path. While unsaved work blocks replacing a mismatched page, every check refreshes it.
+`RecoverySchedule` pauses checks for a minute after replacement. Another wake ends
+the pause, and so does a display change after two seconds, since a wake replacement
+can run before the window returns to its external screen. The IDE applies a new screen
+scale one second after a display change, so `BrowserSurface` resyncs again after 1.5 s.
 
 The tool window page renders from `PageState.View` and applies a `16px` root
 font-size floor (`max(16, round(fontSize + 2))`) so Mantine's `rem` scale stays

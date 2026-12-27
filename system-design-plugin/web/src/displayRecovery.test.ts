@@ -17,7 +17,7 @@ it('unlocks the page if the browser handoff stalls and rechecks unsaved changes'
   clean = false;
   vi.advanceTimersByTime(5000);
   expect(document.body.inert).toBe(false);
-  expect(probe()).toBe('busy');
+  expect(probe()).toBe('refresh');
   stop();
 });
 
@@ -46,6 +46,33 @@ it('handles native wake even with matching DOM metrics, but defers while busy', 
   expect(probe()).toBe('refresh');
   expect(probe()).toBe('busy');
   ready = true;
+  expect(probe()).toBe('replace');
+  stop();
+});
+
+it('rebuilds a page whose painted frame is stale although its own metrics match', () => {
+  vi.stubGlobal('innerWidth', 1274);
+  vi.stubGlobal('innerHeight', 1202);
+  vi.stubGlobal('devicePixelRatio', 1);
+  const stop = monitorDisplay(() => true);
+  const probe = (staleFrame: boolean) => window.designCheckDisplay!(1274, 1202, false, staleFrame);
+  expect(probe(false)).toBe('ok');
+  expect(probe(true)).toBe('refresh');
+  expect(probe(false)).toBe('ok');
+  expect(probe(true)).toBe('refresh');
+  expect(probe(true)).toBe('replace');
+  stop();
+});
+
+it('keeps refreshing a broken page while typed text blocks its rebuild', () => {
+  vi.stubGlobal('innerWidth', 1274);
+  vi.stubGlobal('innerHeight', 1202);
+  vi.stubGlobal('devicePixelRatio', 2);
+  let clean = false;
+  const stop = monitorDisplay(() => clean);
+  const probe = () => window.designCheckDisplay!(1274, 1202);
+  expect([probe(), probe(), probe()]).toEqual(['refresh', 'refresh', 'refresh']);
+  clean = true;
   expect(probe()).toBe('replace');
   stop();
 });

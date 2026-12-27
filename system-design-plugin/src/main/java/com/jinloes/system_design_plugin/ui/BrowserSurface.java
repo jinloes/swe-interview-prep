@@ -9,10 +9,13 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.ui.jcef.JBCefBrowser;
 import com.intellij.ui.jcef.JBCefBrowserBase;
 import com.intellij.ui.jcef.JBCefJSQuery;
+import com.intellij.ui.jcef.JBCefOSRHandlerFactory;
 import com.intellij.util.Alarm;
+import com.jinloes.system_design_plugin.web.PaintedFrame;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
 import org.cef.handler.CefLoadHandlerAdapter;
+import org.cef.handler.CefRenderHandler;
 
 import javax.swing.JComponent;
 import java.awt.Component;
@@ -32,7 +35,10 @@ import java.util.function.Consumer;
 final class BrowserSurface implements Disposable {
     private static final Logger LOG = Logger.getInstance(BrowserSurface.class);
     private static final int DISPLAY_RESYNC_DELAY_MILLIS = 200;
+    /** The IDE applies a new screen scale one second after a display change; earlier resyncs send the old scale. */
+    private static final int DISPLAY_SETTLED_DELAY_MILLIS = 1500;
 
+    private final PaintedFrame painted = new PaintedFrame();
     private final JBCefBrowser browser;
     private final JBCefJSQuery display;
     private final Alarm displayResync;
@@ -42,7 +48,12 @@ final class BrowserSurface implements Disposable {
 
     BrowserSurface(Disposable parent, String url, Consumer<String> messages, Runnable onReady,
                    Consumer<BrowserSurface> replace) {
-        browser = JBCefBrowser.createBuilder().build();
+        browser = JBCefBrowser.createBuilder().setOSRHandlerFactory(new JBCefOSRHandlerFactory() {
+            @Override
+            public CefRenderHandler createCefRenderHandler(JComponent component) {
+                return painted.track(JBCefOSRHandlerFactory.super.createCefRenderHandler(component));
+            }
+        }).build();
         Disposer.register(parent, this);
         Disposer.register(this, browser);
         this.displayResync = new Alarm(Alarm.ThreadToUse.SWING_THREAD, this);
@@ -162,7 +173,7 @@ final class BrowserSurface implements Disposable {
         long width = Math.round(ui.getWidth() * transform.getScaleX());
         long height = Math.round(ui.getHeight() * transform.getScaleY());
         execute("if (window.designCheckDisplay) { const action = window.designCheckDisplay("
-                + width + "," + height + "," + woke + ");"
+                + width + "," + height + "," + woke + "," + painted.differsFrom(width, height) + ");"
                 + "if (action === 'refresh' || action === 'replace') {" + display.inject("action") + "}}");
     }
 
@@ -184,6 +195,7 @@ final class BrowserSurface implements Disposable {
         ApplicationManager.getApplication().invokeLater(this::resyncDisplay);
         displayResync.cancelAllRequests();
         displayResync.addRequest(this::resyncDisplay, DISPLAY_RESYNC_DELAY_MILLIS);
+        displayResync.addRequest(this::resyncDisplay, DISPLAY_SETTLED_DELAY_MILLIS);
     }
 
     private void resyncDisplay() {
@@ -200,6 +212,7 @@ final class BrowserSurface implements Disposable {
         if (width > 0 && height > 0) {
             cef.wasResized(width, height);
         }
+        cef.invalidate();
         comp.revalidate();
         comp.repaint();
         if (loaded) {

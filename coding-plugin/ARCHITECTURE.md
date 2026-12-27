@@ -158,6 +158,8 @@ re-selected. There are two concrete implementations:
 Where AWT supports system sleep events, `PracticePanel` listens until disposal.
 On wake it queues a Problem-only reset on the EDT, even if the display scale
 has not changed. The lazy view retains the latest exercise for redisplay.
+`ReactPageView` resyncs its browser when the screen scale changes, and again after
+1.5 s because the IDE applies the new scale one second after the change.
 
 `CoachController` owns the AI Coach tab's unlock rule, background request
 lifecycle, generation-guarded cancellation/clear/disposal, and per-attempt

@@ -11,6 +11,7 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.ui.jcef.JBCefBrowser;
 import com.intellij.ui.jcef.JBCefBrowserBase;
 import com.intellij.ui.jcef.JBCefJSQuery;
+import com.intellij.util.Alarm;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
 import org.cef.handler.CefLoadHandlerAdapter;
@@ -40,9 +41,12 @@ import java.util.function.Consumer;
 final class ReactPageView implements PageView {
     static final String PAGE = "/web/index.html";
     private static final Logger LOG = Logger.getInstance(ReactPageView.class);
+    /** The IDE applies a new screen scale one second after a display change; earlier resyncs send the old scale. */
+    private static final int DISPLAY_SETTLED_DELAY_MILLIS = 1500;
 
     private final JBCefBrowser browser;
     private final JBCefJSQuery query;
+    private final Alarm displayResync;
     private PracticePage shown;
     private boolean loaded;
     private boolean disposed;
@@ -53,6 +57,7 @@ final class ReactPageView implements PageView {
         browser = JBCefBrowser.createBuilder().build();
         Disposer.register(parent, browser);
         Disposer.register(browser, () -> disposed = true);
+        displayResync = new Alarm(Alarm.ThreadToUse.SWING_THREAD, browser);
         query = JBCefJSQuery.create((JBCefBrowserBase) browser);
         Disposer.register(browser, query);
         query.addHandler(message -> {
@@ -187,6 +192,8 @@ final class ReactPageView implements PageView {
         resyncDisplay();
         // macOS can finish updating the native surface scale one EDT tick after graphicsConfiguration fires.
         ApplicationManager.getApplication().invokeLater(this::resyncDisplay);
+        displayResync.cancelAllRequests();
+        displayResync.addRequest(this::resyncDisplay, DISPLAY_SETTLED_DELAY_MILLIS);
     }
 
     private void resyncDisplay() {
@@ -198,6 +205,7 @@ final class ReactPageView implements PageView {
         CefBrowser cef = browser.getCefBrowser();
         cef.notifyScreenInfoChanged();
         cef.wasResized(0, 0);
+        cef.invalidate();
         comp.revalidate();
         comp.repaint();
         if (loaded) {

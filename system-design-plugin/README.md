@@ -163,10 +163,10 @@ allowed to overwrite it. The save-conflict banner keeps your local scene dirty:
 copy it before reopening the diagram. Feedback waits until save errors are
 resolved; the plugin does not silently reload or merge conflicting scenes.
 
-After system wake or persistent display clipping, allow a few seconds for the
-diagram and tool window to refresh. Recovery can reset the canvas view, undo
-history, filters and timer. It waits while diagram edits are unsaved, a save
-error is present, or the pane has an active text draft.
+After system wake, a move between displays or persistent clipping, allow a few
+seconds for the diagram and tool window to refresh. Recovery can reset the canvas
+view, undo history, filters and timer. That reset waits while diagram edits are
+unsaved, a save error is present, or the pane has an active text draft.
 
 The rubric dimensions are: Requirements and scope, Capacity estimates, API and
 data model, High-level architecture, Deep dives and scalability, Reliability and

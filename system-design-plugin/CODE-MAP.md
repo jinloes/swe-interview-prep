@@ -15,6 +15,8 @@ Package root: `src/main/java/com/jinloes/system_design_plugin/`.
 
 `ui/BrowserPage` hosts replaceable `BrowserSurface` instances. Both pages use
 `web/src/displayRecovery.ts` to detect stale dimensions and gate wake recovery.
+`web/PaintedFrame` reports the last painted frame size and `web/RecoverySchedule`
+times the checks; both are pure logic, tested without a browser.
 
 `web/LevelReadiness` projects the best problem scores and latest attempt scores
 at the selected level. `App.tsx` matches weak dimensions to guide-linked problems;

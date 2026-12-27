@@ -3,6 +3,7 @@ package com.jinloes.system_design_plugin.ui;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.util.Disposer;
+import com.jinloes.system_design_plugin.web.RecoverySchedule;
 
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -24,8 +25,7 @@ final class BrowserPage implements Disposable, SystemSleepListener {
     private final Timer monitor;
     private final Desktop desktop;
     private volatile BrowserSurface surface;
-    private boolean woke;
-    private long resumeChecksAt;
+    private final RecoverySchedule schedule = new RecoverySchedule();
 
     BrowserPage(Disposable parent, String url, Consumer<String> messages, Runnable onReady) {
         Disposer.register(parent, this);
@@ -34,13 +34,18 @@ final class BrowserPage implements Disposable, SystemSleepListener {
         this.onReady = onReady;
         surface = new BrowserSurface(this, url, messages, onReady, this::replace);
         host.add(surface.component());
+        host.addPropertyChangeListener("graphicsConfiguration", event -> {
+            if (event.getNewValue() != null) {
+                schedule.displayChanged(System.currentTimeMillis());
+            }
+        });
         desktop = Desktop.isDesktopSupported() ? Desktop.getDesktop() : null;
         if (desktop != null && desktop.isSupported(Desktop.Action.APP_EVENT_SYSTEM_SLEEP)) {
             desktop.addAppEventListener(this);
         }
         monitor = new Timer(2000, event -> {
-            if (host.isShowing() && System.currentTimeMillis() >= resumeChecksAt) {
-                surface.checkDisplay(woke);
+            if (host.isShowing() && schedule.due(System.currentTimeMillis())) {
+                surface.checkDisplay(schedule.woke());
             }
         });
         monitor.start();
@@ -52,18 +57,14 @@ final class BrowserPage implements Disposable, SystemSleepListener {
 
     @Override
     public void systemAwoke(SystemSleepEvent event) {
-        SwingUtilities.invokeLater(() -> {
-            woke = true;
-            resumeChecksAt = 0;
-        });
+        SwingUtilities.invokeLater(schedule::awoke);
     }
 
     private void replace(BrowserSurface old) {
         if (surface != old || Disposer.isDisposed(this)) {
             return;
         }
-        woke = false;
-        resumeChecksAt = System.currentTimeMillis() + 60_000;
+        schedule.rebuilt(System.currentTimeMillis());
         BrowserSurface next;
         try {
             next = new BrowserSurface(this, url, messages, onReady, this::replace);

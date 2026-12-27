@@ -73,7 +73,7 @@ describe('Editor save status indicator', () => {
     delete window.designTheme;
   });
 
-  it('refreshes a stale 944px frame before replacing it and waits for a successful save', () => {
+  it('keeps refreshing a stale 944px frame and replaces it only after a successful save', () => {
     render(<Editor />);
     act(() => window.designLoad?.('{"elements":[],"files":{}}', false));
     const probe = () => window.designCheckDisplay?.(725, 1202);
@@ -84,11 +84,11 @@ describe('Editor save status indicator', () => {
       serializedElements = [{ id: 'pending' }];
       act(() => latestOnChange?.());
       expect(probe()).toBe('refresh');
-      expect(probe()).toBe('busy');
+      expect(probe()).toBe('refresh');
       act(() => vi.advanceTimersByTime(350));
-      expect(probe()).toBe('busy');
+      expect(probe()).toBe('refresh');
       act(() => window.designSaveResult?.(1, 'Conflict'));
-      expect(probe()).toBe('busy');
+      expect(probe()).toBe('refresh');
       act(() => window.designFlush?.(1));
       act(() => window.designSaveResult?.(2, ''));
       expect(probe()).toBe('replace');
