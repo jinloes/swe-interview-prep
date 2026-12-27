@@ -94,7 +94,8 @@ class CoachPromptTest {
                 .contains("say so before suggesting anything to add", "never repair a part you just removed",
                         "removals first", "## Keep it simple", "which requirement or number it serves",
                         "Keep ordinary parts with a clear job", "not the promises themselves", "already simple, say so plainly",
-                        "choose the simpler one");
+                        "choose the simpler one", "Custom logic counts as a part", "stop at the first step that works",
+                        "one example, not an order", "at most three bullets", "never seen this design");
         assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(), question))
                 .contains("simplest one that meets the requirements")
                 .doesNotContain("## Keep it simple");
@@ -109,6 +110,7 @@ class CoachPromptTest {
         assertThat(coach)
                 .contains("Follow \"Finish the work\" below in every reply", "Never point out a gap without filling it",
                         "Mention only the settings that decide something", "teach it in the closest fix",
+                        "Say where each edit goes", "by the learner's own label", "`Where` names the place to edit",
                         "every score below target has finished content");
         assertThat(coach.substring(coach.indexOf("## Finish the work"), coach.indexOf("## Critique and level up")))
                 .contains("- Requirements:", "- API and data model:", "- Architecture:", "- Deep dives:",
@@ -127,9 +129,10 @@ class CoachPromptTest {
         assertThat(CoachPrompt.build(PROBLEM, "Senior", "", "", "", List.of(), question))
                 .contains("When a reply gives or needs estimates", "## Working out the numbers",
                         "Check the learner's own estimates first", "`Question`, `Math` and `So what`",
-                        "which inputs the problem states and which you assume", "Recheck every sum and unit");
+                        "which inputs the problem states and which you assume", "Recheck every sum and unit",
+                        "Put a unit on every number, inputs and in-between results", "Name the thing counted");
         assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(), question))
-                .contains("show the sum one step at a time")
+                .contains("show the sum one step at a time", "Put a unit on every number, inputs as well as the answer")
                 .doesNotContain("## Working out the numbers");
         assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
                 .doesNotContain("## Working out the numbers", "show the sum");
@@ -161,10 +164,20 @@ class CoachPromptTest {
                 List.of(new CoachPrompt.Turn("assistant", "Fix 1: be fair before Kafka")), question);
 
         assertThat(prompt)
-                .contains("`Staff` interview", "Lines starting with `>`", "one bullet each", "what goes wrong without it",
-                        "under 250 words", "tagged `mermaid`", "Fix 1: be fair before Kafka")
+                .contains("`Staff` interview", "Lines starting with `>`", "paste a passage without `>`", "under 150 words",
+                        "tagged `mermaid`", "Fix 1: be fair before Kafka")
                 .doesNotContain("## Critique and level up", "## Coaching style", "requirements-scoping phase")
                 .endsWith(CoachPrompt.QUESTION_OPEN + "\n" + question + "\n" + CoachPrompt.QUESTION_CLOSE + "\n");
+    }
+
+    @Test
+    void sideQuestionsTellTheProblemAsOneStoryAndStopWithoutNewAdvice() {
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(),
+                "I don't understand this"))
+                .containsSubsequence("The problem in one or two everyday sentences", "That problem happening once",
+                        "What the passage adds", "What goes wrong without it")
+                .contains("a new, smaller example", "own names from start to finish", "Stop once the question is answered",
+                        "add no new safeguard, whiteboard edit or line to say in the interview");
     }
 
     @Test

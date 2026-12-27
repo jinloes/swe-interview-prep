@@ -62,10 +62,12 @@
   border-inline-start: 3px solid var(--mantine-primary-color-filled);
 }
 
+/* Words stay whole, so a table too wide for the panel scrolls inside itself. */
 .statement table {
-  width: 100%;
+  display: block;
+  overflow-x: auto;
   border-collapse: collapse;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   margin-block: 0.75rem;
 }
 
@@ -79,6 +81,22 @@
 
 .statement th {
   background: var(--mantine-color-default-hover);
+}
+
+/* Code can wrap anywhere, so leave room for a whole word such as `Requirements`. */
+.statement td:has(> code) {
+  min-inline-size: 7.75rem;
+}
+
+/* In a very narrow panel, breaking words beats hiding the last column. */
+@media (max-width: 30rem) {
+  .statement table {
+    overflow-wrap: anywhere;
+  }
+
+  .statement td:has(> code) {
+    min-inline-size: 0;
+  }
 }
 
 /* Diagram editor page. */

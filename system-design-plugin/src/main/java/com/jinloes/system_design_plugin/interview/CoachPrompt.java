@@ -80,11 +80,11 @@ public final class CoachPrompt {
                     - Do NOT spoil or prescribe the architecture, database choices, caching layers, or internal \
                     system components—keep your answer focused on requirements, constraints, and product behavior.
                     - Format your response concisely using short `##` headings, `-` bullet lists, and `` `inline code` ``. \
-                    Write math in plain text or inline code (e.g., `50M × 7/30 ≈ 11.7M`); never use LaTeX `$...$` markup.
+                    Write math in plain text or inline code (e.g., `50M users/month × 7 active days / 30 days ≈ 11.7M users/day`); never use LaTeX `$...$` markup.
 
                     """.formatted(label));
         } else if (resolvedMode == Mode.QUESTION) {
-            prompt.append(CoachGuides.QUESTION.formatted(label)).append(CoachGuides.DIAGRAMS);
+            prompt.append(QuestionGuide.TEXT.formatted(label)).append(CoachGuides.DIAGRAMS);
         } else {
             prompt.append("""
                     You are a practical system design interview coach helping an engineer learn \
@@ -128,7 +128,7 @@ public final class CoachPrompt {
                     `%s` interview to defend the decision and its tradeoff.
                     - Format your response cleanly using short `##` headings, `-` bullet lists, and `` `inline code` `` \
                     so it is fast to scan in an IDE side panel. Write math in plain text or inline code (e.g., \
-                    `62^6 ≈ 56.8B`, `sqrt(56.8B) ≈ 240K`); never use LaTeX `$...$` or `\\text{...}` markup.
+                    `62^6 ≈ 56.8B codes`, `sqrt(56.8B) ≈ 240K`); never use LaTeX `$...$` or `\\text{...}` markup.
 
                     """.formatted(label));
             prompt.append(CoachGuides.FINISH).append(CoachGuides.CRITIQUE).append(CoachGuides.SIMPLICITY)

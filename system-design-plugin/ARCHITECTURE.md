@@ -180,6 +180,8 @@ before feedback.
    an interactive follow-up round—the first question from each relevant review
    and answers back to the latest initial round within visible history. A
    matching track ID selects a bundled rubric focus, never arbitrary page text.
+   At every level, overbuilding is a gap and so is a core promise with no mechanism;
+   gaps name the promise that breaks, not a part to add.
    Each level gets only its own verdict examples. The UI and prompts display
    the persisted `Staff+` ID as `Staff`; `Senior Staff` has a separate ID and
    evaluates cross-team contracts, independent adoption and evolution.
@@ -218,14 +220,15 @@ Discussion drafts quote the current gap locally and only use the existing
 `CoachPrompt` uses the current question to focus a follow-up on a prior point.
 For design decisions it asks for a worked example before and after the change,
 failure behavior, the cost of the recommendation, and when to prefer an
-alternative. `CoachGuides.FINISH` applies to every reply: fill each gap it names, give the reason
-for each setting, supply finished content for whichever scored area is weak,
+alternative. `CoachGuides.FINISH` applies to every reply: fill each gap it names, say where on
+the whiteboard each edit goes, give the reason for each setting, supply finished content for whichever scored area is weak,
 and test the answer against repeats, crashes and new traffic before replying.
 `CoachGuides.ALTERNATIVES` assumes the learner does not know the other
 options: Coach explains each one, compares them in a table and commits to one.
 `CoachGuides.SIMPLICITY` makes Coach look for parts to remove or merge before it adds
 any, keep stated promises and ordinary parts with a clear job, and say when a design is
-already simple. `CoachGuides.ESTIMATES` makes Coach check the learner's sums, show the math
+already simple. It counts custom logic as a part and takes the first fix that works: remove, use
+a built-in feature, add one ordinary part, then custom logic. `CoachGuides.ESTIMATES` makes Coach check the learner's sums, show the math with a unit on every number
 for the few numbers that drive a decision, and say what each one decides. It explains in everyday words first and defines technical terms on first
 use. Its diagram guide asks for small Mermaid diagrams with runtime groups or
 owner labels, a caption explaining ownership, and explicit assumptions when
@@ -235,8 +238,10 @@ including unchanged steps and any return path or fan-out. In a critique this
 serves as the fixed diagram, preserving the critique guide's section order.
 Clarify remains limited to requirements and constraints and gets none of these guides.
 
-`CoachPrompt.Mode.QUESTION` answers questions about a reply. It asks for a short, plain
-explanation of the quoted line, one idea at a time with a worked example, and gets
+`CoachPrompt.Mode.QUESTION` answers questions about a reply using `QuestionGuide`. An unclear
+line, quoted or pasted, is retold as one short story: the problem, that problem happening once, what
+the line adds, and what goes wrong without it. The answer keeps the line's own names and
+stops there, with no new advice or interview lines unless asked. It also gets
 the diagram guide but not the finish, critique, simplicity, estimates or alternatives guides. Its prompt includes the active Coach
 conversation, clarifications, review and earlier questions. These are stored under a
 separate `questions:` history key with the same 20-message limit, so they never evict
@@ -245,7 +250,7 @@ chats archive or delete them together. `CoachRequests` runs all three modes one 
 time and keeps question errors apart from Coach errors.
 
 `CritiqueCheck` sends a critique through a second, equally restricted CLI request that
-corrects sums, contradictions and unexplained settings. Long replies pick up such errors
+corrects sums, contradictions, unexplained settings, needless custom logic and edits with no location. Long replies pick up such errors
 even when the prompt warns against them. The draft is kept, with a note, if the check
 fails or changes the number of sections or code blocks. Cancelling either request saves
 nothing. Each request has its own timeout. Other Coach replies are sent once.

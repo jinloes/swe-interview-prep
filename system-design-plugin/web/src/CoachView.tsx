@@ -375,7 +375,7 @@ export function CoachView({
 
         <div className={hasReply ? 'coach-side' : undefined}>
           <Stack gap="xs" className={hasReply ? 'coach-ask' : undefined}>
-            {hasReply && wide && <SectionLabel>Ask about this reply</SectionLabel>}
+            {hasReply && wide && <SectionLabel>Your questions</SectionLabel>}
             {showGap && (
               <Stack gap={4} className="review-focus">
                 <Text fw={600}>Latest review: {gap.dimension}</Text>

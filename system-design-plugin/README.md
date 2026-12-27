@@ -32,7 +32,8 @@ the web pages.
    your **Rubric readiness** averages across dimensions, or filter **Problems**
    by keyword, domain or company track, difficulty, and status (including `Needs retry`),
    use **Surprise me** for a random cold prompt, and set your **Target level**
-   (`Mid-Level`, `Senior`, `Staff`, or `Senior Staff`).
+   (`Mid-Level`, `Senior`, `Staff`, or `Senior Staff`). At every level, reviews count
+   overbuilding against you, but a simple design must still show how it keeps each promise.
    **Staff** (roughly Google L6, Meta E6 or Microsoft Principal 65–66):
    show how you
    resolved ambiguity, defended a simple design at the stated scale and
@@ -118,11 +119,12 @@ the web pages.
    already simple enough. It then teaches the
    interviewer's top fixes one at a time, with diagrams, what to draw and what to
    say. **Your numbers** checks your estimates and works out the few that change the
-   design, with the math, what each one decides and what to write down. Next, **The choice to defend** explains the realistic alternatives to your
+   design, with the math and its units, what each one decides and what to write down. Next, **The choice to defend** explains the realistic alternatives to your
    central decision, compares them with yours and says which is better, even if you
    have never heard of them. It also names other choices an interviewer may
    challenge next. A table covers every other Blocker, Important and
-   below-target point, including any you have already fixed. It then answers the follow-up question and
+   below-target point, with where on your whiteboard to make each change, including any
+   you have already fixed. It then answers the follow-up question and
    ends with an ordered list of edits. Ask about a point by number to go deeper.
    Without a review, it critiques your design independently. A second request then
    checks the critique for wrong sums and contradictions before you see it, so it
@@ -149,8 +151,9 @@ the web pages.
    invalid, Coach shows the text instead.
 7. When part of a Coach reply is unclear, point at that line and choose **Explain**
    (**?** in a narrow panel). The question is sent at once and the line stays marked.
-   Answers appear beside the reply, or directly under the line when the panel is
-   narrower than about 960 pixels, so the reply never moves away. Select a few words
+   Answers appear beside the reply under **Your questions**, or directly under the line when
+   the panel is narrower than about 960 pixels, so the reply never moves away. Each one
+   starts with the problem the line solves, then walks through one example. Select a few words
    first to ask about just those. From the keyboard, focus the reply, choose a line
    with Up or Down and press Enter. You can also type any question about the reply,
    ask a follow-up, or choose **Explain more simply**. If a request fails or is

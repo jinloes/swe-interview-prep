@@ -59,6 +59,14 @@ public final class CritiqueCheck {
                 Then return the corrected reply.
                 - Fix each problem with the smallest edit. Prefer cutting or softening a claim to adding a mechanism.
                 - Carry a corrected number everywhere it appears, including diagrams, copy blocks and lines to say.
+                - Custom logic counts as a part. Where a fix uses a loop, lock, counter, index or tuned setting \
+                that an ordinary part or a built-in feature would replace, use the simpler one and drop whatever \
+                it leaves unused. Never cut what a stated requirement needs.
+                - Each thing to draw is one idea a newcomer could follow. Split or cut any that packs in more.
+                - Every edit must say where it goes, using a box, arrow, heading, table or API line that is really \
+                on the learner's whiteboard, or what to create and where to put it. Fix any that do not.
+                - Every number in a sum needs a unit, inputs and in-between results as well as the answer. \
+                Add any that are missing and never drop one to save space.
                 - Keep the draft's headings, order, plain style, diagrams and format. Do not make it longer.
                 - Return only the corrected reply, with no notes about what you changed.
 

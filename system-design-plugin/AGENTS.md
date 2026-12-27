@@ -42,15 +42,24 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
   the learner cannot see `ReviewBrief` point numbers.
 - Never let Coach name a gap without filling it, or give a setting without its reason. Coach
   must also test its own answer before giving it. Put rules shared by every scored area in `CoachGuides.FINISH`, not in one topic's guide.
+- Every edit Coach suggests names where it goes, using the learner's own whiteboard labels.
+- Answers to questions about a reply (`QuestionGuide`) start with the problem and one worked case,
+  not definitions. They keep the quoted line's names and add no new advice unless asked.
 - Only critiques get the second `CritiqueCheck` request. Never lose a finished draft when
   that check fails, and keep `isCritique` in `coachTopics.ts` matching the Java check.
 - Never leave a comparison as homework. Coach explains alternatives the learner may not
   know, covers every one the review names, and commits to the better choice.
 - Never leave estimates as homework or state a sizing number without its math. Limit them
-  to the few that change a decision.
+  to the few that change a decision. Every number in a sum needs a unit, and
+  `CritiqueCheck` must keep it.
 - Keep Coach biased toward the simplest design that meets the stated requirements. It
   recommends removals before additions, but never cuts a promise the problem or learner
-  states, or an ordinary part with a clear job at the stated scale.
+  states, or an ordinary part with a clear job at the stated scale. Count custom logic
+  (loops, locks, counters, indexes, tuned settings) as parts, not only boxes.
+- Grade overbuilding as a gap at every level, but never pass a design for being short: each
+  core promise needs a mechanism. Word gaps as the promise that breaks, not a part to add,
+  because Coach builds what the review names. After changing grading rules, grade a simple,
+  an overbuilt and a too-thin design before and after, and compare verdicts.
 - Keep archived turns out of prompts. Match Coach reviews by attempt and level;
   never include Coach replies or review details in Clarify.
   Clarify scopes requirements without prescribing an architecture.

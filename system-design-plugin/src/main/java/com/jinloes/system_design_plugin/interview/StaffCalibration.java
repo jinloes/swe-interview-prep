@@ -17,7 +17,8 @@ record StaffCalibration(String scope, String rubric) {
     private static final String SCORING = """
             Use the dimension names before the colons. Cite evidence for each score or say what is missing. \
             1 = absent or fundamentally broken; 2 = plausible but a key mechanism or justification is missing. \
-            A 4 builds on a 3; the examples below illustrate equivalent evidence, not required features.
+            A 4 builds on a 3 through sharper reasoning, never through more parts; the examples below \
+            illustrate equivalent evidence, not required features.
             """;
 
     private static final String STAFF_RUBRIC = """
@@ -30,7 +31,7 @@ record StaffCalibration(String scope, String rubric) {
             - High-level architecture: 3 delivers a complete flow with clear responsibility across boundaries; \
             4 removes unnecessary coupling or shows how independent teams can evolve the design safely.
             - Deep dives and scalability: 3 works through the dominant bottleneck and defends a concrete mechanism; \
-            4 identifies the next bottleneck and when to switch approaches.
+            4 explains, without building it yet, the next bottleneck and when to switch approaches.
             - Reliability and tradeoffs: 3 bounds the impact of a credible failure and explains recovery; \
             4 shows how to detect it and verify recovery without violating the core guarantee.
             - Communication: 3 makes the decision, assumptions and cost clear to another engineer; \

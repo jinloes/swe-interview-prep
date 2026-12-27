@@ -114,6 +114,17 @@ class InterviewPromptTest {
     }
 
     @Test
+    void treatsOverbuildingAsAGapAtEveryLevelWithoutPassingThinDesigns() {
+        for (String level : com.jinloes.system_design_plugin.catalog.DesignCatalog.LEVELS) {
+            assertThat(InterviewPrompt.build(PROBLEM, level, "n", "d", java.util.List.of(), ""))
+                    .contains("Extra parts never earn credit", "Overbuilding is a gap at every level", "rule out Hire",
+                            "Simple is not the same as sufficient", "does not excuse a missing one",
+                            "the promise that breaks and when", "Never ask for two mechanisms where one is enough",
+                            "credit to a simpler one that meets the same need");
+        }
+    }
+
+    @Test
     void calibratesByCandidateLevelAndFencesFollowUpAnswers() {
         assertThat(InterviewPrompt.build(PROBLEM, "Mid-Level", "n", "d", java.util.List.of(), ""))
                 .contains("## Target candidate level: Mid-Level")

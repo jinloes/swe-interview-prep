@@ -93,6 +93,7 @@ describe.each([['beside', true], ['beneath', false]] as const)('asking about a r
 
   it('explains a line in one click, marks it, and shows the answer in place', async () => {
     await openCoach();
+    expect(screen.queryByText('Your questions') !== null).toBe(wide);
     point('takes a slice');
     await user.click(screen.getByRole('button', { name: 'Explain' }));
     const message = compose(SLICE, EXPLAIN);
