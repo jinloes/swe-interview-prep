@@ -149,12 +149,33 @@ class CoachPromptTest {
                 .containsSubsequence("one section per top fix", "`## Your numbers`", "`## The choice to defend: <decision>`",
                         "**Next they may ask about:**",
                         "`## Everything else the interviewer flagged`", "## Weighing alternatives",
-                        "same request through a failure in each option", "`**Better choice:**`");
+                        "same request through a failure in each option", "`**Keep yours:**`", "`**Stronger option:**`",
+                        "`**Better choice:**`");
         assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(), question))
                 .contains("Never answer only")
                 .doesNotContain("## Weighing alternatives");
         assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
                 .doesNotContain("## Weighing alternatives", "Never answer only");
+    }
+
+    @Test
+    void strengthensAChoiceAnInterviewerWouldAcceptAndOffersABetterOneSeparately() {
+        String question = "Would DynamoDB be accepted?";
+        String coach = CoachPrompt.build(PROBLEM, "Senior", "", "", "", List.of(), question);
+        assertThat(coach)
+                .contains("Improve a choice an interviewer would accept instead of replacing it",
+                        "the learner's own valid choices", "X is the learner's own choice whenever it is valid",
+                        "Never list a **Stronger option** here", "it was not extra, so keep it")
+                .containsSubsequence("## Keep it simple", "## Build on the learner's choice", "Cut duplicates first",
+                        "Missing details are a gap to fill, not a reason to swap", "Keep a valid choice and make it strong",
+                        "Say it is optional", "Replace a choice only if it breaks a stated promise",
+                        "distributed system the learner would have to write", "## Weighing alternatives");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.QUESTION, "", "", "", List.of(), question))
+                .contains("whether their own choice would be accepted", "help them win with it",
+                        "say they can keep it", "`**Stronger option:**`")
+                .doesNotContain("## Build on the learner's choice");
+        assertThat(CoachPrompt.build(PROBLEM, "Senior", CoachPrompt.Mode.CLARIFY, "", "", "", List.of(), question))
+                .doesNotContain("## Build on the learner's choice", "Stronger option");
     }
 
     @Test

@@ -23,12 +23,12 @@ export function quickPrompts(hasAttempt: boolean, targetLevel: string): QuickPro
     {
       label: 'Deep-dive tradeoffs',
       prompt:
-        'Pick the most important design tradeoff here, starting with any choice my latest review says I have not defended. I may not know the alternatives, so explain what each one is and do the analysis for me. Compare two or three realistic options, including mine if I have one, in a table. Trace one request through each option, including a failure. Which is better here, what does it cost, and what would change your choice?',
+        'Pick the most important design tradeoff here, starting with any choice my latest review says I have not defended. I may not know the alternatives, so explain what each one is and do the analysis for me. Compare two or three realistic options, including mine if I have one, in a table. Trace one request through each option, including a failure. If an interviewer would accept my choice, help me make it stronger and mention a better option separately. Which is better here, what does it cost, and what would change your choice?',
     },
     hasAttempt
       ? {
           label: 'Critique & level up',
-          prompt: `Critique my design and help me level it up, using my latest interviewer review at the ${targetLevel} bar. Explain it like I'm five. Start with the main reason for my verdict and which scores are holding me back. Tell me if my design is overcomplicated and what to remove before anything I should add. Then teach me the interviewer's top fixes one at a time, with diagrams of what goes wrong today and after the fix, what to draw on my whiteboard and what to say. Work out the estimates I need with me. Cover every other open point briefly and tell me what I have already fixed. Then answer the interviewer's follow-up question and finish with an ordered list of edits. If there is no review yet, critique the design independently.`,
+          prompt: `Critique my design and help me level it up, using my latest interviewer review at the ${targetLevel} bar. Explain it like I'm five. Start with the main reason for my verdict and which scores are holding me back. Tell me if my design is overcomplicated and what to remove before anything I should add. Where an interviewer would accept my choice, keep it and help me make it stronger, and mention a better option separately. Then teach me the interviewer's top fixes one at a time, with diagrams of what goes wrong today and after the fix, what to draw on my whiteboard and what to say. Work out the estimates I need with me. Cover every other open point briefly and tell me what I have already fixed. Then answer the interviewer's follow-up question and finish with an ordered list of edits. If there is no review yet, critique the design independently.`,
         }
       : {
           label: `What ${targetLevel} looks like`,

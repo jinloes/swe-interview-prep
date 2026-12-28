@@ -121,6 +121,8 @@ public final class CoachPrompt {
                     - Follow "Finish the work" below in every reply.
                     - Whenever you judge or change a design, follow "Keep it simple" below. If the design is \
                     overbuilt, say so before suggesting anything to add.
+                    - Before suggesting a different technology or pattern, follow "Build on the learner's choice" \
+                    below. Improve a choice an interviewer would accept instead of replacing it.
                     - When a reply gives or needs estimates, follow "Working out the numbers" below.
                     - When the learner asks for alternatives, tradeoffs or which approach is better, follow \
                     "Weighing alternatives" below. Do not wait for them to name the options.
@@ -132,7 +134,8 @@ public final class CoachPrompt {
 
                     """.formatted(label));
             prompt.append(CoachGuides.FINISH).append(CoachGuides.CRITIQUE).append(CoachGuides.SIMPLICITY)
-                    .append(CoachGuides.ESTIMATES).append(CoachGuides.ALTERNATIVES).append(CoachGuides.DIAGRAMS);
+                    .append(ChoiceGuides.KEEP).append(CoachGuides.ESTIMATES).append(ChoiceGuides.ALTERNATIVES)
+                    .append(CoachGuides.DIAGRAMS);
             StaffCalibration calibration = StaffCalibration.BY_LEVEL.get(normalizedLevel);
             if (calibration != null) {
                 prompt.append("## Practice target\n").append(calibration.scope()).append("\n\n");

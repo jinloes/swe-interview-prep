@@ -116,11 +116,14 @@ the web pages.
    review for this attempt and level. In plain language, Coach explains the main
    reason for your verdict and which scores are below target. **Can this be simpler?**
    says what to remove or merge before anything is added, or that the design is
-   already simple enough. It then teaches the
+   already simple enough. If an interviewer would accept a technology you picked, Coach
+   keeps it and shows how to make it strong, such as the keys it needs, what it costs and how to
+   defend it. A better option appears separately as an optional **Stronger option**. Coach
+   replaces your choice only when it breaks a stated requirement even when used well. It then teaches the
    interviewer's top fixes one at a time, with diagrams, what to draw and what to
    say. **Your numbers** checks your estimates and works out the few that change the
    design, with the math and its units, what each one decides and what to write down. Next, **The choice to defend** explains the realistic alternatives to your
-   central decision, compares them with yours and says which is better, even if you
+   central decision, compares them with yours and says whether to keep yours, even if you
    have never heard of them. It also names other choices an interviewer may
    challenge next. A table covers every other Blocker, Important and
    below-target point, with where on your whiteboard to make each change, including any

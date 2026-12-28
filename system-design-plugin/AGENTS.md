@@ -48,7 +48,11 @@ repo root). Pass whichever project root is open in IntelliJ (repo root or
 - Only critiques get the second `CritiqueCheck` request. Never lose a finished draft when
   that check fails, and keep `isCritique` in `coachTopics.ts` matching the Java check.
 - Never leave a comparison as homework. Coach explains alternatives the learner may not
-  know, covers every one the review names, and commits to the better choice.
+  know, covers every one the review names, and commits to keeping or changing the learner's choice.
+- Improve a choice an interviewer would accept; do not replace it because a better one exists.
+  Put the better one in a separate, optional **Stronger option** that no fix or checklist line
+  depends on. After changing `ChoiceGuides`, try real critiques with a valid choice, one that
+  cannot meet the scale, and duplicate stores: Coach should keep, replace and cut them in turn.
 - Never leave estimates as homework or state a sizing number without its math. Limit them
   to the few that change a decision. Every number in a sum needs a unit, and
   `CritiqueCheck` must keep it.

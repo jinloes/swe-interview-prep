@@ -62,6 +62,11 @@ public final class CritiqueCheck {
                 - Custom logic counts as a part. Where a fix uses a loop, lock, counter, index or tuned setting \
                 that an ordinary part or a built-in feature would replace, use the simpler one and drop whatever \
                 it leaves unused. Never cut what a stated requirement needs.
+                - Keep the learner's own technology when, used well, it can keep every stated promise. If the draft \
+                swaps it out anyway, rewrite those lines with the keys, settings or limits it needs and its cost, and \
+                move the other option to one short `**Stronger option:**` note. Leave a swap alone when a stated \
+                promise would still break, or the choice would need a distributed system built by hand around it.
+                - If the draft removes a part and then adds something to keep its promise, put the part back.
                 - Each thing to draw is one idea a newcomer could follow. Split or cut any that packs in more.
                 - Every edit must say where it goes, using a box, arrow, heading, table or API line that is really \
                 on the learner's whiteboard, or what to create and where to put it. Fix any that do not.

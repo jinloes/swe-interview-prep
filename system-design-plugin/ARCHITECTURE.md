@@ -223,8 +223,12 @@ failure behavior, the cost of the recommendation, and when to prefer an
 alternative. `CoachGuides.FINISH` applies to every reply: fill each gap it names, say where on
 the whiteboard each edit goes, give the reason for each setting, supply finished content for whichever scored area is weak,
 and test the answer against repeats, crashes and new traffic before replying.
-`CoachGuides.ALTERNATIVES` assumes the learner does not know the other
-options: Coach explains each one, compares them in a table and commits to one.
+`ChoiceGuides.KEEP` separates "a better option exists" from "yours fails". After duplicates are cut, a
+choice that keeps every stated promise when used well stays in every fix, and Coach adds the keys, cost and
+defense it lacks. A better one appears once, as an optional **Stronger option**. Coach replaces a choice only
+if it still breaks a promise or needs a hand-written distributed system around it.
+`ChoiceGuides.ALTERNATIVES` assumes the learner does not know the other
+options: Coach explains each one, compares them in a table and commits to keeping or changing theirs.
 `CoachGuides.SIMPLICITY` makes Coach look for parts to remove or merge before it adds
 any, keep stated promises and ordinary parts with a clear job, and say when a design is
 already simple. It counts custom logic as a part and takes the first fix that works: remove, use
@@ -241,8 +245,9 @@ Clarify remains limited to requirements and constraints and gets none of these g
 `CoachPrompt.Mode.QUESTION` answers questions about a reply using `QuestionGuide`. An unclear
 line, quoted or pasted, is retold as one short story: the problem, that problem happening once, what
 the line adds, and what goes wrong without it. The answer keeps the line's own names and
-stops there, with no new advice or interview lines unless asked. It also gets
-the diagram guide but not the finish, critique, simplicity, estimates or alternatives guides. Its prompt includes the active Coach
+stops there, with no new advice or interview lines unless asked. Asked whether a choice would be
+accepted, it says yes or no, then how to defend it. It also gets
+the diagram guide but not the finish, critique, simplicity, choice, estimates or alternatives guides. Its prompt includes the active Coach
 conversation, clarifications, review and earlier questions. These are stored under a
 separate `questions:` history key with the same 20-message limit, so they never evict
 Coach messages, and are never sent with Coach or Clarify requests. New and cleared
@@ -250,7 +255,7 @@ chats archive or delete them together. `CoachRequests` runs all three modes one 
 time and keeps question errors apart from Coach errors.
 
 `CritiqueCheck` sends a critique through a second, equally restricted CLI request that
-corrects sums, contradictions, unexplained settings, needless custom logic and edits with no location. Long replies pick up such errors
+corrects sums, contradictions, unexplained settings, needless custom logic, needless swaps of the learner's choices and edits with no location. Long replies pick up such errors
 even when the prompt warns against them. The draft is kept, with a note, if the check
 fails or changes the number of sections or code blocks. Cancelling either request saves
 nothing. Each request has its own timeout. Other Coach replies are sent once.

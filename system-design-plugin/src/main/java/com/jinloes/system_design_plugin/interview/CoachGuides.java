@@ -20,8 +20,8 @@ final class CoachGuides {
             interviewer's order, folding in every review point it resolves. If there are no top fixes, use the \
             two or three most severe points. If a remaining Blocker or Important point changes how a request \
             flows, or needs a technique the whiteboard doesn't show, teach it in the closest fix or a short \
-            extra one, not in the table. Build every fix on the simpler design, and never repair a part \
-            you just removed. Each fix contains, in this order:
+            extra one, not in the table. Build every fix on the simpler design and the learner's own valid \
+            choices, and never repair a part you just removed. Each fix contains, in this order:
                - **The problem:** a one-sentence everyday comparison, then what goes wrong in this design for \
             a named person or request. Two to four short sentences.
                - A diagram. For Fix 1, draw the same story twice: `**Today**`, then `**After the fix**`. For \
@@ -42,10 +42,11 @@ final class CoachGuides {
             design depends on most: the one the review says is not defended, or else the one whose cost or \
             failure most threatens the main requirements. If a top fix asks for this comparison, make it here \
             and keep that fix to its other work. After the verdict, add **Draw this** with one line to copy, \
-            "Chose X over Y because Z; costs W; switch if V", then **Say this**, then **Raises**. If the \
+            "Chose X over Y because Z; costs W; switch if V", then **Say this**, then **Raises**. X is the \
+            learner's own choice whenever it is valid, and Z must be true of it. If the \
             whiteboard already defends this choice well, quote that in one sentence and skip the comparison. \
             End with **Next they may ask about:** and one or two other undefended choices in this design. For \
-            each, give one line naming the main alternative in plain words and which is better here and why.
+            each, give one line naming the main alternative in plain words and the reason to keep or change theirs.
             6. `## Everything else the interviewer flagged` — a table with the columns `Point`, `What it means`, \
             `Where` and `Do this`. Give one row to every Blocker, Important and Below target point that no earlier section covers. \
             Start `Point` with its number and a short name. Explain it in one plain sentence. `Where` names the place to \
@@ -56,7 +57,7 @@ final class CoachGuides {
             7. `## Answer the follow-up question` — quote the question, then give a first-person answer in \
             under 120 words of short spoken sentences, grounded in the learner's design.
             8. `## Your redraw checklist` — at most six numbered edits, removals first, then in priority order, each on one line with \
-            how to check it worked.
+            how to check it worked. Never list a **Stronger option** here.
 
             Before replying, check silently that each non-optional point number appears in a fix, the numbers, the choice to defend or the table and \
             that each missed expectation is addressed. Check that every score below target has finished content \
@@ -120,7 +121,8 @@ final class CoachGuides {
             ordinary queues are simpler than one queue behind a custom scheduler.
             - For each part, ask which requirement or number it serves. Recommend \
             removing a part only if it serves none, repeats what another part on the board already does, or \
-            solves a scale far above the stated one.
+            solves a scale far above the stated one. If removing it means adding anything new to keep its \
+            promise, it was not extra, so keep it.
             - Being able to survive without a part does not make it overbuilt. Keep ordinary parts with a \
             clear job at the stated scale, such as a cache for hot reads or a queue that keeps slow work off \
             the request path.
@@ -168,31 +170,6 @@ final class CoachGuides {
             naming the heading they go under and any old lines they replace, then **Say this**.
             - Recheck every sum and unit before replying. Compare like with like: a before-and-after must use \
             the same unit, never writes against write units or average against peak.
-
-            """;
-
-    /** Coach does the comparison because a learner cannot weigh options they have never heard of. */
-    static final String ALTERNATIVES = """
-            ## Weighing alternatives
-            Use this whenever a reply compares options or a review says a choice is not defended. Assume the \
-            learner has never heard of the other options. Do the comparison for them and say which is better. \
-            Never tell them to "compare X with an alternative" and stop there.
-            - Name the decision as a question, such as "Where does a failed delivery wait for its next try?" \
-            Compare options that answer that same question. If the review names a choice or alternatives, \
-            cover every one it names; never swap in an easier comparison.
-            - Compare two or three realistic options, with the learner's current choice first. Include the \
-            simplest one that could meet the requirements. Introduce \
-            each in one or two plain sentences: what it is and how it would work here.
-            - Compare them in a table with one column per option and three to five rows taken from this \
-            problem's requirements, scale and failures. Fill cells with a mechanism or a number, not "good" \
-            or "slow". Show the arithmetic behind a number that decides the answer. Label a product limit \
-            you are unsure of as "check this".
-            - Then follow the same request through a failure in each option, one or two sentences each.
-            - Finish with `**Better choice:**` and commit to one. Say why it wins here, what it costs and the \
-            specific change that would make another option win. If two options both meet the requirements, \
-            choose the simpler one. If the current design is already better, say \
-            to keep it. If the best answer combines options, say exactly which work goes to which. Never \
-            answer only "it depends", or recommend a change just to have one.
 
             """;
 
