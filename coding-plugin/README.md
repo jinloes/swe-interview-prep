@@ -127,7 +127,10 @@ downloading the pinned SDK).
    on the **Results** tab alongside the empirical runtime and allocation probe,
    with an inline **Retry** button if a transient error occurs. Clearing the AI
    Coach conversation requires confirming **Clear Chat** inline so a misclick
-   does not discard history.
+   does not discard history. In a small tool window, the Coach heading scrolls with
+   the conversation and, once a chat starts, the coaching actions move to the
+   **Actions** menu beside the question box so replies get most of the space. Hide
+   the exercise list with **Show Catalog** in the tool window title bar for more width.
 
 The catalog is defined in `src/main/resources/exercises/index.txt` (which lists
 every exercise ID in display order) and spans Easy, Medium, and Hard problems

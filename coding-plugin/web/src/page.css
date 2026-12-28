@@ -190,17 +190,28 @@ body {
   display: block;
 }
 
-/* Fixed-header, scrollable-chat, fixed-composer layout for AI Coach. */
+/*
+ * AI Coach pins its header and composer around a scrolling chat. In a small pane the header scrolls
+ * with the chat instead. `clip` stops scrollIntoView from scrolling the shell, which has no scrollbar
+ * to bring it back.
+ */
 .coach-shell {
   height: 100vh;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .coach-layout {
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
+  overflow: clip;
+}
+
+.coach-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .coach-header {
@@ -219,6 +230,44 @@ body {
   flex: 0 0 auto;
   padding: 0.65rem 1rem 0.75rem;
   border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.coach-layout--compact .coach-body {
+  display: block;
+  overflow-y: auto;
+}
+
+.coach-layout--compact .coach-header {
+  padding: 0.6rem 0.6rem 0;
+  border-bottom: none;
+}
+
+.coach-layout--compact .coach-messages {
+  overflow: visible;
+  padding: 0.6rem;
+}
+
+.coach-layout--compact .coach-composer {
+  padding: 0.4rem 0.6rem 0.5rem;
+}
+
+.coach-layout--compact .practice-markdown :is(ul, ol) {
+  padding-inline-start: 1.25rem;
+}
+
+.coach-turn {
+  scroll-margin-top: 0.5rem;
+  overflow-wrap: break-word;
+}
+
+.coach-layout--compact .practice-markdown table {
+  display: block;
+  overflow-x: auto;
+}
+
+.coach-actions {
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
 }
 
 /* Thin IDE-like scrollbars instead of Chromium's default arrowed ones. */

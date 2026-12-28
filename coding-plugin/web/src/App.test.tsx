@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { attachSend, render as pushState, resetBridgeForTest, send, snapshot } from './bridge';
 import { renderSample } from './sample';
-import type { PageState, Theme } from './types';
+import type { Coach, PageState, Theme } from './types';
 
 const THEME: Theme = {
   dark: true,
@@ -59,6 +59,14 @@ function problemState(
       },
     },
   };
+}
+
+function mockCoachPane({ roomy }: { roomy: boolean }) {
+  const original = window.matchMedia;
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+    ...original(query),
+    matches: roomy && query.includes('min-height'),
+  }));
 }
 
 describe('bridge', () => {
@@ -399,6 +407,7 @@ describe('App', () => {
   });
 
   it('renders locked and unlocked AI Coach states and dispatches coach events', async () => {
+    mockCoachPane({ roomy: true });
     const user = userEvent.setup();
     const sent: unknown[] = [];
     attachSend((message) => sent.push(JSON.parse(message)));
@@ -605,6 +614,87 @@ describe('App', () => {
     expect(screen.getByText('Previous timeout')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(sent).toContainEqual({ type: 'coachCancel' });
+  });
+
+  it('keeps a small Coach pane readable by moving actions beside the question box', async () => {
+    mockCoachPane({ roomy: false });
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const scrolled: { text: string | null; block?: string }[] = [];
+    Element.prototype.scrollIntoView = function (this: Element, options) {
+      scrolled.push({
+        text: this.textContent,
+        block: typeof options === 'object' ? options.block : undefined,
+      });
+    };
+    const user = userEvent.setup();
+    const sent: unknown[] = [];
+    attachSend((message) => sent.push(JSON.parse(message)));
+    const reply = { role: 'assistant', markdown: 'Track the subtree size.', createdAt: '2026-01-01T00:00:05Z' };
+    const show = (coach: Partial<Coach>) =>
+      act(() =>
+        pushState({
+          theme: THEME,
+          page: {
+            kind: 'coach',
+            coach: {
+              exerciseId: 'pair-sum',
+              exerciseTitle: 'Pair Sum',
+              attemptId: 'att-1',
+              unlocked: true,
+              hasChecked: false,
+              lockReason: '',
+              running: false,
+              checkSummary: 'Not checked yet',
+              stale: false,
+              error: '',
+              modelLabel: 'gpt-5',
+              turns: [],
+              ...coach,
+            },
+          },
+        }),
+      );
+
+    try {
+      renderDom(<App />);
+      show({});
+      expect(scrolled).toEqual([]);
+      expect(screen.queryByRole('button', { name: 'Actions' })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Guide me' }));
+      expect(sent).toEqual([{ type: 'coachGuide' }]);
+
+      // The clicked button is gone, so keyboard focus moves to the menu that replaced it.
+      show({ running: true });
+      expect(screen.queryByRole('button', { name: 'Guide me' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus();
+      expect(screen.queryByRole('button', { name: 'Ask' })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(sent).toContainEqual({ type: 'coachCancel' });
+
+      // A finished reply is shown from its first line, not its last.
+      show({ turns: [reply] });
+      expect(scrolled.at(-1)).toEqual({ text: expect.stringContaining('Track the subtree size.'), block: 'start' });
+      expect(screen.queryByText('Pre-submission coaching')).not.toBeInTheDocument();
+      // Mantine hides a menu whose trigger has no size, which is every element in jsdom.
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      expect(await screen.findByRole('menuitem', { name: 'Diagnose my attempt', hidden: true })).toBeDisabled();
+      expect(screen.getByText('Run Check first to unlock these')).toBeInTheDocument();
+      await user.click(screen.getByRole('menuitem', { name: 'Trace an example', hidden: true }));
+      expect(sent).toContainEqual({ type: 'coachTrace' });
+
+      show({ turns: [reply], hasChecked: true, stale: true });
+      expect(screen.getByText('Edited since last check')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Diagnose my attempt', hidden: true }));
+      expect(sent).toContainEqual({ type: 'coachDiagnose' });
+
+      show({ turns: [reply], unlocked: false, lockReason: 'Wait for the active check to finish.' });
+      expect(screen.getByText('AI Coach is locked')).toBeInTheDocument();
+      expect(screen.getByText(/Wait for the active check to finish/)).toBeInTheDocument();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
   });
 
   it('renders progressive hints with Markdown and dispatches revealHint', async () => {
@@ -1814,6 +1904,10 @@ describe('App', () => {
     if (guidePage?.kind === 'guide') {
       expect(guidePage.guide.id).toBe('hash-maps');
     }
+
+    window.location.hash = '#coach';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(snapshot()?.page.kind).toBe('coach');
 
     window.location.hash = '#chooser';
     window.dispatchEvent(new HashChangeEvent('hashchange'));

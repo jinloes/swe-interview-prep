@@ -75,6 +75,44 @@ const chooser: PageState = {
   },
 };
 
+const coach: PageState = {
+  theme: problem.theme,
+  page: {
+    kind: 'coach',
+    coach: {
+      exerciseId: 'pair-sum',
+      exerciseTitle: 'Pair Sum',
+      attemptId: 'sample-attempt',
+      unlocked: true,
+      hasChecked: false,
+      lockReason: '',
+      running: false,
+      checkSummary: 'Not checked yet',
+      stale: false,
+      error: '',
+      modelLabel: 'CLI default',
+      turns: [
+        { role: 'user', markdown: 'Guide me', createdAt: '2026-01-01T00:00:00Z' },
+        {
+          role: 'assistant',
+          markdown: [
+            '**Where you are stuck:** for each value you need to know whether its complement was already seen.',
+            '',
+            '1. Before storing `values[index]`, look up `seenIndexByValue.get(target - values[index])`.',
+            '   - If it is there, you have both indices.',
+            '',
+            '| Approach | Time | Space |',
+            '| --- | --- | --- |',
+            '| Every pair | O(n^2) | O(1) |',
+            '| Hash map | O(n) | O(n) |',
+          ].join('\n'),
+          createdAt: '2026-01-01T00:00:05Z',
+        },
+      ],
+    },
+  },
+};
+
 let listening = false;
 
 export function renderSample(): void {
@@ -85,6 +123,9 @@ export function renderSample(): void {
   switch (window.location.hash) {
     case '#guide':
       render(guide);
+      break;
+    case '#coach':
+      render(coach);
       break;
     case '#chooser':
       render(chooser);
