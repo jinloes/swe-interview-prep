@@ -113,6 +113,115 @@ const coach: PageState = {
   },
 };
 
+const fence = (diagram: object) => ['```diagram', JSON.stringify(diagram), '```', ''].join('\n');
+
+const diagrams: PageState = {
+  theme: problem.theme,
+  page: {
+    kind: 'coach',
+    coach: {
+      exerciseId: 'sample-diagrams',
+      exerciseTitle: 'Sample Diagrams',
+      attemptId: 'sample-diagrams',
+      unlocked: true,
+      hasChecked: false,
+      lockReason: '',
+      running: false,
+      checkSummary: 'Not checked yet',
+      stale: false,
+      error: '',
+      modelLabel: 'CLI default',
+      turns: [
+        {
+          role: 'assistant',
+          markdown: [
+            'The root splits `inorder` into two subtrees:',
+            '',
+            fence({
+              type: 'array',
+              title: 'inorder split around rootIdx',
+              values: [9, 3, 15, 20, 7],
+              current: [1],
+              pointers: [
+                { index: 0, label: 'inStart' },
+                { index: 1, label: 'rootIdx' },
+                { index: 4, label: 'inEnd' },
+              ],
+              ranges: [
+                { from: 0, to: 0, label: 'left subtree' },
+                { from: 2, to: 4, label: 'right subtree' },
+              ],
+            }),
+            fence({
+              type: 'tree',
+              title: 'The tree so far',
+              root: {
+                value: 3,
+                note: 'rootIdx = 1',
+                mark: 'current',
+                left: { value: 9, mark: 'done', right: { value: 4 } },
+                right: { value: 20, left: { value: 15 }, right: { value: 7 } },
+              },
+            }),
+            fence({
+              type: 'tree',
+              title: 'Recursive calls',
+              root: {
+                value: 'fib(4)',
+                children: [
+                  { value: 'fib(3)', children: [{ value: 'fib(2)' }, { value: 'fib(1)' }] },
+                  { value: 'fib(2)', note: 'cached', mark: 'done' },
+                ],
+              },
+            }),
+            fence({
+              type: 'list',
+              title: 'Reversing a list',
+              values: [1, 2, 3],
+              current: [1],
+              pointers: [
+                { index: 0, label: 'prev' },
+                { index: 1, label: 'curr' },
+                { index: 3, label: 'end' },
+              ],
+            }),
+            fence({
+              type: 'graph',
+              title: 'Shortest path',
+              directed: true,
+              nodes: ['A', 'B', 'C', 'D', 'E'],
+              current: ['B'],
+              done: ['A'],
+              edges: [
+                { from: 'A', to: 'B', label: 1 },
+                { from: 'A', to: 'C', label: 4 },
+                { from: 'B', to: 'D', label: 2 },
+                { from: 'D', to: 'B', label: 3 },
+                { from: 'C', to: 'E', label: 12 },
+                { from: 'E', to: 'E', label: 5 },
+              ],
+            }),
+            fence({
+              type: 'graph',
+              title: 'Prerequisites',
+              directed: true,
+              nodes: ['intro', 'data', 'math', 'ml'],
+              current: ['intro'],
+              edges: [
+                { from: 'intro', to: 'data' },
+                { from: 'intro', to: 'math' },
+                { from: 'data', to: 'ml' },
+                { from: 'math', to: 'ml' },
+              ],
+            }),
+          ].join('\n'),
+          createdAt: '2026-01-01T00:00:05Z',
+        },
+      ],
+    },
+  },
+};
+
 let listening = false;
 
 export function renderSample(): void {
@@ -126,6 +235,9 @@ export function renderSample(): void {
       break;
     case '#coach':
       render(coach);
+      break;
+    case '#diagrams':
+      render(diagrams);
       break;
     case '#chooser':
       render(chooser);

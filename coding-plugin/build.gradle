@@ -227,7 +227,9 @@ def webTest = tasks.register('webTest', com.github.gradle.node.npm.task.NpmTask)
     dependsOn tasks.named('npmInstall')
     npmCommand = ['run', 'test']
     inputs.dir('web/src')
-    inputs.files('web/package.json', 'web/package-lock.json', 'web/tsconfig.json', 'web/vitest.config.ts')
+    inputs.files('web/package.json', 'web/package-lock.json', 'web/tsconfig.json', 'web/vitest.config.ts',
+            // Diagram.test.tsx draws the examples in this prompt.
+            'src/main/java/com/jinloes/coding_plugin/coach/CoachPrompt.java')
     outputs.upToDateWhen { true }
 }
 

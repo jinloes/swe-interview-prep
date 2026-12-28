@@ -24,6 +24,34 @@ public final class CoachPrompt {
     static final String TRUNCATED_SUFFIX = "\n... [truncated]";
     private static final Set<String> DIFFICULT_TOPICS = Set.of(
             "Dynamic Programming", "Graphs", "Backtracking", "Tries", "Bit Manipulation");
+    private static final Set<String> LINKED_STRUCTURE_TOPICS = Set.of(
+            "Binary Trees", "Tries", "Graphs", "Linked Lists");
+    /** The block format {@code web/src/diagramSpec.ts} draws. Keep both sides in step. */
+    private static final String DIAGRAM_GUIDANCE = """
+            Diagrams: the page draws any fenced code block whose language is `diagram` and whose body is one JSON object.
+            Use one whenever a picture is clearer than words (tree shape, recursion calls, array ranges, pointer moves),
+            and never draw trees, arrays, pointers, or graphs as ASCII art. Copy these shapes exactly:
+            ```diagram
+            {"type":"tree","title":"Root 3 splits the tree","root":{"value":3,"note":"rootIdx = 1","mark":"current","left":{"value":9,"mark":"done"},"right":{"value":20,"left":{"value":15},"right":{"value":7}}}}
+            ```
+            ```diagram
+            {"type":"array","title":"inorder","values":[9,3,15,20,7],"current":[1],"done":[0],"pointers":[{"index":1,"label":"rootIdx"}],"ranges":[{"from":0,"to":0,"label":"left subtree"},{"from":2,"to":4,"label":"right subtree"}]}
+            ```
+            ```diagram
+            {"type":"list","title":"Before the move","values":[1,2,3],"pointers":[{"index":0,"label":"prev"},{"index":1,"label":"curr"}]}
+            ```
+            ```diagram
+            {"type":"graph","title":"Prerequisites","directed":true,"nodes":["A","B","C"],"current":["A"],"edges":[{"from":"A","to":"B","label":"2"},{"from":"B","to":"C"}]}
+            ```
+            - Only `type` and `root`, `values`, or `nodes` are required; leave out anything you do not need.
+            - Tree nodes use `left`/`right` for binary trees, or `"children":[...]` for tries and recursion calls. Omit a missing child.
+            - `list` adds the final null itself. Pointers may use -1 or the length to point just outside. Ranges include
+              both ends; omit an empty range and say in the text that it is empty.
+            - `current` is what this step looks at and `done` is finished. Use real values from a small example (at most
+              about 15 nodes or cells) and check every value and index against your explanation.
+            - Refer to graph nodes by name, not by where they are drawn.
+            - Draw one state per diagram, use at most 3 diagrams, and explain each in the text so the reply still makes
+              sense without it.""";
 
     public enum Mode {
         GUIDE_ME("Guide me", false),
@@ -138,7 +166,12 @@ public final class CoachPrompt {
                   <learner_code> that would return the wrong answer if left unchanged (for example returning
                   `queue.size()` instead of `map.size()`).
                 - Never sketch only one half of a coupled mutation/query pair when stale entries or shared invariants
-                  require updating both methods together.""";
+                  require updating both methods together.""" + "\n" + DIAGRAM_GUIDANCE;
+        if (exercise.topics().stream().anyMatch(LINKED_STRUCTURE_TOPICS::contains)) {
+            base += "\n" + """
+                    This exercise is about a linked structure that is hard to picture from text. Include at least one
+                    diagram of a small example, unless the request has nothing to do with structure or traversal.""";
+        }
         String modeGuidance = switch (mode) {
             case GUIDE_ME -> """
                     Task: Unstick the learner with a Socratic, progressive nudge toward a clean interview-accepted

@@ -190,6 +190,114 @@ body {
   display: block;
 }
 
+/* Drawings for ```diagram blocks. Marks differ by outline as well as color. */
+.practice-markdown .diagram {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 4px;
+}
+
+.practice-markdown .diagram figcaption {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+}
+
+.diagram-scroll svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.diagram text {
+  fill: var(--mantine-color-text);
+  font-family: var(--mantine-font-family-monospace);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.diagram-label {
+  font-size: 14px;
+}
+
+.diagram-small {
+  font-size: 12px;
+}
+
+.diagram-pointer,
+.diagram-label--current {
+  font-weight: 600;
+}
+
+.diagram-edge-label {
+  paint-order: stroke;
+  stroke: var(--mantine-color-body);
+  stroke-width: 5px;
+}
+
+.diagram-line {
+  fill: none;
+  stroke: var(--mantine-color-dimmed);
+  stroke-width: 1.5px;
+}
+
+.diagram-head {
+  fill: var(--mantine-color-dimmed);
+}
+
+.diagram-box {
+  fill: var(--mantine-color-body);
+  stroke: var(--mantine-color-dimmed);
+  stroke-width: 1.5px;
+}
+
+.diagram-box--current {
+  fill: color-mix(in srgb, var(--mantine-color-anchor) 22%, var(--mantine-color-body));
+  stroke: var(--mantine-color-anchor);
+  stroke-width: 2.5px;
+}
+
+.diagram-box--done {
+  fill: color-mix(in srgb, var(--mantine-color-dimmed) 22%, var(--mantine-color-body));
+  stroke-dasharray: 4 3;
+}
+
+.diagram-box--outside {
+  fill: none;
+  stroke-dasharray: 2 4;
+}
+
+.diagram-legend {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.diagram-key::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  vertical-align: -0.08em;
+  border: 1.5px dashed var(--mantine-color-dimmed);
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--mantine-color-dimmed) 22%, var(--mantine-color-body));
+}
+
+.diagram-key--current::before {
+  border: 2px solid var(--mantine-color-anchor);
+  background-color: color-mix(in srgb, var(--mantine-color-anchor) 22%, var(--mantine-color-body));
+}
+
 /*
  * AI Coach pins its header and composer around a scrolling chat. In a small pane the header scrolls
  * with the chat instead. `clip` stops scrollIntoView from scrolling the shell, which has no scrollbar
@@ -258,6 +366,10 @@ body {
 .coach-turn {
   scroll-margin-top: 0.5rem;
   overflow-wrap: break-word;
+}
+
+.coach-layout--compact .practice-markdown .diagram {
+  padding: 0.4rem;
 }
 
 .coach-layout--compact .practice-markdown table {

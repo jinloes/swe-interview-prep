@@ -1,10 +1,12 @@
 package com.jinloes.coding_plugin.coach;
 
+import com.google.gson.JsonParser;
 import com.jinloes.coding_plugin.catalog.ExerciseCatalog;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -124,6 +126,27 @@ class CoachPromptTest {
                 .contains("Status: UNKNOWN")
                 .contains("<conversation_history>\nLearner: First?\n\nCoach: Reply.\n</conversation_history>")
                 .contains("<learner_question>\nHow do I invert the loop?\n</learner_question>");
+    }
+
+    @Test
+    void teachesDiagramBlocksAndRequiresOneForLinkedStructures() {
+        String arrays = guideMe(EXERCISE);
+        assertThat(arrays)
+                .contains("fenced code block whose language is `diagram`")
+                .doesNotContain("Include at least one\ndiagram");
+        assertThat(Pattern.compile("```diagram\n(.+)\n```").matcher(arrays).results()
+                .map(match -> JsonParser.parseString(match.group(1)).getAsJsonObject().get("type").getAsString()))
+                .containsExactly("tree", "array", "list", "graph");
+
+        ExerciseCatalog.Exercise tree = new ExerciseCatalog.Exercise(
+                "tree", "Tree", List.of("Arrays", "Binary Trees"), "Medium", "Build a tree.",
+                List.of(), List.of(), "n", "1", "O(n)", "O(n)", 0, 0);
+        assertThat(guideMe(tree)).contains("Include at least one\ndiagram of a small example");
+    }
+
+    private static String guideMe(ExerciseCatalog.Exercise exercise) {
+        return CoachPrompt.build(new CoachPrompt.Request(exercise, CoachPrompt.Mode.GUIDE_ME,
+                "class Solution {}", "NOT_CHECKED", "", "", List.of(), ""));
     }
 
     @Test

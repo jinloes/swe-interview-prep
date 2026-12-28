@@ -255,7 +255,10 @@ isolated empty scratch directory). `CoachPrompt` builds size-bounded prompts
 (capped at 48,000 chars, with statement, curated tutor hints, approaches, check
 output, learner source, and follow-up individually bounded) with untrusted
 learner code, check output, history, and follow-up questions delimited in XML
-tags.
+tags. The prompt also teaches a fenced `diagram` block holding JSON. The page
+validates it (`web/src/diagramSpec.ts`) and draws it as React SVG elements, so
+model output never becomes markup; a block that fails validation, and every block
+in the Swing fallback, is shown as source text.
 
 ### `state`
 

@@ -116,7 +116,9 @@ downloading the pinned SDK).
    **Translate my approach** (stepping toward a clean interview-accepted
    approach first), and **Compare with optimal** (contrasting interview-accepted
    and bonus optimal approaches inferred from the problem statement, since
-   bundled reference solutions are never sent). Each request runs the local GitHub
+   bundled reference solutions are never sent). Replies can include drawn diagrams of
+   trees, recursion calls, arrays with pointers and ranges, linked lists, and graphs;
+   tree, trie, graph, and linked-list exercises ask for at least one. Each request runs the local GitHub
    Copilot CLI (`copilot`) in an isolated empty scratch directory with tools,
    file access, URL fetches, and custom instructions disabled, using the current
    editor buffer (including unsaved edits). Configure the CLI path, model

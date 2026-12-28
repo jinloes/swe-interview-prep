@@ -109,7 +109,8 @@ extracts native helpers into Gradle's immutable platform transform cache.
 `processResources` builds `web/` with a Gradle-downloaded Node (`npm ci`, then
 `npm run build`), and `check` runs `webTest` (`npm test` / `vitest run`), so no
 local Node is needed for the plugin build. To iterate on the pages in a browser
-with sample data (`#problem`, `#guide`, `#chooser`, `#coach`):
+with sample data (`#problem`, `#guide`, `#chooser`, `#coach`,
+`#diagrams`):
 
 ```bash
 cd web && npm ci && npm test && npm run dev
@@ -130,6 +131,10 @@ cd web && npm ci && npm test && npm run dev
 - `CoachView` pins its header only when the page is at least 40rem by 50rem. Below
   that, one region scrolls and only the question box stays pinned. Check Coach
   changes at about 250 by 565 pixels, the size of a side-by-side laptop pane.
+- `common.tsx` draws fenced `diagram` blocks (`tree`, `array`, `list`, `graph`) as
+  SVG. The JSON format lives in `CoachPrompt.DIAGRAM_GUIDANCE` and
+  `web/src/diagramSpec.ts`; change both together. `Diagram.test.tsx` draws the
+  prompt's own examples, and `#diagrams` shows every type for a visual check.
 - Pages must work offline: Vite inlines all JS and CSS into one `index.html`,
   so do not add runtime CDN or font URLs.
 - `HtmlPageView` is the fallback when JCEF is unavailable and in unit tests.
